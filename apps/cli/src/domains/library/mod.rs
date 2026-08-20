@@ -38,6 +38,7 @@ pub enum LibraryCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: LibraryCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		LibraryCmd::Create(args) => {
 			let mut ctx = ctx.clone(); // Clone to allow mutation
@@ -250,6 +251,7 @@ pub async fn run(ctx: &Context, cmd: LibraryCmd) -> Result<()> {
 }
 
 async fn run_interactive_sync_setup(ctx: &Context) -> Result<LibrarySyncSetupInput> {
+	log::debug!(">>> Entering run_interactive_sync_setup()");
 	use crate::util::confirm::{select, text};
 	use sd_core::ops::network::devices::{
 		output::ListPairedDevicesOutput, query::ListPairedDevicesInput,
@@ -259,10 +261,12 @@ async fn run_interactive_sync_setup(ctx: &Context) -> Result<LibrarySyncSetupInp
 
 	// Get local device ID from config
 	let config_path = ctx.data_dir.join("device.json");
+	let __log_start = std::time::Instant::now();
 	if !config_path.exists() {
 		anyhow::bail!(
 			"Device config not found. Please run the daemon first to initialize device config."
 		);
+		log::info!("run_interactive_sync_setup(): database query executed in {} ms", __log_start.elapsed().as_millis());
 	}
 	let config_data = std::fs::read_to_string(&config_path)?;
 	let device_config: sd_core::device::DeviceConfig = serde_json::from_str(&config_data)?;
@@ -409,6 +413,7 @@ async fn run_interactive_sync_setup(ctx: &Context) -> Result<LibrarySyncSetupInp
 	// Leader device is always local for now (deprecated concept but still in input struct)
 	let leader_device_id = local_device_id;
 
+	log::debug!("<<< Exiting run_interactive_sync_setup()");
 	Ok(LibrarySyncSetupInput {
 		local_device_id,
 		remote_device_id,

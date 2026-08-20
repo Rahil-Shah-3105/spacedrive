@@ -17,6 +17,7 @@ pub enum SearchCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: SearchCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		SearchCmd::Files(args) => {
 			let input: sd_core::ops::search::input::FileSearchInput = args.into();

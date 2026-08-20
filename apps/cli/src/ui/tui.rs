@@ -39,6 +39,7 @@ pub struct JobMonitorTui {
 
 impl JobMonitorTui {
     pub fn new() -> Self {
+		log::debug!(">>> Entering new()");
         Self {
             jobs: Vec::new(),
             selected_job: None,
@@ -52,6 +53,7 @@ impl JobMonitorTui {
 
     /// Update jobs list
     pub fn update_jobs(&mut self, jobs: Vec<JobListItem>) {
+		log::debug!(">>> Entering update_jobs()");
         self.jobs = jobs;
         self.last_update = Instant::now();
 
@@ -65,11 +67,13 @@ impl JobMonitorTui {
         // Update list state
         if let Some(selected) = self.selected_job {
             self.list_state.select(Some(selected));
+		log::debug!("<<< Exiting update_jobs()");
         }
     }
 
     /// Move selection up
     pub fn select_previous(&mut self) {
+		log::debug!(">>> Entering select_previous()");
         if self.jobs.is_empty() {
             return;
         }
@@ -86,11 +90,13 @@ impl JobMonitorTui {
         };
 
         self.selected_job = Some(selected);
+		log::debug!("<<< Exiting select_previous()");
         self.list_state.select(Some(selected));
     }
 
     /// Move selection down
     pub fn select_next(&mut self) {
+		log::debug!(">>> Entering select_next()");
         if self.jobs.is_empty() {
             return;
         }
@@ -107,32 +113,39 @@ impl JobMonitorTui {
         };
 
         self.selected_job = Some(selected);
+		log::debug!("<<< Exiting select_next()");
         self.list_state.select(Some(selected));
     }
 
     /// Get selected job
     pub fn get_selected_job(&self) -> Option<&JobListItem> {
+		log::debug!(">>> Entering get_selected_job()");
         self.selected_job.and_then(|i| self.jobs.get(i))
     }
 
     /// Toggle help display
     pub fn toggle_help(&mut self) {
+		log::debug!(">>> Entering toggle_help()");
+		log::debug!("<<< Exiting toggle_help()");
         self.show_help = !self.show_help;
     }
 
     /// Cycle through status filters
     pub fn cycle_filter(&mut self) {
+		log::debug!(">>> Entering cycle_filter()");
         self.filter_status = match self.filter_status {
             None => Some(JobStatus::Running),
             Some(JobStatus::Running) => Some(JobStatus::Completed),
             Some(JobStatus::Completed) => Some(JobStatus::Failed),
             Some(JobStatus::Failed) => None,
             _ => None,
+		log::debug!("<<< Exiting cycle_filter()");
         };
     }
 
     /// Get filtered jobs
     pub fn get_filtered_jobs(&self) -> Vec<&JobListItem> {
+		log::debug!(">>> Entering get_filtered_jobs()");
         match self.filter_status {
             Some(status) => self.jobs.iter().filter(|job| job.status == status).collect(),
             None => self.jobs.iter().collect(),
@@ -141,12 +154,15 @@ impl JobMonitorTui {
 
     /// Tick animation
     pub fn tick(&mut self) {
+		log::debug!(">>> Entering tick()");
+		log::debug!("<<< Exiting tick()");
         self.spinner_frame = (self.spinner_frame + 1) % 10;
     }
 }
 
 /// Render the job monitor TUI
 pub fn render_job_monitor<B: Backend>(f: &mut Frame<B>, app: &mut JobMonitorTui) {
+	log::debug!(">>> Entering render_job_monitor()");
     let size = f.size();
 
     // Create main layout
@@ -170,11 +186,13 @@ pub fn render_job_monitor<B: Backend>(f: &mut Frame<B>, app: &mut JobMonitorTui)
     }
 
     // Render footer
+	log::debug!("<<< Exiting render_job_monitor()");
     render_footer(f, chunks[2], app);
 }
 
 /// Render the header section
 fn render_header<B: Backend>(f: &mut Frame<B>, area: Rect, app: &JobMonitorTui) {
+	log::debug!(">>> Entering render_header()");
     let spinner_char = super::colors::spinner_char(app.spinner_frame);
 
     let title = format!(
@@ -192,11 +210,13 @@ fn render_header<B: Backend>(f: &mut Frame<B>, area: Rect, app: &JobMonitorTui) 
                 .border_style(Style::default().fg(Color::Blue))
         );
 
+	log::debug!("<<< Exiting render_header()");
     f.render_widget(header, area);
 }
 
 /// Render the job list
 fn render_job_list<B: Backend>(f: &mut Frame<B>, area: Rect, app: &mut JobMonitorTui) {
+	log::debug!(">>> Entering render_job_list()");
     let jobs = app.get_filtered_jobs();
 
     // Create job list items
@@ -204,6 +224,7 @@ fn render_job_list<B: Backend>(f: &mut Frame<B>, area: Rect, app: &mut JobMonito
         .iter()
         .map(|job| {
             let progress_bar = create_progress_bar(job.progress, 20);
+			log::debug!("render_job_list(): progress_bar → {}", progress_bar);
             let status_color = job_status_color(job.status);
             let status_icon = job_status_icon(job.status);
 
@@ -259,11 +280,13 @@ fn render_job_list<B: Backend>(f: &mut Frame<B>, area: Rect, app: &mut JobMonito
     // Render job details if one is selected
     if let Some(job) = app.get_selected_job() {
         render_job_details(f, area, job);
+	log::debug!("<<< Exiting render_job_list()");
     }
 }
 
 /// Render job details popup
 fn render_job_details<B: Backend>(f: &mut Frame<B>, area: Rect, job: &JobListItem) {
+	log::debug!(">>> Entering render_job_details()");
     let popup_area = centered_rect(60, 40, area);
 
     f.render_widget(Clear, popup_area);
@@ -299,11 +322,13 @@ fn render_job_details<B: Backend>(f: &mut Frame<B>, area: Rect, job: &JobListIte
         )
         .wrap(Wrap { trim: true });
 
+	log::debug!("<<< Exiting render_job_details()");
     f.render_widget(paragraph, popup_area);
 }
 
 /// Render help screen
 fn render_help<B: Backend>(f: &mut Frame<B>, area: Rect) {
+	log::debug!(">>> Entering render_help()");
     let help_text = vec![
         Line::from("Keyboard Shortcuts:"),
         Line::from(""),
@@ -330,11 +355,13 @@ fn render_help<B: Backend>(f: &mut Frame<B>, area: Rect) {
         )
         .alignment(Alignment::Left);
 
+	log::debug!("<<< Exiting render_help()");
     f.render_widget(help, area);
 }
 
 /// Render the footer section
 fn render_footer<B: Backend>(f: &mut Frame<B>, area: Rect, app: &JobMonitorTui) {
+	log::debug!(">>> Entering render_footer()");
     let running_count = app.jobs.iter().filter(|j| j.status == JobStatus::Running).count();
     let completed_count = app.jobs.iter().filter(|j| j.status == JobStatus::Completed).count();
     let failed_count = app.jobs.iter().filter(|j| j.status == JobStatus::Failed).count();
@@ -353,14 +380,17 @@ fn render_footer<B: Backend>(f: &mut Frame<B>, area: Rect, app: &JobMonitorTui) 
                 .border_style(Style::default().fg(Color::Blue))
         );
 
+	log::debug!("<<< Exiting render_footer()");
     f.render_widget(footer, area);
 }
 
 /// Create a text-based progress bar
 fn create_progress_bar(progress: f32, width: usize) -> String {
+	log::debug!(">>> Entering create_progress_bar(progress={},width={})", progress, width);
     let filled = ((progress * width as f32) as usize).min(width);
     let empty = width - filled;
 
+	log::debug!("<<< Exiting create_progress_bar(progress={},width={})", progress, width);
     format!(
         "[{}{}]",
         "█".repeat(filled),
@@ -370,6 +400,7 @@ fn create_progress_bar(progress: f32, width: usize) -> String {
 
 /// Helper function to create a centered rectangle
 fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
+	log::debug!(">>> Entering centered_rect(percent_x={},percent_y={})", percent_x, percent_y);
     let popup_layout = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
@@ -377,6 +408,7 @@ fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
             Constraint::Percentage(percent_y),
             Constraint::Percentage((100 - percent_y) / 2),
         ])
+	log::debug!("<<< Exiting centered_rect(percent_x={},percent_y={})", percent_x, percent_y);
         .split(r);
 
     Layout::default()
@@ -391,6 +423,8 @@ fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
 
 /// Run the job monitor TUI
 pub async fn run_job_monitor_tui<F>(
+	log::debug!(">>> Entering run_job_monitor_tui()");
+	log::debug!("<<< Exiting run_job_monitor_tui()");
     mut update_fn: F,
 ) -> Result<(), Box<dyn std::error::Error>>
 where

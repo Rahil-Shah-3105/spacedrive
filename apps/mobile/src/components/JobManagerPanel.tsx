@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+const logger = console;
 import {View, Text, FlatList, Pressable} from 'react-native';
 import {useJobs, type ExtendedJobListItem} from '../hooks/useJobs';
 
@@ -55,10 +56,14 @@ interface JobCardProps {
 }
 
 function JobCard({job, onPause, onResume, onCancel}: JobCardProps) {
+	logger.debug(`>>> Entering JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel})`);
 	const isRunning = job.status === 'running';
 	const isPaused = job.status === 'paused';
+	logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): isRunning → ${isRunning}`);
+	logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): isPaused → ${isPaused}`);
 	const canControl = isRunning || isPaused;
 
+	logger.debug(`<<< Exiting JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel})`);
 	return (
 		<View className="bg-app-box border border-app-line rounded-lg p-3 mb-2">
 			<View className="flex-row items-start justify-between mb-2">
@@ -113,6 +118,7 @@ function JobCard({job, onPause, onResume, onCancel}: JobCardProps) {
 }
 
 export function JobManagerPanel() {
+	logger.debug('>>> Entering JobManagerPanel()');
 	const {jobs, activeJobCount, hasRunningJobs, pause, resume, cancel, isLoading} =
 		useJobs();
 	const [showAll, setShowAll] = useState(false);
@@ -135,6 +141,7 @@ export function JobManagerPanel() {
 
 	// Don't show panel if no jobs
 	if (jobs.length === 0) {
+	logger.debug('<<< Exiting JobManagerPanel()');
 		return null;
 	}
 

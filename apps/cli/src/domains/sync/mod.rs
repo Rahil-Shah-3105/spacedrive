@@ -30,6 +30,7 @@ pub enum SyncCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: SyncCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		SyncCmd::Partners => show_partners(ctx).await?,
 		SyncCmd::Events(args) => export_events(ctx, args).await?,
@@ -52,9 +53,12 @@ pub async fn run(ctx: &Context, cmd: SyncCmd) -> Result<()> {
 				run_watch_mode(ctx, since, peer_id, &args).await?;
 			} else {
 				run_single_query(ctx, since, peer_id, &args).await?;
+			log::debug!(">>> Entering show_partners()");
+			log::debug!("<<< Exiting show_partners()");
 			}
 		}
 	}
+	log::debug!("<<< Exiting run(cmd={:?})", cmd);
 	Ok(())
 }
 
@@ -64,6 +68,7 @@ async fn run_single_query(
 	peer_id: Option<uuid::Uuid>,
 	args: &SyncMetricsArgs,
 ) -> Result<()> {
+	log::debug!(">>> Entering run_single_query()");
 	// Check if we have a library ID
 	let library_id = ctx.library_id.ok_or_else(|| {
 		anyhow::anyhow!("No library selected. Use 'sd library switch' to select a library first.")
@@ -89,6 +94,7 @@ async fn run_single_query(
 		display_metrics(&output.metrics, args);
 	}
 
+	log::debug!("<<< Exiting run_single_query()");
 	Ok(())
 }
 
@@ -96,6 +102,8 @@ async fn run_watch_mode(
 	ctx: &Context,
 	since: Option<DateTime<Utc>>,
 	peer_id: Option<uuid::Uuid>,
+	log::debug!(">>> Entering run_watch_mode()");
+	log::debug!("<<< Exiting run_watch_mode()");
 	args: &SyncMetricsArgs,
 ) -> Result<()> {
 	// Check if we have a library ID
@@ -132,10 +140,12 @@ async fn run_watch_mode(
 }
 
 fn parse_time_filter(time_str: &str) -> Result<DateTime<Utc>> {
+	log::debug!(">>> Entering parse_time_filter(time_str={})", time_str);
 	// Try parsing as relative time first
 	if time_str.ends_with(" ago") {
 		let duration_str = &time_str[..time_str.len() - 4];
 		let duration = parse_duration(duration_str)?;
+		log::debug!("parse_time_filter(time_str={}): duration → {:?}", time_str, duration);
 		Ok(Utc::now() - duration)
 	} else {
 		// Try parsing as absolute time
@@ -143,6 +153,7 @@ fn parse_time_filter(time_str: &str) -> Result<DateTime<Utc>> {
 			.map(|dt| dt.with_timezone(&Utc))
 			.or_else(|_| {
 				// Try common formats
+				log::debug!("<<< Exiting parse_time_filter(time_str={})", time_str);
 				DateTime::parse_from_str(time_str, "%Y-%m-%d %H:%M:%S")
 					.map(|dt| dt.with_timezone(&Utc))
 			})
@@ -151,6 +162,7 @@ fn parse_time_filter(time_str: &str) -> Result<DateTime<Utc>> {
 }
 
 fn parse_duration(duration_str: &str) -> Result<chrono::Duration> {
+	log::debug!(">>> Entering parse_duration(duration_str={})", duration_str);
 	let parts: Vec<&str> = duration_str.split_whitespace().collect();
 	if parts.len() != 2 {
 		return Err(anyhow::anyhow!("Invalid duration format: {}", duration_str));
@@ -175,6 +187,7 @@ fn parse_duration(duration_str: &str) -> Result<chrono::Duration> {
 
 fn display_metrics(
 	snapshot: &sd_core::service::sync::metrics::snapshot::SyncMetricsSnapshot,
+	log::debug!(">>> Entering display_metrics()");
 	args: &SyncMetricsArgs,
 ) {
 	// Status header box
@@ -187,6 +200,7 @@ fn display_metrics(
 	};
 
 	let state_name = format_state(&snapshot.state.current_state);
+	log::debug!("display_metrics(): state_name → {}", state_name);
 	let backfill_status = if snapshot.operations.backfill_sessions_completed > 0 {
 		format!(
 			"✓ Complete ({} rounds, {} entries)",
@@ -370,6 +384,7 @@ fn display_metrics(
 
 // Helper functions
 fn format_state(state: &DeviceSyncState) -> String {
+	log::debug!(">>> Entering format_state()");
 	match state {
 		DeviceSyncState::Ready => "Ready".to_string(),
 		DeviceSyncState::Uninitialized => "Uninitialized".to_string(),
@@ -382,22 +397,26 @@ fn format_state(state: &DeviceSyncState) -> String {
 				format!("CatchingUp ({} buffered)", buffered_count)
 			} else {
 				"CatchingUp".to_string()
+			log::debug!("<<< Exiting format_state()");
 			}
 		}
 	}
 }
 
 fn format_duration(seconds: u64) -> String {
+	log::debug!(">>> Entering format_duration(seconds={})", seconds);
 	if seconds < 60 {
 		format!("{}s", seconds)
 	} else if seconds < 3600 {
 		format!("{}m {}s", seconds / 60, seconds % 60)
 	} else {
+		log::debug!("<<< Exiting format_duration(seconds={})", seconds);
 		format!("{}h {}m", seconds / 3600, (seconds % 3600) / 60)
 	}
 }
 
 fn format_bytes(bytes: u64) -> String {
+	log::debug!(">>> Entering format_bytes(bytes={})", bytes);
 	const KB: u64 = 1024;
 	const MB: u64 = KB * 1024;
 	const GB: u64 = MB * 1024;
@@ -411,11 +430,13 @@ fn format_bytes(bytes: u64) -> String {
 	} else if bytes < GB {
 		format!("{:.1} MB", bytes as f64 / MB as f64)
 	} else {
+		log::debug!("<<< Exiting format_bytes(bytes={})", bytes);
 		format!("{:.2} GB", bytes as f64 / GB as f64)
 	}
 }
 
 async fn export_events(ctx: &Context, args: SyncEventsArgs) -> Result<()> {
+	log::debug!(">>> Entering export_events()");
 	let library_id = ctx.library_id.ok_or_else(|| {
 		anyhow::anyhow!("No library selected. Use 'sd library switch' to select a library first.")
 	})?;
@@ -500,6 +521,7 @@ fn format_events_json(
 	events: &[sd_core::infra::sync::SyncEventLog],
 	with_device: bool,
 ) -> Result<String> {
+	log::debug!(">>> Entering format_events_json(with_device={})", with_device);
 	if with_device {
 		Ok(serde_json::to_string_pretty(events)?)
 	} else {
@@ -519,12 +541,14 @@ fn format_events_json(
 					"duration_ms": e.duration_ms,
 				})
 			})
+			log::debug!("<<< Exiting format_events_json(with_device={})", with_device);
 			.collect();
 		Ok(serde_json::to_string_pretty(&simplified)?)
 	}
 }
 
 fn format_events_sql(events: &[sd_core::infra::sync::SyncEventLog]) -> String {
+	log::debug!(">>> Entering format_events_sql()");
 	let mut output = String::from("-- Sync Event Log Export\n");
 	output.push_str("-- Generated: ");
 	output.push_str(&Utc::now().to_rfc3339());
@@ -560,11 +584,14 @@ fn format_events_sql(events: &[sd_core::infra::sync::SyncEventLog]) -> String {
 		));
 	}
 
+	log::debug!("<<< Exiting format_events_sql()");
 	output
 }
 
 fn format_events_markdown(
 	events: &[sd_core::infra::sync::SyncEventLog],
+	log::debug!(">>> Entering format_events_markdown(with_device={})", with_device);
+	log::debug!("<<< Exiting format_events_markdown(with_device={})", with_device);
 	with_device: bool,
 ) -> String {
 	let mut output = String::from("# Sync Event Log\n\n");
@@ -596,6 +623,7 @@ fn format_events_markdown(
 }
 
 async fn show_partners(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering show_partners()");
 	let library_id = ctx.library_id.ok_or_else(|| {
 		anyhow::anyhow!("No library selected. Use 'sd library switch' to select a library first.")
 	})?;
@@ -708,5 +736,6 @@ async fn show_partners(ctx: &Context) -> Result<()> {
 		println!();
 	}
 
+	log::debug!("<<< Exiting show_partners()");
 	Ok(())
 }

@@ -10,6 +10,7 @@ use chrono::{DateTime, Utc};
 
 /// Run logs command
 pub async fn run(ctx: &Context, cmd: LogsCmd) -> Result<()> {
+	log::debug!(">>> Entering run()");
 	match cmd {
 		LogsCmd::Show(args) => run_logs_show(ctx, args).await,
 		LogsCmd::Follow(args) => run_logs_follow(ctx, args).await,
@@ -18,6 +19,7 @@ pub async fn run(ctx: &Context, cmd: LogsCmd) -> Result<()> {
 
 /// Show recent logs
 async fn run_logs_show(ctx: &Context, args: LogsShowArgs) -> Result<()> {
+	log::debug!(">>> Entering run_logs_show()");
 	use std::fs::File;
 	use std::io::{BufRead, BufReader};
 
@@ -41,6 +43,10 @@ async fn run_logs_show(ctx: &Context, args: LogsShowArgs) -> Result<()> {
 		}
 	}
 
+	log::debug!("run_logs_show(): lines → {:?}", lines);
+	log::debug!("<<< Exiting run_logs_show()");
+	log::debug!(">>> Entering run_logs_follow()");
+	log::debug!("<<< Exiting run_logs_follow()");
 	Ok(())
 }
 
@@ -83,7 +89,9 @@ async fn run_logs_follow(ctx: &Context, args: LogsFollowArgs) -> Result<()> {
 
 				// Format and display the log message
 				let formatted_time = format_timestamp(log_msg.timestamp, args.timestamps);
+				log::debug!("run_logs_follow(): formatted_time → {}", formatted_time);
 				let level_colored = colorize_level(&log_msg.level);
+				log::debug!("run_logs_follow(): level_colored → {}", level_colored);
 				let target_formatted = if args.verbose {
 					format!(" {}", log_msg.target)
 				} else {
@@ -133,6 +141,7 @@ async fn run_logs_follow(ctx: &Context, args: LogsFollowArgs) -> Result<()> {
 
 /// Check if a log level matches the filter
 fn level_matches(log_level: &str, filter_level: &str) -> bool {
+	log::debug!(">>> Entering level_matches(log_level={},filter_level={})", log_level, filter_level);
 	let level_priority = |level: &str| match level.to_uppercase().as_str() {
 		"ERROR" => 0,
 		"WARN" => 1,
@@ -142,20 +151,24 @@ fn level_matches(log_level: &str, filter_level: &str) -> bool {
 		_ => 5,
 	};
 
+	log::debug!("<<< Exiting level_matches(log_level={},filter_level={})", log_level, filter_level);
 	level_priority(log_level) <= level_priority(filter_level)
 }
 
 /// Format timestamp based on user preference
 fn format_timestamp(timestamp: DateTime<Utc>, show_timestamps: bool) -> String {
+	log::debug!(">>> Entering format_timestamp(show_timestamps={})", show_timestamps);
 	if show_timestamps {
 		format!("[{}] ", timestamp.format("%H:%M:%S%.3f"))
 	} else {
+		log::debug!("<<< Exiting format_timestamp(show_timestamps={})", show_timestamps);
 		String::new()
 	}
 }
 
 /// Colorize log level for better readability
 fn colorize_level(level: &str) -> String {
+	log::debug!(">>> Entering colorize_level(level={})", level);
 	match level.to_uppercase().as_str() {
 		"ERROR" => format!("{:<5}", level),
 		"WARN" => format!(" {:<5}", level),
@@ -168,6 +181,7 @@ fn colorize_level(level: &str) -> String {
 
 /// Get the daemon log file path by querying the daemon's data directory
 async fn get_daemon_log_path(_ctx: &Context) -> Result<std::path::PathBuf> {
+	log::debug!(">>> Entering get_daemon_log_path()");
 	// Try to get the data directory from the daemon
 	// For now, use the standard location
 	let home_dir = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
@@ -221,11 +235,14 @@ async fn get_daemon_log_path(_ctx: &Context) -> Result<std::path::PathBuf> {
 	}
 
 	// Default to today's log file path even if it doesn't exist yet
+	log::debug!("get_daemon_log_path(): today → {}", today);
+	log::debug!("<<< Exiting get_daemon_log_path()");
 	Ok(today_log)
 }
 
 /// Read the last N lines from a file efficiently
 fn read_last_lines(file_path: &std::path::Path, n: usize) -> Result<Vec<String>> {
+	log::debug!(">>> Entering read_last_lines(file_path={:?},n={})", file_path, n);
 	use std::fs::File;
 	use std::io::{BufRead, BufReader, Seek, SeekFrom};
 
@@ -243,11 +260,13 @@ fn read_last_lines(file_path: &std::path::Path, n: usize) -> Result<Vec<String>>
 		0
 	};
 
+	log::debug!("<<< Exiting read_last_lines(file_path={:?},n={})", file_path, n);
 	Ok(all_lines[start_idx..].to_vec())
 }
 
 /// Format a log line based on user preferences
 fn format_log_line(line: &str, args: &LogsShowArgs) -> Option<String> {
+	log::debug!(">>> Entering format_log_line(line={})", line);
 	// Parse the log line format: timestamp LEVEL ThreadId(N) target: message
 	// Example: 2025-09-19T02:25:54.897283Z DEBUG ThreadId(13) sd_core::infra::event: Event emitted to subscribers
 
@@ -290,6 +309,8 @@ fn format_log_line(line: &str, args: &LogsShowArgs) -> Option<String> {
 		String::new()
 	};
 
+	log::debug!("format_log_line(line={}): level_colored → {}", line, level_colored);
+	log::debug!("<<< Exiting format_log_line(line={})", line);
 	Some(format!(
 		"{}{}{} {}",
 		formatted_time, level_colored, target_formatted, message
@@ -298,6 +319,7 @@ fn format_log_line(line: &str, args: &LogsShowArgs) -> Option<String> {
 
 /// Show recent historical logs before starting real-time streaming
 async fn show_recent_historical_logs(ctx: &Context, args: &LogsFollowArgs) -> Result<()> {
+	log::debug!(">>> Entering show_recent_historical_logs()");
 	let log_file_path = get_daemon_log_path(ctx).await?;
 
 	if !log_file_path.exists() {
@@ -330,5 +352,7 @@ async fn show_recent_historical_logs(ctx: &Context, args: &LogsFollowArgs) -> Re
 	println!("───────────────");
 	println!("Now streaming live logs...");
 
+	log::debug!("show_recent_historical_logs(): lines → {:?}", lines);
+	log::debug!("<<< Exiting show_recent_historical_logs()");
 	Ok(())
 }

@@ -14,6 +14,7 @@ pub struct JobListArgs {
 
 impl JobListArgs {
 	pub fn to_input(&self, _library_id: Uuid) -> JobListInput {
+		log::debug!(">>> Entering to_input()");
 		JobListInput {
 			status: self
 				.status

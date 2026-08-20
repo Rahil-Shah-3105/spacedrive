@@ -22,6 +22,7 @@ struct GitHubAsset {
 }
 
 pub async fn run(data_dir: PathBuf, force: bool) -> Result<()> {
+	log::debug!(">>> Entering run(data_dir={:?},force={})", data_dir, force);
 	let config = CliConfig::load(&data_dir)?;
 
 	println!("Current version: {}", CURRENT_VERSION);
@@ -50,6 +51,7 @@ pub async fn run(data_dir: PathBuf, force: bool) -> Result<()> {
 		println!("Do you want to update? (y/N)");
 
 		let mut response = String::new();
+		log::debug!("run(data_dir={:?},force={}): response → {}", data_dir, force, response);
 		std::io::stdin().read_line(&mut response)?;
 
 		if !response.trim().eq_ignore_ascii_case("y") {
@@ -117,12 +119,17 @@ pub async fn run(data_dir: PathBuf, force: bool) -> Result<()> {
 	println!();
 	println!("Successfully updated to version {}", latest_version);
 
+	log::debug!("run(data_dir={:?},force={}): platform → {}", data_dir, force, platform);
+	log::debug!("<<< Exiting run(data_dir={:?},force={})", data_dir, force);
 	Ok(())
 }
 
 async fn fetch_latest_release(repo: &str) -> Result<GitHubRelease> {
+	log::debug!(">>> Entering fetch_latest_release(repo={})", repo);
+	let __log_start = std::time::Instant::now();
 	let url = format!("https://api.github.com/repos/{}/releases/latest", repo);
 
+	log::debug!("fetch_latest_release(repo={}): url → {}", repo, url);
 	let client = reqwest::Client::builder()
 		.user_agent("spacedrive-cli")
 		.build()?;
@@ -137,10 +144,14 @@ async fn fetch_latest_release(repo: &str) -> Result<GitHubRelease> {
 	}
 
 	let release: GitHubRelease = response.json().await?;
+	log::info!("fetch_latest_release(repo)={}: external service call {} took {} ms", repo, url, __log_start.elapsed().as_millis());
+	log::debug!("<<< Exiting fetch_latest_release(repo={})", repo);
 	Ok(release)
 }
 
 async fn download_file(url: &str, expected_size: u64) -> Result<Vec<u8>> {
+	log::debug!(">>> Entering download_file(url={},expected_size={})", url, expected_size);
+	let __log_start = std::time::Instant::now();
 	let client = reqwest::Client::builder()
 		.user_agent("spacedrive-cli")
 		.build()?;
@@ -157,6 +168,8 @@ async fn download_file(url: &str, expected_size: u64) -> Result<Vec<u8>> {
 	let bytes = response.bytes().await?;
 
 	if bytes.len() as u64 != expected_size {
+	log::info!("download_file(url,expected_size)={},{}: external service call {} took {} ms", url, expected_size, url, __log_start.elapsed().as_millis());
+	log::debug!("<<< Exiting download_file(url={},expected_size={})", url, expected_size);
 		return Err(anyhow::anyhow!(
 			"Downloaded file size mismatch: expected {}, got {}",
 			expected_size,
@@ -168,6 +181,7 @@ async fn download_file(url: &str, expected_size: u64) -> Result<Vec<u8>> {
 }
 
 fn replace_binary(path: &PathBuf, data: &[u8]) -> Result<()> {
+	log::debug!(">>> Entering replace_binary(path={:?},data={:?})", path, data);
 	use std::fs;
 
 	// Create backup
@@ -197,19 +211,23 @@ fn replace_binary(path: &PathBuf, data: &[u8]) -> Result<()> {
 			Ok(())
 		}
 		Err(e) => {
+			log::error!("Exception in replace_binary(path={:?},data={:?}): (unprintable)", path, data);
 			// Restore from backup on failure
 			if backup_path.exists() {
 				let _ = fs::copy(&backup_path, path);
 				let _ = fs::remove_file(&backup_path);
 			}
+			log::debug!("<<< Exiting replace_binary(path={:?},data={:?})", path, data);
 			Err(e.into())
 		}
 	}
 }
 
 fn get_platform_string() -> String {
+	log::debug!(">>> Entering get_platform_string()");
 	let os = std::env::consts::OS;
 	let arch = std::env::consts::ARCH;
+	log::debug!("<<< Exiting get_platform_string()");
 
 	match (os, arch) {
 		("macos", "aarch64") => "macos-aarch64".to_string(),
@@ -228,9 +246,12 @@ fn get_platform_string() -> String {
 }
 
 async fn check_daemon_running(data_dir: &PathBuf) -> bool {
+	log::debug!(">>> Entering check_daemon_running(data_dir={:?})", data_dir);
 	let socket_addr = "127.0.0.1:6969".to_string();
 	let client = sd_core::client::CoreClient::new(socket_addr);
 
+	log::debug!("check_daemon_running(data_dir={:?}): socket_addr → {}", data_dir, socket_addr);
+	log::debug!("<<< Exiting check_daemon_running(data_dir={:?})", data_dir);
 	matches!(
 		client
 			.send_raw_request(&sd_core::infra::daemon::types::DaemonRequest::Ping)
@@ -240,9 +261,11 @@ async fn check_daemon_running(data_dir: &PathBuf) -> bool {
 }
 
 async fn stop_daemon(data_dir: &PathBuf) -> Result<()> {
+	log::debug!(">>> Entering stop_daemon(data_dir={:?})", data_dir);
 	let socket_addr = "127.0.0.1:6969".to_string();
 	let client = sd_core::client::CoreClient::new(socket_addr);
 
+	log::debug!("stop_daemon(data_dir={:?}): socket_addr → {}", data_dir, socket_addr);
 	client
 		.send_raw_request(&sd_core::infra::daemon::types::DaemonRequest::Shutdown)
 		.await?;
@@ -250,10 +273,12 @@ async fn stop_daemon(data_dir: &PathBuf) -> Result<()> {
 	// Wait for shutdown
 	tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
 
+	log::debug!("<<< Exiting stop_daemon(data_dir={:?})", data_dir);
 	Ok(())
 }
 
 async fn start_daemon(data_dir: &PathBuf) -> Result<()> {
+	log::debug!(">>> Entering start_daemon(data_dir={:?})", data_dir);
 	let current_exe = std::env::current_exe()?;
 	let daemon_path = current_exe.parent().unwrap().join("sd-daemon");
 
@@ -267,5 +292,6 @@ async fn start_daemon(data_dir: &PathBuf) -> Result<()> {
 	// Wait for startup
 	tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
 
+	log::debug!("<<< Exiting start_daemon(data_dir={:?})", data_dir);
 	Ok(())
 }

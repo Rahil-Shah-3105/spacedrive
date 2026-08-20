@@ -138,6 +138,7 @@ pub enum SortDirectionArg {
 
 impl From<FileSearchArgs> for FileSearchInput {
 	fn from(args: FileSearchArgs) -> Self {
+		log::debug!(">>> Entering from(args={:?})", args);
 		let mode = match args.mode {
 			SearchModeArg::Fast => SearchMode::Fast,
 			SearchModeArg::Normal => SearchMode::Normal,
@@ -246,6 +247,7 @@ impl From<FileSearchArgs> for FileSearchInput {
 			offset: args.offset,
 		};
 
+		log::debug!("<<< Exiting from(args={:?})", args);
 		Self {
 			query: args.query,
 			scope,

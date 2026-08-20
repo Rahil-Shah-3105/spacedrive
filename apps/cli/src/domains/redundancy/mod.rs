@@ -36,6 +36,7 @@ pub enum RedundancyCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: RedundancyCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		RedundancyCmd::Summary(args) => run_summary(ctx, args).await,
 		RedundancyCmd::AtRisk(args) => run_at_risk(ctx, args).await,
@@ -44,16 +45,21 @@ pub async fn run(ctx: &Context, cmd: RedundancyCmd) -> Result<()> {
 }
 
 async fn run_summary(ctx: &Context, args: SummaryArgs) -> Result<()> {
+	log::debug!(">>> Entering run_summary()");
 	let input: RedundancySummaryInput = args.into();
 	let out: RedundancySummaryOutput = execute_query!(ctx, input);
 
 	print_output!(ctx, &out, |o: &RedundancySummaryOutput| {
 		render_summary(o);
 	});
+	log::debug!("<<< Exiting run_summary()");
+	log::debug!(">>> Entering run_compare()");
+	log::debug!("<<< Exiting run_compare()");
 	Ok(())
 }
 
 async fn run_at_risk(ctx: &Context, args: AtRiskArgs) -> Result<()> {
+	log::debug!(">>> Entering run_at_risk()");
 	let input = FileSearchInput {
 		query: String::new(),
 		scope: SearchScope::Library,
@@ -79,6 +85,7 @@ async fn run_at_risk(ctx: &Context, args: AtRiskArgs) -> Result<()> {
 	print_output!(ctx, &out, |o: &FileSearchOutput| {
 		render_file_list(o, label);
 	});
+	log::debug!("<<< Exiting run_at_risk()");
 	Ok(())
 }
 
@@ -135,6 +142,7 @@ async fn run_compare(ctx: &Context, args: CompareArgs) -> Result<()> {
 // ─── rendering helpers ────────────────────────────────────────────────────────
 
 fn render_summary(o: &RedundancySummaryOutput) {
+	log::debug!(">>> Entering render_summary()");
 	let totals = &o.library_totals;
 
 	// Library-wide header
@@ -231,10 +239,12 @@ fn render_summary(o: &RedundancySummaryOutput) {
 		]);
 	}
 
+	log::debug!("<<< Exiting render_summary()");
 	println!("{}", table);
 }
 
 fn render_file_list(o: &FileSearchOutput, label: &str) {
+	log::debug!(">>> Entering render_file_list(label={})", label);
 	if o.files.is_empty() {
 		println!("No {} files found.", label);
 		return;
@@ -271,10 +281,12 @@ fn render_file_list(o: &FileSearchOutput, label: &str) {
 		]);
 	}
 
+	log::debug!("<<< Exiting render_file_list(label={})", label);
 	println!("{}", table);
 }
 
 fn percent_of(part: i64, total: i64) -> String {
+	log::debug!(">>> Entering percent_of(part={},total={})", part, total);
 	if total <= 0 {
 		return "0%".into();
 	}
@@ -282,6 +294,7 @@ fn percent_of(part: i64, total: i64) -> String {
 }
 
 fn format_bytes_i64(bytes: i64) -> String {
+	log::debug!(">>> Entering format_bytes_i64(bytes={})", bytes);
 	if bytes < 0 {
 		return format!("-{}", format_bytes_u64(bytes.unsigned_abs()));
 	}
@@ -289,6 +302,7 @@ fn format_bytes_i64(bytes: i64) -> String {
 }
 
 fn format_bytes_u64(bytes: u64) -> String {
+	log::debug!(">>> Entering format_bytes_u64(bytes={})", bytes);
 	const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB", "PB"];
 	let mut size = bytes as f64;
 	let mut unit = 0;
@@ -299,16 +313,19 @@ fn format_bytes_u64(bytes: u64) -> String {
 	if unit == 0 {
 		format!("{} {}", bytes, UNITS[unit])
 	} else {
+		log::debug!("<<< Exiting format_bytes_u64(bytes={})", bytes);
 		format!("{:.1} {}", size, UNITS[unit])
 	}
 }
 
 fn truncate(s: &str, max: usize) -> String {
+	log::debug!(">>> Entering truncate(s={},max={})", s, max);
 	if s.chars().count() <= max {
 		s.to_string()
 	} else {
 		let mut out: String = s.chars().take(max.saturating_sub(1)).collect();
 		out.push('…');
+		log::debug!("<<< Exiting truncate(s={},max={})", s, max);
 		out
 	}
 }

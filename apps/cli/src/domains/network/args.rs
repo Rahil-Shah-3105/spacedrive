@@ -33,6 +33,7 @@ pub enum PairCmd {
 
 impl PairCmd {
 	pub fn to_generate_input(&self) -> Option<PairGenerateInput> {
+		log::debug!(">>> Entering to_generate_input()");
 		match self {
 			Self::Generate {} => Some(PairGenerateInput {}),
 			_ => None,
@@ -40,6 +41,7 @@ impl PairCmd {
 	}
 
 	pub fn to_join_input(&self) -> Option<PairJoinInput> {
+		log::debug!(">>> Entering to_join_input()");
 		match self {
 			Self::Join { code, node_id } => {
 				// Code is required for non-interactive mode
@@ -73,6 +75,7 @@ impl PairCmd {
 	}
 
 	pub fn to_cancel_input(&self) -> Option<PairCancelInput> {
+		log::debug!(">>> Entering to_cancel_input()");
 		match self {
 			Self::Cancel { session_id } => Some(PairCancelInput {
 				session_id: *session_id,
@@ -95,10 +98,12 @@ pub struct SpacedropArgs {
 
 impl From<SpacedropArgs> for SpacedropSendInput {
 	fn from(args: SpacedropArgs) -> Self {
+		log::debug!(">>> Entering from(args={:?})", args);
 		let paths = args
 			.paths
 			.iter()
 			.map(|s| SdPath::from_uri(s).unwrap_or_else(|_| SdPath::local(s)))
+			log::debug!("<<< Exiting from(args={:?})", args);
 			.collect();
 		Self {
 			device_id: args.device_id,

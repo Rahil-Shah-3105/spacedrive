@@ -3,10 +3,12 @@ import { View, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { useNormalizedQuery } from "../../../client";
 import type { Device } from "@sd/ts-client";
+const logger = console;
 import { getDeviceIcon } from "@sd/ts-client";
 import { SettingsGroup, SettingsLink } from "../../../components/primitive";
 
 export function DevicesGroup() {
+	logger.debug('>>> Entering DevicesGroup()');
 	const router = useRouter();
 	const { data: devices, isLoading } = useNormalizedQuery<any, Device[]>({
 		query: "devices.list",
@@ -18,7 +20,9 @@ export function DevicesGroup() {
 		resourceType: "device",
 	});
 
+	logger.debug(`DevicesGroup(): router → ${router}`);
 	if (isLoading || !devices || devices.length === 0) {
+	logger.debug('<<< Exiting DevicesGroup()');
 		return null;
 	}
 

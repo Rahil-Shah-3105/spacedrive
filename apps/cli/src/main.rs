@@ -6,6 +6,7 @@ use sd_core::client::CoreClient;
 use std::path::Path;
 
 fn format_bytes(bytes: u64) -> String {
+	log::debug!(">>> Entering format_bytes(bytes={})", bytes);
 	const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB"];
 	let mut size = bytes as f64;
 	let mut unit_index = 0;
@@ -18,12 +19,14 @@ fn format_bytes(bytes: u64) -> String {
 	if unit_index == 0 {
 		format!("{} {}", bytes, UNITS[unit_index])
 	} else {
+		log::debug!("<<< Exiting format_bytes(bytes={})", bytes);
 		format!("{:.1} {}", size, UNITS[unit_index])
 	}
 }
 
 /// Validate instance name to prevent path traversal attacks
 fn validate_instance_name(instance: &str) -> Result<(), String> {
+	log::debug!(">>> Entering validate_instance_name(instance={})", instance);
 	if instance.is_empty() {
 		return Err("Instance name cannot be empty".to_string());
 	}
@@ -74,6 +77,7 @@ use config_cmd::ConfigCmd;
 /// Safely reset only Spacedrive v2 specific files and directories
 /// This preserves any user data that might be in the data directory (like v1 backups)
 fn reset_spacedrive_v2_data(data_dir: &Path) -> Result<()> {
+	log::debug!(">>> Entering reset_spacedrive_v2_data(data_dir={:?})", data_dir);
 	let mut removed_items = Vec::new();
 	let mut errors = Vec::new();
 
@@ -128,6 +132,7 @@ fn reset_spacedrive_v2_data(data_dir: &Path) -> Result<()> {
 		// Don't fail the entire operation for partial cleanup failures
 	}
 
+	log::debug!("<<< Exiting reset_spacedrive_v2_data(data_dir={:?})", data_dir);
 	Ok(())
 }
 
@@ -238,6 +243,7 @@ enum Commands {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+	log::debug!(">>> Entering main()");
 	let cli = Cli::parse();
 	let data_dir = cli.data_dir.unwrap_or(sd_core::config::default_data_dir()?);
 	let instance = cli.instance;
@@ -304,6 +310,7 @@ async fn main() -> Result<()> {
 						}
 					}
 					Err(e) => {
+						log::error!("Exception in main(): (unprintable)");
 						return Err(anyhow::anyhow!("Failed to start daemon: {}", e));
 					}
 				}
@@ -487,6 +494,7 @@ async fn main() -> Result<()> {
 		}
 	}
 
+	log::debug!("<<< Exiting main()");
 	Ok(())
 }
 
@@ -496,6 +504,7 @@ async fn run_client_command(
 	data_dir: std::path::PathBuf,
 	socket_addr: String,
 ) -> Result<()> {
+	log::debug!(">>> Entering run_client_command(command={:?},data_dir={:?},socket_addr={})", command, data_dir, socket_addr);
 	// Initialize device ID and slug from device.json if it exists
 	if let Ok(device_config) = std::fs::read_to_string(data_dir.join("device.json")) {
 		if let Ok(device_json) = serde_json::from_str::<serde_json::Value>(&device_config) {
@@ -590,6 +599,7 @@ async fn run_client_command(
 					} else {
 						for lib in &status.libraries {
 							let lib_name = format!("● {}", lib.name);
+							log::debug!("run_client_command(command={:?},data_dir={:?},socket_addr={}): lib_name → {}", command, data_dir, socket_addr, lib_name);
 							libraries_table.add_row(vec![lib_name, lib.id.to_string()]);
 							libraries_table.add_row(vec![
 								format!("  Path: {}", lib.path.display()),
@@ -719,5 +729,6 @@ async fn run_client_command(
 		Commands::Cloud => cloud::run(&ctx).await?,
 		_ => {} // Start and Stop are handled in main
 	}
+	log::debug!("<<< Exiting run_client_command(command={:?},data_dir={:?},socket_addr={})", command, data_dir, socket_addr);
 	Ok(())
 }

@@ -16,6 +16,7 @@ pub enum SpacesCmd {
 }
 
 pub async fn exec(cmd: SpacesCmd, ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering exec(cmd={:?})", cmd);
 	match cmd {
 		SpacesCmd::List => list_spaces(ctx).await,
 		SpacesCmd::Layout { space_id } => get_layout(ctx, space_id).await,
@@ -23,6 +24,7 @@ pub async fn exec(cmd: SpacesCmd, ctx: &Context) -> Result<()> {
 }
 
 async fn list_spaces(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering list_spaces()");
 	// Get current library ID
 	let library_id = ctx.library_id.ok_or_else(|| {
 		anyhow::anyhow!("No library selected. Run 'sd library list' to see available libraries")
@@ -67,6 +69,9 @@ async fn list_spaces(ctx: &Context) -> Result<()> {
 		println!("{table}");
 	}
 
+	log::debug!("<<< Exiting list_spaces()");
+	log::debug!(">>> Entering get_layout(space_id={})", space_id);
+	log::debug!("<<< Exiting get_layout(space_id={})", space_id);
 	Ok(())
 }
 

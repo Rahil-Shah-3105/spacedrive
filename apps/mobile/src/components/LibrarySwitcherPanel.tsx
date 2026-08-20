@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+const logger = console;
 import {
 	View,
 	Text,
@@ -37,13 +38,16 @@ export function LibrarySwitcherPanel({
 	const deleteLibrary = useCoreAction("libraries.delete");
 
 	const handleSelectLibrary = (libraryId: string) => {
+		logger.debug(`>>> Entering handleSelectLibrary(libraryId=${libraryId})`);
 		console.log("[LibrarySwitcher] Selecting library:", libraryId);
 		setStoreLibrary(libraryId);
 		client.setCurrentLibrary(libraryId);
 		onClose();
+		logger.debug(`<<< Exiting handleSelectLibrary(libraryId=${libraryId})`);
 	};
 
 	const handleCreateLibrary = async () => {
+		logger.debug('>>> Entering handleCreateLibrary()');
 		if (!newLibraryName.trim()) return;
 
 		try {
@@ -52,6 +56,7 @@ export function LibrarySwitcherPanel({
 				path: null,
 			});
 
+			logger.debug(`handleCreateLibrary(): result → ${result}`);
 			setNewLibraryName("");
 			setShowCreateForm(false);
 			refetch();
@@ -62,10 +67,12 @@ export function LibrarySwitcherPanel({
 			}
 		} catch (error) {
 			Alert.alert("Error", "Failed to create library");
+			logger.debug('<<< Exiting handleCreateLibrary()');
 		}
 	};
 
 	const handleDeleteLibrary = (libraryId: string, libraryName: string) => {
+		logger.debug(`>>> Entering handleDeleteLibrary(libraryId=${libraryId},libraryName=${libraryName})`);
 		Alert.alert(
 			"Delete Library",
 			`Are you sure you want to delete "${libraryName}"? This action cannot be undone.`,
@@ -93,6 +100,7 @@ export function LibrarySwitcherPanel({
 							}
 						} catch (error) {
 							Alert.alert("Error", "Failed to delete library");
+							logger.debug(`<<< Exiting handleDeleteLibrary(libraryId=${libraryId},libraryName=${libraryName})`);
 						}
 					},
 				},

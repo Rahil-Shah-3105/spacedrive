@@ -39,6 +39,7 @@ pub enum JobCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: JobCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		JobCmd::List(args) => {
 			let libs: Vec<sd_core::ops::libraries::list::output::LibraryInfo> = execute_core_query!(
@@ -134,6 +135,7 @@ pub async fn run(ctx: &Context, cmd: JobCmd) -> Result<()> {
 
 /// Run the job monitor with either TUI or simple progress bars
 async fn run_job_monitor(ctx: &Context, args: JobMonitorArgs) -> Result<()> {
+	log::debug!(">>> Entering run_job_monitor()");
 	use std::time::Duration;
 	use tokio::time::sleep;
 
@@ -142,12 +144,14 @@ async fn run_job_monitor(ctx: &Context, args: JobMonitorArgs) -> Result<()> {
 		run_simple_job_monitor(ctx, args).await
 	} else {
 		// Full TUI mode
+		log::debug!("<<< Exiting run_job_monitor()");
 		run_tui_job_monitor(ctx, args).await
 	}
 }
 
 /// Run simple progress bar monitoring with real-time events
 async fn run_simple_job_monitor(ctx: &Context, args: JobMonitorArgs) -> Result<()> {
+	log::debug!(">>> Entering run_simple_job_monitor()");
 	use sd_core::infra::daemon::types::EventFilter;
 	use sd_core::infra::event::Event;
 	use std::collections::HashMap;
@@ -327,11 +331,13 @@ async fn run_simple_job_monitor(ctx: &Context, args: JobMonitorArgs) -> Result<(
 		}
 	}
 
+	log::debug!("<<< Exiting run_simple_job_monitor()");
 	Ok(())
 }
 
 /// Fallback polling-based job monitoring
 async fn run_polling_job_monitor(ctx: &Context, args: JobMonitorArgs) -> Result<()> {
+	log::debug!(">>> Entering run_polling_job_monitor()");
 	use crate::ui::create_simple_progress;
 	use std::collections::HashMap;
 	use std::time::Duration;
@@ -394,13 +400,16 @@ async fn run_polling_job_monitor(ctx: &Context, args: JobMonitorArgs) -> Result<
 		sleep(refresh_duration).await;
 	}
 
+	log::debug!("<<< Exiting run_polling_job_monitor()");
 	Ok(())
 }
 
 /// Run TUI job monitor
 async fn run_tui_job_monitor(_ctx: &Context, _args: JobMonitorArgs) -> Result<()> {
+	log::debug!(">>> Entering run_tui_job_monitor()");
 	println!("TUI Job Monitor");
 	println!("TUI implementation is being refined. Use --simple for now:");
 	println!("  sd job monitor --simple");
+	log::debug!("<<< Exiting run_tui_job_monitor()");
 	Ok(())
 }

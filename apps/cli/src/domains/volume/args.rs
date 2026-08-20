@@ -88,6 +88,7 @@ pub enum CloudServiceArg {
 
 impl From<CloudServiceArg> for CloudServiceType {
 	fn from(arg: CloudServiceArg) -> Self {
+		log::debug!(">>> Entering from(arg={:?})", arg);
 		match arg {
 			CloudServiceArg::S3 => CloudServiceType::S3,
 			CloudServiceArg::GoogleDrive => CloudServiceType::GoogleDrive,
@@ -104,6 +105,7 @@ impl From<CloudServiceArg> for CloudServiceType {
 
 impl VolumeAddCloudArgs {
 	pub fn validate_and_build(self) -> Result<VolumeAddCloudInput, String> {
+		log::debug!(">>> Entering validate_and_build()");
 		let service = CloudServiceType::from(self.service.clone());
 
 		let config = match self.service {
@@ -236,6 +238,7 @@ impl VolumeAddCloudArgs {
 			}
 		};
 
+		log::debug!("<<< Exiting validate_and_build()");
 		Ok(VolumeAddCloudInput {
 			service,
 			display_name: self.name,
@@ -258,9 +261,11 @@ impl TryFrom<VolumeRemoveCloudArgs> for VolumeRemoveCloudInput {
 	type Error = String;
 
 	fn try_from(args: VolumeRemoveCloudArgs) -> Result<Self, String> {
+		log::debug!(">>> Entering try_from(args={:?})", args);
 		let fingerprint = VolumeFingerprint::from_string(&args.fingerprint)
 			.map_err(|e| format!("Invalid fingerprint: {}", e))?;
 
+		log::debug!("<<< Exiting try_from(args={:?})", args);
 		Ok(Self { fingerprint })
 	}
 }

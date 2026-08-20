@@ -38,17 +38,20 @@ pub struct LocationAddArgs {
 impl LocationAddArgs {
 	/// Build an SdPath from the args (non-interactive mode)
 	pub fn build_sd_path(&self) -> anyhow::Result<SdPath> {
+		log::debug!(">>> Entering build_sd_path()");
 		let path_str = self
 			.path
 			.as_ref()
 			.ok_or_else(|| anyhow::anyhow!("Path is required in non-interactive mode"))?;
 
 		// Use SdPath::from_uri() to parse service-based paths or local paths
+		log::debug!("<<< Exiting build_sd_path()");
 		SdPath::from_uri(path_str).map_err(|e| anyhow::anyhow!("Invalid path: {}", e))
 	}
 
 	/// Check if interactive mode should be triggered
 	pub fn is_interactive(&self) -> bool {
+		log::debug!(">>> Entering is_interactive()");
 		self.path.is_none()
 	}
 }
@@ -80,6 +83,7 @@ impl From<LocationRescanArgs> for LocationRescanInput {
 		Self {
 			location_id: args.location_id,
 			full_rescan: args.force,
+		log::debug!(">>> Entering from(args={:?})", args);
 		}
 	}
 }

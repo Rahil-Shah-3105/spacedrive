@@ -1,4 +1,5 @@
 import React, { FC, ReactNode } from "react";
+const logger = console;
 import { View, ViewProps } from "react-native";
 import { cn } from "~/utils/cn";
 

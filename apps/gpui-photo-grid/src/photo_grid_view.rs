@@ -20,6 +20,7 @@ impl PhotoGridView {
         initial_path: String,
         cx: &mut Context<Self>,
     ) -> Self {
+		log::debug!(">>> Entering new(socket_addr={},http_url={},library_id={},initial_path={})", socket_addr, http_url, library_id, initial_path);
         let mut client = SpacedriveClient::new(socket_addr, http_url);
         client.set_library(library_id);
         let client = Arc::new(client);
@@ -37,10 +38,12 @@ impl PhotoGridView {
         // Load files asynchronously
         view.load_files(initial_path, cx);
 
+		log::debug!("<<< Exiting new(socket_addr={},http_url={},library_id={},initial_path={})", socket_addr, http_url, library_id, initial_path);
         view
     }
 
     fn load_files(&mut self, path: String, cx: &mut Context<Self>) {
+		log::debug!(">>> Entering load_files(path={})", path);
         self.loading = true;
         self.error = None;
         cx.notify();
@@ -85,10 +88,12 @@ impl PhotoGridView {
                 cx.notify();
             });
         })
+		log::debug!("<<< Exiting load_files(path={})", path);
         .detach();
     }
 
     fn render_thumbnail(&self, file: &File) -> impl IntoElement {
+		log::debug!(">>> Entering render_thumbnail(file={:?})", file);
         // Find best thumbnail
         let thumbnail = self.client.select_best_thumbnail(&file.sidecars, self.thumb_size);
 
@@ -131,6 +136,7 @@ impl PhotoGridView {
                 )
         } else {
             // No thumbnail available
+			log::debug!("<<< Exiting render_thumbnail(file={:?})", file);
             div()
                 .size(thumb_size)
                 .flex_shrink_0()
@@ -145,6 +151,7 @@ impl PhotoGridView {
     }
 
     fn render_grid(&self) -> impl IntoElement {
+		log::debug!(">>> Entering render_grid()");
         if self.loading {
             return div()
                 .size_full()
@@ -201,10 +208,12 @@ impl PhotoGridView {
             .gap(px(self.gap))
             .p(px(8.0))
             .children(rows)
+			log::debug!("<<< Exiting render_grid()");
             .into_any_element()
     }
 
     fn render_header(&self) -> impl IntoElement {
+		log::debug!(">>> Entering render_header()");
         div()
             .flex()
             .items_center()
@@ -234,6 +243,7 @@ impl PhotoGridView {
 
 impl Render for PhotoGridView {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+		log::debug!(">>> Entering render()");
         div()
             .size_full()
             .flex()

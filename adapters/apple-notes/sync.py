@@ -19,34 +19,46 @@ import sqlite3
 import shutil
 import tempfile
 from datetime import datetime, timezone
+import logging
+logger = logging.getLogger(__name__)
 
 # Apple's Core Data epoch: 2001-01-01 00:00:00 UTC
 CORE_DATA_EPOCH = 978307200
 
 
 def log(level: str, message: str):
+    logger.debug(">>> Entering log(level=%s,message=%s)", level, message)
     print(json.dumps({"log": level, "message": message}), flush=True)
+    logger.debug("<<< Exiting log(level=%s,message=%s)", level, message)
 
 
 def emit(operation: dict):
+    logger.debug(">>> Entering emit(operation=%s)", operation)
     print(json.dumps(operation), flush=True)
+    logger.debug("<<< Exiting emit(operation=%s)", operation)
 
 
 def core_data_time_to_iso(timestamp) -> str:
     """Convert Core Data timestamp (seconds since 2001-01-01) to ISO 8601."""
+    logger.debug(">>> Entering core_data_time_to_iso(timestamp=%s)", timestamp)
     try:
         if timestamp is None or timestamp == 0:
             return ""
         unix_seconds = float(timestamp) + CORE_DATA_EPOCH
+        logger.debug("core_data_time_to_iso(timestamp=%s): unix_seconds → %s", timestamp, unix_seconds)
         dt = datetime.fromtimestamp(unix_seconds, tz=timezone.utc)
         return dt.isoformat()
     except (ValueError, OSError, TypeError):
+        logger.error("Exception in core_data_time_to_iso(timestamp=%s)", timestamp, exc_info=True)
+        logger.debug("<<< Exiting core_data_time_to_iso(timestamp=%s)", timestamp)
         return ""
 
 
 def main():
+    logger.debug(">>> Entering main()")
     try:
         input_data = json.loads(sys.stdin.read())
+        logger.debug("main(): input_data → %s", input_data)
     except json.JSONDecodeError as e:
         log("error", f"Invalid input JSON: {e}")
         sys.exit(2)
@@ -62,10 +74,12 @@ def main():
 
     # Copy the database to avoid lock issues
     tmp_db = tempfile.mktemp(suffix=".db")
+    logger.debug("main(): tmp_db → %s", tmp_db)
     try:
         shutil.copy2(notes_db, tmp_db)
         for ext in ["-wal", "-shm"]:
             src = notes_db + ext
+            logger.debug("main(): src → %s", src)
             if os.path.exists(src):
                 shutil.copy2(src, tmp_db + ext)
     except PermissionError:
@@ -77,10 +91,14 @@ def main():
 
     try:
         conn = sqlite3.connect(tmp_db)
+        logger.debug("main(): conn → %s", conn)
+        logger.debug("main(): folders → %s", folders)
         conn.row_factory = sqlite3.Row
+        logger.debug("main(): conn.row_factory → %s", conn.row_factory)
 
         # ── Sync folders ──────────────────────────────────────────────────
         folder_count = 0
+        logger.debug("main(): folder_count → %s", folder_count)
         folders = conn.execute("""
             SELECT
                 f.Z_PK,

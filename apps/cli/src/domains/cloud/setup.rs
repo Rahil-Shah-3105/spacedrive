@@ -14,6 +14,7 @@ use sd_core::ops::volumes::{
 use sd_core::volume::backend::CloudServiceType;
 
 pub async fn run_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering run_interactive()");
 	loop {
 		println!("\n╔════════════════════════════════════════╗");
 		println!("║     Spacedrive Cloud Storage Setup    ║");
@@ -35,16 +36,19 @@ pub async fn run_interactive(ctx: &Context) -> Result<()> {
 			2 => remove_volume_interactive(ctx).await?,
 			3 => {
 				println!("\nGoodbye! ");
+				log::debug!(">>> Entering remove_volume_interactive()");
 				break;
 			}
 			_ => unreachable!(),
 		}
 	}
 
+	log::debug!("<<< Exiting run_interactive()");
 	Ok(())
 }
 
 async fn add_cloud_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering add_cloud_interactive()");
 	println!("\n=== Add Cloud Storage ===\n");
 
 	let service_category_idx = select(
@@ -59,6 +63,7 @@ async fn add_cloud_interactive(ctx: &Context) -> Result<()> {
 		],
 	)?;
 
+	log::debug!("<<< Exiting add_cloud_interactive()");
 	match service_category_idx {
 		0 => add_s3_interactive(ctx).await,
 		1 => add_google_drive_interactive(ctx).await,
@@ -71,6 +76,7 @@ async fn add_cloud_interactive(ctx: &Context) -> Result<()> {
 }
 
 async fn add_s3_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering add_s3_interactive()");
 	let service_idx = select(
 		"Select S3-compatible storage provider",
 		&[
@@ -144,10 +150,14 @@ async fn add_s3_interactive(ctx: &Context) -> Result<()> {
 		},
 	};
 
+	log::debug!("<<< Exiting add_s3_interactive()");
+	log::debug!(">>> Entering add_gcs_interactive()");
+	log::debug!("<<< Exiting add_gcs_interactive()");
 	execute_add_cloud(ctx, input).await
 }
 
 async fn add_google_drive_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering add_google_drive_interactive()");
 	let name = text("Volume name (e.g., 'My Google Drive')", false)?.unwrap();
 	let root = text("Root folder ID (leave empty for entire drive)", true)?;
 
@@ -184,10 +194,12 @@ async fn add_google_drive_interactive(ctx: &Context) -> Result<()> {
 		},
 	};
 
+	log::debug!("<<< Exiting add_google_drive_interactive()");
 	execute_add_cloud(ctx, input).await
 }
 
 async fn add_onedrive_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering add_onedrive_interactive()");
 	let name = text("Volume name (e.g., 'My OneDrive')", false)?.unwrap();
 	let root = text("Root folder path (leave empty for entire drive)", true)?;
 
@@ -224,10 +236,12 @@ async fn add_onedrive_interactive(ctx: &Context) -> Result<()> {
 		},
 	};
 
+	log::debug!("<<< Exiting add_onedrive_interactive()");
 	execute_add_cloud(ctx, input).await
 }
 
 async fn add_dropbox_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering add_dropbox_interactive()");
 	let name = text("Volume name (e.g., 'My Dropbox')", false)?.unwrap();
 	let root = text("Root folder path (leave empty for entire Dropbox)", true)?;
 
@@ -262,10 +276,12 @@ async fn add_dropbox_interactive(ctx: &Context) -> Result<()> {
 		},
 	};
 
+	log::debug!("<<< Exiting add_dropbox_interactive()");
 	execute_add_cloud(ctx, input).await
 }
 
 async fn add_azure_blob_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering add_azure_blob_interactive()");
 	let name = text("Volume name (e.g., 'My Azure Storage')", false)?.unwrap();
 	let container = text("Container name", false)?.unwrap();
 	let account_name = text("Storage account name", false)?.unwrap();
@@ -297,6 +313,7 @@ async fn add_azure_blob_interactive(ctx: &Context) -> Result<()> {
 		},
 	};
 
+	log::debug!("<<< Exiting add_azure_blob_interactive()");
 	execute_add_cloud(ctx, input).await
 }
 
@@ -343,6 +360,7 @@ async fn add_gcs_interactive(ctx: &Context) -> Result<()> {
 }
 
 async fn execute_add_cloud(ctx: &Context, input: VolumeAddCloudInput) -> Result<()> {
+	log::debug!(">>> Entering execute_add_cloud()");
 	print!("Connecting to cloud storage... ");
 	std::io::Write::flush(&mut std::io::stdout())?;
 
@@ -358,10 +376,12 @@ async fn execute_add_cloud(ctx: &Context, input: VolumeAddCloudInput) -> Result<
 	println!("   Service:     {:?}", output.service);
 	println!("\nYou can now add a location with interactive mode:\n  sd location add");
 
+	log::debug!("<<< Exiting execute_add_cloud()");
 	std::process::exit(0);
 }
 
 async fn list_volumes(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering list_volumes()");
 	let volumes: sd_core::ops::volumes::list::VolumeListOutput = execute_query!(
 		ctx,
 		VolumeListQueryInput {
@@ -388,6 +408,7 @@ async fn list_volumes(ctx: &Context) -> Result<()> {
 }
 
 async fn remove_volume_interactive(ctx: &Context) -> Result<()> {
+	log::debug!(">>> Entering remove_volume_interactive()");
 	let volumes: sd_core::ops::volumes::list::VolumeListOutput = execute_query!(
 		ctx,
 		VolumeListQueryInput {

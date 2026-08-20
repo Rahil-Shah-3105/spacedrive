@@ -3,6 +3,7 @@ import ExpoModulesCore
 // C function declarations from Rust
 @_silgen_name("initialize_core")
 func initialize_core(data_dir: UnsafePointer<CChar>, device_name: UnsafePointer<CChar>?) -> Int32
+print(">>> Entering initialize_core(data_dir=\(data_dir),device_name=\(device_name))")
 
 @_silgen_name("handle_core_msg")
 func handle_core_msg(
@@ -11,24 +12,31 @@ func handle_core_msg(
     callback_data: UnsafeMutableRawPointer?
 )
 
+print("<<< Exiting handle_core_msg(query=\(query),callback=\(callback),callback_data=\(callback_data))")
 @_silgen_name("spawn_core_event_listener")
 func spawn_core_event_listener(
     callback: @convention(c) (UnsafeMutableRawPointer?, UnsafePointer<CChar>) -> Void,
     callback_data: UnsafeMutableRawPointer?
+	print("<<< Exiting spawn_core_event_listener(callback=\(callback),callback_data=\(callback_data))")
 )
 
+print("<<< Exiting spawn_core_event_listener(callback=\(callback),callback_data=\(callback_data))")
 @_silgen_name("spawn_core_log_listener")
 func spawn_core_log_listener(
     callback: @convention(c) (UnsafeMutableRawPointer?, UnsafePointer<CChar>) -> Void,
     callback_data: UnsafeMutableRawPointer?
+	print("<<< Exiting spawn_core_log_listener(callback=\(callback),callback_data=\(callback_data))")
 )
 
+print("<<< Exiting spawn_core_log_listener(callback=\(callback),callback_data=\(callback_data))")
 @_silgen_name("shutdown_core")
 func shutdown_core()
 
 // Promise wrapper for async callbacks
 private class SwiftPromise {
+	print(">>> Entering shutdown_core()")
     var promise: Promise
+	print("<<< Exiting shutdown_core()")
     init(promise: Promise) {
         self.promise = promise
     }
@@ -36,30 +44,45 @@ private class SwiftPromise {
 
 // Callback for message responses
 private func messageCallback(data: UnsafeMutableRawPointer?, result: UnsafePointer<CChar>) {
+	print(">>> Entering messageCallback(data=\(data),result=\(result))")
     guard let data = data else { return }
     let promise = Unmanaged<SwiftPromise>.fromOpaque(data).takeRetainedValue()
     let resultStr = String(cString: result)
     promise.promise.resolve(resultStr)
+	print("messageCallback(data=\(data),result=\(result)): promise → \(promise)")
+	print("messageCallback(data=\(data),result=\(result)): resultStr → \(resultStr)")
+	print("messageCallback(data=\(data),result=\(result)): data → \(data)")
+	print("<<< Exiting messageCallback(data=\(data),result=\(result))")
 }
 
 // Callback for events
 private func eventCallback(data: UnsafeMutableRawPointer?, event: UnsafePointer<CChar>) {
+	print(">>> Entering eventCallback(data=\(data),event=\(event))")
     guard let data = data else { return }
     let module = Unmanaged<SDMobileCoreModule>.fromOpaque(data).takeUnretainedValue()
     let eventStr = String(cString: event)
     if module.listeners > 0 {
+	print("eventCallback(data=\(data),event=\(event)): module → \(module)")
+	print("eventCallback(data=\(data),event=\(event)): eventStr → \(eventStr)")
+	print("eventCallback(data=\(data),event=\(event)): data → \(data)")
         module.sendEvent("SDCoreEvent", ["body": eventStr])
     }
+	print("<<< Exiting eventCallback(data=\(data),event=\(event))")
 }
 
 // Callback for logs
 private func logCallback(data: UnsafeMutableRawPointer?, log: UnsafePointer<CChar>) {
+	print(">>> Entering logCallback(data=\(data),log=\(log))")
     guard let data = data else { return }
     let module = Unmanaged<SDMobileCoreModule>.fromOpaque(data).takeUnretainedValue()
     let logStr = String(cString: log)
     if module.logListeners > 0 {
+	print("logCallback(data=\(data),log=\(log)): module → \(module)")
+	print("logCallback(data=\(data),log=\(log)): logStr → \(logStr)")
+	print("logCallback(data=\(data),log=\(log)): data → \(data)")
         module.sendEvent("SDCoreLog", ["body": logStr])
     }
+	print("<<< Exiting logCallback(data=\(data),log=\(log))")
 }
 
 // Expo Module
@@ -70,10 +93,12 @@ public class SDMobileCoreModule: Module {
     private var logRegisteredWithRust = false
 
     public func definition() -> ModuleDefinition {
+		print(">>> Entering definition()")
         Name("SDMobileCore")
 
         Events("SDCoreEvent", "SDCoreLog")
 
+		print("<<< Exiting definition()")
         OnStartObserving("SDCoreEvent") {
             NSLog("[SDMobileCore] 📡 OnStartObserving SDCoreEvent triggered")
 

@@ -73,6 +73,7 @@ pub unsafe extern "C" fn initialize_core(
 	data_dir: *const std::os::raw::c_char,
 	device_name: *const std::os::raw::c_char,
 ) -> std::os::raw::c_int {
+	tracing::debug!(">>> Entering initialize_core()");
 	let data_dir_str = unsafe { CStr::from_ptr(data_dir).to_string_lossy().to_string() };
 
 	let device_name_opt = if device_name.is_null() {
@@ -171,7 +172,9 @@ pub unsafe extern "C" fn initialize_core(
 /// Shutdown the embedded core
 #[no_mangle]
 pub extern "C" fn shutdown_core() {
+	tracing::debug!(">>> Entering shutdown_core()");
 	println!("Shutting down embedded core...");
+	tracing::debug!("<<< Exiting shutdown_core()");
 	println!("Core shut down");
 }
 
@@ -187,6 +190,7 @@ pub unsafe extern "C" fn handle_core_msg(
 	callback: extern "C" fn(*mut std::os::raw::c_void, *const std::os::raw::c_char),
 	callback_data: *mut std::os::raw::c_void,
 ) {
+	tracing::debug!(">>> Entering handle_core_msg()");
 	let query_str = unsafe { CStr::from_ptr(query).to_string_lossy().to_string() };
 
 	println!("[RPC REQUEST]: {}", query_str);
@@ -231,6 +235,7 @@ pub unsafe extern "C" fn handle_core_msg(
 #[no_mangle]
 pub extern "C" fn spawn_core_event_listener(
 	callback: extern "C" fn(*mut std::os::raw::c_void, *const std::os::raw::c_char),
+	tracing::debug!(">>> Entering spawn_core_event_listener()");
 	callback_data: *mut std::os::raw::c_void,
 ) {
 	println!("Starting core event listener...");
@@ -276,6 +281,7 @@ pub extern "C" fn spawn_core_event_listener(
 #[no_mangle]
 pub extern "C" fn spawn_core_log_listener(
 	callback: extern "C" fn(*mut std::os::raw::c_void, *const std::os::raw::c_char),
+	tracing::debug!(">>> Entering spawn_core_log_listener()");
 	callback_data: *mut std::os::raw::c_void,
 ) {
 	println!("[FFI] spawn_core_log_listener called");
@@ -328,6 +334,7 @@ pub extern "C" fn spawn_core_log_listener(
 // (send_response function removed - inlined into handle_core_msg)
 
 async fn handle_json_rpc_request(request_json: String, core: &Arc<Core>) -> serde_json::Value {
+	tracing::debug!(">>> Entering handle_json_rpc_request(request_json={})", request_json);
 	// Try parsing as batch first, then as single request
 	let result: serde_json::Value = match serde_json::from_str::<Vec<JsonRpcRequest>>(&request_json)
 	{
@@ -340,6 +347,7 @@ async fn handle_json_rpc_request(request_json: String, core: &Arc<Core>) -> serd
 			serde_json::to_value(responses).unwrap()
 		}
 		Err(_) => {
+			tracing::error!("Exception in handle_json_rpc_request(request_json={}): (unprintable)", request_json);
 			// Try as single request
 			match serde_json::from_str::<JsonRpcRequest>(&request_json) {
 				Ok(req) => {
@@ -360,6 +368,7 @@ async fn handle_json_rpc_request(request_json: String, core: &Arc<Core>) -> serd
 		}
 	};
 
+	tracing::debug!("<<< Exiting handle_json_rpc_request(request_json={})", request_json);
 	result
 }
 
@@ -367,6 +376,7 @@ async fn process_single_request(
 	jsonrpc_request: JsonRpcRequest,
 	core: &Arc<Core>,
 ) -> JsonRpcResponse {
+	tracing::debug!(">>> Entering process_single_request(jsonrpc_request={:?})", jsonrpc_request);
 	let (daemon_request, request_id) = match convert_jsonrpc_to_daemon_request(&jsonrpc_request) {
 		Ok(converted) => converted,
 		Err(e) => {
@@ -384,12 +394,15 @@ async fn process_single_request(
 
 	let daemon_response = process_daemon_request(daemon_request, core).await;
 
+	tracing::error!("Exception in process_single_request(jsonrpc_request={:?}): (unprintable)", jsonrpc_request);
+	tracing::debug!("<<< Exiting process_single_request(jsonrpc_request={:?})", jsonrpc_request);
 	convert_daemon_response_to_jsonrpc(daemon_response, request_id)
 }
 
 fn convert_jsonrpc_to_daemon_request(
 	jsonrpc: &JsonRpcRequest,
 ) -> Result<(DaemonRequest, String), String> {
+	tracing::debug!(">>> Entering convert_jsonrpc_to_daemon_request(jsonrpc={:?})", jsonrpc);
 	let library_id = if let Some(lib_id_str) = &jsonrpc.params.library_id {
 		Some(Uuid::parse_str(lib_id_str).map_err(|e| format!("Invalid library ID: {}", e))?)
 	} else {
@@ -424,6 +437,9 @@ fn convert_jsonrpc_to_daemon_request(
 }
 
 async fn process_daemon_request(request: DaemonRequest, core: &Arc<Core>) -> DaemonResponse {
+	tracing::debug!(">>> Entering process_daemon_request()");
+	tracing::error!("Exception in process_daemon_request(): (unprintable)");
+	tracing::error!("Exception in process_daemon_request(): (unprintable)");
 	match request {
 		DaemonRequest::Query {
 			method,
@@ -451,6 +467,7 @@ fn convert_daemon_response_to_jsonrpc(
 	response: DaemonResponse,
 	request_id: String,
 ) -> JsonRpcResponse {
+	tracing::debug!(">>> Entering convert_daemon_response_to_jsonrpc(request_id={})", request_id);
 	match response {
 		DaemonResponse::JsonOk(json) => JsonRpcResponse {
 			jsonrpc: "2.0".to_string(),
@@ -499,6 +516,8 @@ mod android {
 	#[cfg(all(target_os = "android", target_arch = "x86_64"))]
 	#[no_mangle]
 	pub extern "C" fn __rust_probestack() {
+		tracing::debug!(">>> Entering __rust_probestack()");
+		tracing::debug!("<<< Exiting __rust_probestack()");
 		// Intentionally empty - stack probing disabled for x86_64 emulator
 	}
 
@@ -509,6 +528,7 @@ mod android {
 		data_dir: JString,
 		device_name: JString,
 	) -> jint {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_initializeCore()");
 		let data_dir_str: String = env
 			.get_string(&data_dir)
 			.expect("Failed to get data_dir string")
@@ -535,6 +555,7 @@ mod android {
 				.unwrap_or(std::ptr::null()),
 		);
 
+		tracing::debug!("<<< Exiting Java_com_spacedrive_core_SDMobileCoreModule_initializeCore()");
 		result as jint
 	}
 
@@ -543,6 +564,7 @@ mod android {
 		_env: JNIEnv,
 		_class: JClass,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_shutdownCore()");
 		super::shutdown_core();
 	}
 
@@ -553,6 +575,7 @@ mod android {
 		query: JString,
 		promise: JObject,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_handleCoreMsg()");
 		let query_str: String = env
 			.get_string(&query)
 			.expect("Failed to get query string")
@@ -565,6 +588,7 @@ mod android {
 			data: *mut std::os::raw::c_void,
 			result: *const std::os::raw::c_char,
 		) {
+			tracing::debug!(">>> Entering android_callback()");
 			let promise_ref = unsafe { Box::from_raw(data as *mut GlobalRef) };
 			let result_str = unsafe { CStr::from_ptr(result).to_string_lossy().to_string() };
 
@@ -591,6 +615,7 @@ mod android {
 		mut env: JNIEnv,
 		module: JObject,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_registerCoreEventListener()");
 		let jvm = env.get_java_vm().unwrap();
 		let _ = JAVA_VM.set(Arc::new(jvm));
 
@@ -601,6 +626,7 @@ mod android {
 			_data: *mut std::os::raw::c_void,
 			event: *const std::os::raw::c_char,
 		) {
+			tracing::debug!(">>> Entering android_event_callback()");
 			let event_str = unsafe { CStr::from_ptr(event).to_string_lossy().to_string() };
 
 			let jvm = JAVA_VM.get().expect("JavaVM not initialized");
@@ -628,6 +654,7 @@ mod android {
 		mut env: JNIEnv,
 		module: JObject,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_registerCoreLogListener()");
 		let jvm = env.get_java_vm().unwrap();
 		let _ = JAVA_VM.set(Arc::new(jvm));
 
@@ -638,6 +665,7 @@ mod android {
 			_data: *mut std::os::raw::c_void,
 			log: *const std::os::raw::c_char,
 		) {
+			tracing::debug!(">>> Entering android_log_callback()");
 			let log_str = unsafe { CStr::from_ptr(log).to_string_lossy().to_string() };
 
 			let jvm = JAVA_VM.get().expect("JavaVM not initialized");

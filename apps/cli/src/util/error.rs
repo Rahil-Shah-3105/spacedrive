@@ -24,6 +24,7 @@ pub enum CliError {
 impl fmt::Display for CliError {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
+			log::debug!(">>> Entering fmt()");
             Self::NoActiveLibrary => write!(f, "No active library selected"),
             Self::LibraryNotFound(id) => write!(f, "Library not found: {}", id),
             Self::LocationNotFound(id) => write!(f, "Location not found: {}", id),
@@ -36,6 +37,7 @@ impl fmt::Display for CliError {
                 write!(f, "To start the daemon, run:\n")?;
                 write!(f, "   sd start\n\n")?;
                 write!(f, "   Or start with networking enabled:\n")?;
+				log::debug!("<<< Exiting fmt()");
                 write!(f, "   sd start")
             },
             Self::CoreError(msg) => write!(f, "Core operation failed: {}", msg),
@@ -49,6 +51,7 @@ impl std::error::Error for CliError {}
 
 impl From<anyhow::Error> for CliError {
 	fn from(err: anyhow::Error) -> Self {
+		log::debug!(">>> Entering from()");
 		Self::Other(err.to_string())
 	}
 }
@@ -64,6 +67,7 @@ pub type CliResult<T> = Result<T, CliError>;
 
 /// Check if an error message indicates the daemon is not running
 pub fn is_daemon_connection_error(error_msg: &str) -> bool {
+	log::debug!(">>> Entering is_daemon_connection_error(error_msg={})", error_msg);
 	error_msg.contains("Failed to connect to daemon socket")
 		|| error_msg.contains("Connection refused")
 		|| error_msg.contains("No such file or directory")

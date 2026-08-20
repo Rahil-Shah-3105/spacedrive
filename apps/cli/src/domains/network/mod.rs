@@ -42,6 +42,7 @@ pub enum NetworkCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: NetworkCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		NetworkCmd::Status => {
 			let status: sd_core::ops::network::status::NetworkStatus = execute_core_query!(
@@ -211,6 +212,7 @@ async fn run_interactive_pair_join(
 	ctx: &Context,
 	code: Option<&str>,
 ) -> Result<sd_core::ops::network::pair::join::input::PairJoinInput> {
+	log::debug!(">>> Entering run_interactive_pair_join(code={:?})", code);
 	use crate::util::confirm::{select, text};
 
 	println!("\n=== Interactive Pairing ===\n");
@@ -275,6 +277,7 @@ async fn run_interactive_pair_join(
 		(code, None)
 	};
 
+	log::debug!("<<< Exiting run_interactive_pair_join(code={:?})", code);
 	Ok(sd_core::ops::network::pair::join::input::PairJoinInput {
 		code: final_code,
 		node_id,

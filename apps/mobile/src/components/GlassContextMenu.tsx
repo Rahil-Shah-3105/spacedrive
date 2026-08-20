@@ -6,6 +6,7 @@ import {
 	isLiquidGlassSupported,
 } from "@callstack/liquid-glass";
 import type { ReactNode } from "react";
+const logger = console;
 
 export interface MenuItem {
 	label: string;
@@ -28,8 +29,10 @@ export function GlassContextMenu({
 	const [visible, setVisible] = useState(false);
 
 	const handleItemPress = (item: MenuItem) => {
+		logger.debug(`>>> Entering handleItemPress(item=${item})`);
 		item.onPress();
 		setVisible(false);
+		logger.debug(`<<< Exiting handleItemPress(item=${item})`);
 	};
 
 	const menuContent = (

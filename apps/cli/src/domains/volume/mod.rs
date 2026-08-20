@@ -25,6 +25,7 @@ pub enum VolumeCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: VolumeCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		VolumeCmd::AddCloud(args) => {
 			let display_name = args.name.clone();
@@ -108,6 +109,7 @@ pub async fn run(ctx: &Context, cmd: VolumeCmd) -> Result<()> {
 }
 
 fn format_bytes(bytes: u64) -> String {
+	log::debug!(">>> Entering format_bytes(bytes={})", bytes);
 	const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB", "PB"];
 	if bytes == 0 {
 		return "0 B".to_string();
@@ -122,5 +124,6 @@ fn format_bytes(bytes: u64) -> String {
 		format!("{} {}", bytes, UNITS[unit])
 	} else {
 		format!("{:.2} {}", value, UNITS[unit])
+	log::debug!("<<< Exiting format_bytes(bytes={})", bytes);
 	}
 }

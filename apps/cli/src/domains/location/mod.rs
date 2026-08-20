@@ -34,6 +34,7 @@ pub enum LocationCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: LocationCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		LocationCmd::Add(args) => {
 			let input = if args.is_interactive() {
@@ -133,6 +134,7 @@ pub async fn run(ctx: &Context, cmd: LocationCmd) -> Result<()> {
 }
 
 async fn run_interactive_add(ctx: &Context) -> Result<LocationAddInput> {
+	log::debug!(">>> Entering run_interactive_add()");
 	use crate::util::confirm::{select, text};
 	use sd_core::domain::addressing::SdPath;
 	use sd_core::ops::indexing::IndexMode;
@@ -244,6 +246,7 @@ async fn run_interactive_add(ctx: &Context) -> Result<LocationAddInput> {
 
 	println!();
 
+	log::debug!("<<< Exiting run_interactive_add()");
 	Ok(LocationAddInput {
 		path: sd_path,
 		name,

@@ -13,6 +13,7 @@ pub enum DaemonCmd {
 }
 
 pub async fn run(data_dir: PathBuf, instance: Option<String>, cmd: DaemonCmd) -> Result<()> {
+	log::debug!(">>> Entering run(data_dir={:?},instance={:?},cmd={:?})", data_dir, instance, cmd);
 	match cmd {
 		DaemonCmd::Install => install_launchd_service(data_dir, instance).await,
 		DaemonCmd::Uninstall => uninstall_launchd_service(instance).await,
@@ -22,6 +23,7 @@ pub async fn run(data_dir: PathBuf, instance: Option<String>, cmd: DaemonCmd) ->
 
 #[cfg(target_os = "macos")]
 async fn install_launchd_service(data_dir: PathBuf, instance: Option<String>) -> Result<()> {
+	log::debug!(">>> Entering install_launchd_service(data_dir={:?},instance={:?})", data_dir, instance);
 	use std::fs;
 	use std::io::Write;
 
@@ -184,6 +186,7 @@ async fn uninstall_launchd_service(instance: Option<String>) -> Result<()> {
 
 	println!("Daemon auto-start uninstalled successfully!");
 
+	log::debug!(">>> Entering uninstall_launchd_service(instance={:?})", instance);
 	Ok(())
 }
 
@@ -237,6 +240,7 @@ async fn check_launchd_status(instance: Option<String>) -> Result<()> {
 		println!("  launchctl load {}", plist_path.display());
 	}
 
+	log::debug!(">>> Entering check_launchd_status(instance={:?})", instance);
 	Ok(())
 }
 
@@ -358,6 +362,7 @@ WantedBy=default.target
 	println!("  systemctl --user status {}", service_name);
 	println!("  journalctl --user -u {} -f", service_name);
 
+	log::debug!(">>> Entering install_launchd_service(_data_dir={:?},_instance={:?})", _data_dir, _instance);
 	Ok(())
 }
 
@@ -406,6 +411,7 @@ async fn uninstall_launchd_service(instance: Option<String>) -> Result<()> {
 
 	println!("Daemon auto-start uninstalled successfully!");
 
+	log::debug!(">>> Entering uninstall_launchd_service(_instance={:?})", _instance);
 	Ok(())
 }
 
@@ -456,6 +462,9 @@ async fn check_launchd_status(instance: Option<String>) -> Result<()> {
 	println!("  systemctl --user stop {}", service_name);
 	println!("  journalctl --user -u {} -f", service_name);
 
+	log::debug!("check_launchd_status(instance={:?}): status → {}", instance, status);
+	log::debug!("<<< Exiting check_launchd_status(instance={:?})", instance);
+	log::debug!(">>> Entering check_launchd_status(_instance={:?})", _instance);
 	Ok(())
 }
 

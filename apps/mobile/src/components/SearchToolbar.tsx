@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { FunnelSimple, List } from "phosphor-react-native";
 import { useSearchStore } from "../screens/explorer/context/SearchContext";
 import type { SearchScope } from "../screens/explorer/context/SearchContext";
+const logger = console;
 import { GlassButton } from "./GlassButton";
 import { GlassContextMenu } from "./GlassContextMenu";
 
@@ -13,6 +14,8 @@ interface ScopeButtonProps {
 }
 
 function ScopeButton({ active, onPress, children }: ScopeButtonProps) {
+	logger.debug(`>>> Entering ScopeButton(active=${active},onPress=${onPress},children=${children})`);
+	logger.debug(`<<< Exiting ScopeButton(active=${active},onPress=${onPress},children=${children})`);
 	return (
 		<Pressable
 			onPress={onPress}
@@ -37,12 +40,16 @@ interface SearchToolbarProps {
 }
 
 export function SearchToolbar({ viewMode, setViewMode }: SearchToolbarProps = {}) {
+	logger.debug(`>>> Entering SearchToolbar(viewMode=${viewMode},setViewMode=${setViewMode})`);
 	const { scope, setSearchScope } = useSearchStore();
 
 	const handleScopeChange = (newScope: SearchScope) => {
+		logger.debug(`>>> Entering handleScopeChange(newScope=${newScope})`);
 		setSearchScope(newScope);
+		logger.debug(`<<< Exiting handleScopeChange(newScope=${newScope})`);
 	};
 
+	logger.debug(`<<< Exiting SearchToolbar(viewMode=${viewMode},setViewMode=${setViewMode})`);
 	return (
 		<View className="flex-row items-center gap-3 px-4 py-2 border-b border-app-line bg-app-box/50">
 			<View className="flex-row items-center gap-2">

@@ -13,6 +13,7 @@ use std::collections::HashSet;
 
 /// Run events command
 pub async fn run(ctx: &Context, cmd: EventsCmd) -> Result<()> {
+	log::debug!(">>> Entering run()");
 	match cmd {
 		EventsCmd::Monitor(args) => run_events_monitor(ctx, args).await,
 	}
@@ -20,6 +21,7 @@ pub async fn run(ctx: &Context, cmd: EventsCmd) -> Result<()> {
 
 /// Monitor events in real-time
 async fn run_events_monitor(ctx: &Context, args: EventsMonitorArgs) -> Result<()> {
+	log::debug!(">>> Entering run_events_monitor()");
 	println!("Monitoring events - Press Ctrl+C to exit");
 
 	// Parse event types filter
@@ -84,11 +86,13 @@ async fn run_events_monitor(ctx: &Context, args: EventsMonitorArgs) -> Result<()
 		}
 	}
 
+	log::debug!("<<< Exiting run_events_monitor()");
 	Ok(())
 }
 
 /// Display an event based on formatting preferences
 fn display_event(event: &Event, args: &EventsMonitorArgs) {
+	log::debug!(">>> Entering display_event()");
 	let timestamp = if args.timestamps {
 		format!("[{}] ", Utc::now().format("%H:%M:%S%.3f"))
 	} else {
@@ -112,12 +116,15 @@ fn display_event(event: &Event, args: &EventsMonitorArgs) {
 	} else {
 		// Human-readable mode: show event type and key fields
 		let summary = summarize_event(event);
+		log::debug!("display_event(): summary → {}", summary);
 		println!("{}{}: {}", timestamp, event_variant, summary);
+	log::debug!("<<< Exiting display_event()");
 	}
 }
 
 /// Create a human-readable summary of an event
 fn summarize_event(event: &Event) -> String {
+	log::debug!(">>> Entering summarize_event()");
 	match event {
 		// Core lifecycle
 		Event::CoreStarted => "Core started".to_string(),
@@ -469,6 +476,7 @@ fn summarize_event(event: &Event) -> String {
 
 		// Config events
 		Event::ConfigChanged { field } => {
+			log::debug!("<<< Exiting summarize_event()");
 			format!("Configuration changed: {}", field)
 		}
 	}

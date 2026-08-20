@@ -17,6 +17,7 @@ pub enum DevicesCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: DevicesCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		DevicesCmd::List(args) => {
 			let devices: Vec<LibraryDeviceInfo> = execute_query!(ctx, args.to_input());

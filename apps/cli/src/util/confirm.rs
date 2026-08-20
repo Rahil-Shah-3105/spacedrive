@@ -9,6 +9,7 @@ use sd_core::infra::action::ConfirmationRequest;
 /// - Also respects `SD_CLI_YES=1` environment variable to skip prompting
 /// - Otherwise returns an error ("Aborted by user") to allow early exit
 pub fn confirm_or_abort(prompt: &str, assume_yes: bool) -> Result<()> {
+	log::debug!(">>> Entering confirm_or_abort(prompt={},assume_yes={})", prompt, assume_yes);
 	if assume_yes
 		|| std::env::var("SD_CLI_YES")
 			.map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -20,6 +21,8 @@ pub fn confirm_or_abort(prompt: &str, assume_yes: bool) -> Result<()> {
 	use std::io::{self, Write};
 	let mut stderr = io::stderr();
 	writeln!(stderr, "{} [y/N]: ", prompt)?;
+	let __log_start = std::time::Instant::now();
+	log::info!("confirm_or_abort(prompt,assume_yes)={},{}: database query executed in {} ms", prompt, assume_yes, __log_start.elapsed().as_millis());
 	stderr.flush()?;
 
 	let mut input = String::new();
@@ -29,12 +32,14 @@ pub fn confirm_or_abort(prompt: &str, assume_yes: bool) -> Result<()> {
 		Ok(())
 	} else {
 		anyhow::bail!("Aborted by user")
+	log::debug!("<<< Exiting confirm_or_abort(prompt={},assume_yes={})", prompt, assume_yes);
 	}
 }
 
 /// Prompt the user for a multiple-choice selection.
 /// Returns the 0-based index of the selected choice.
 pub fn prompt_for_choice(request: ConfirmationRequest) -> Result<usize> {
+	log::debug!(">>> Entering prompt_for_choice()");
 	use std::io::{self, Write};
 
 	println!("{}", request.message);
@@ -45,6 +50,7 @@ pub fn prompt_for_choice(request: ConfirmationRequest) -> Result<usize> {
 	loop {
 		print!("Please select an option (1-{}): ", request.choices.len());
 		io::stdout().flush()?;
+		log::info!("prompt_for_choice(): database query executed in {} ms", __log_start.elapsed().as_millis());
 
 		let mut input = String::new();
 		io::stdin().read_line(&mut input)?;
@@ -67,6 +73,7 @@ pub fn prompt_for_choice(request: ConfirmationRequest) -> Result<usize> {
 /// Prompt the user for text input.
 /// Returns the trimmed input string, or None if empty and optional.
 pub fn prompt_for_text(prompt: &str, optional: bool) -> Result<Option<String>> {
+	log::debug!(">>> Entering prompt_for_text(prompt={},optional={})", prompt, optional);
 	use std::io::{self, Write};
 
 	loop {
@@ -76,10 +83,12 @@ pub fn prompt_for_text(prompt: &str, optional: bool) -> Result<Option<String>> {
 			print!("{}: ", prompt);
 		}
 		io::stdout().flush()?;
+		log::info!("prompt_for_text(prompt,optional)={},{}: database query executed in {} ms", prompt, optional, __log_start.elapsed().as_millis());
 
 		let mut input = String::new();
 		io::stdin().read_line(&mut input)?;
 		let trimmed = input.trim().to_string();
+		log::debug!("prompt_for_text(prompt={},optional={}): trimmed → {}", prompt, optional, trimmed);
 
 		if trimmed.is_empty() {
 			if optional {
@@ -90,6 +99,9 @@ pub fn prompt_for_text(prompt: &str, optional: bool) -> Result<Option<String>> {
 			}
 		}
 
+		log::debug!("<<< Exiting prompt_for_text(prompt={},optional={})", prompt, optional);
+		log::debug!(">>> Entering text(message={},optional={})", message, optional);
+		log::debug!("<<< Exiting text(message={},optional={})", message, optional);
 		return Ok(Some(trimmed));
 	}
 }
@@ -97,6 +109,7 @@ pub fn prompt_for_text(prompt: &str, optional: bool) -> Result<Option<String>> {
 /// Simplified prompt for a list of string choices.
 /// Returns the 0-based index of the selected choice.
 pub fn prompt_for_list(message: &str, choices: &[String]) -> Result<usize> {
+	log::debug!(">>> Entering prompt_for_list(message={},choices={:?})", message, choices);
 	use std::io::{self, Write};
 
 	println!("{}", message);
@@ -107,6 +120,7 @@ pub fn prompt_for_list(message: &str, choices: &[String]) -> Result<usize> {
 	loop {
 		print!("Select (1-{}): ", choices.len());
 		io::stdout().flush()?;
+		log::info!("prompt_for_list(message,choices)={},{:?}: database query executed in {} ms", message, choices, __log_start.elapsed().as_millis());
 
 		let mut input = String::new();
 		io::stdin().read_line(&mut input)?;
@@ -125,6 +139,7 @@ pub fn prompt_for_list(message: &str, choices: &[String]) -> Result<usize> {
 /// Modern arrow-key based selection with inquire.
 /// Supports arrow keys (↑↓) and number shortcuts (1, 2, 3...).
 pub fn select(message: &str, choices: &[String]) -> Result<usize> {
+	log::debug!(">>> Entering select(message={},choices={:?})", message, choices);
 	use inquire::Select;
 
 	let selection = Select::new(message, choices.to_vec())
@@ -138,6 +153,7 @@ pub fn select(message: &str, choices: &[String]) -> Result<usize> {
 		.position(|c| c == &selection)
 		.ok_or_else(|| anyhow::anyhow!("Selection not found"))?;
 
+	log::debug!("<<< Exiting select(message={},choices={:?})", message, choices);
 	Ok(idx)
 }
 
@@ -176,6 +192,7 @@ pub fn text(message: &str, optional: bool) -> Result<Option<String>> {
 
 /// Modern password input with inquire (hides input).
 pub fn password(message: &str, optional: bool) -> Result<Option<String>> {
+	log::debug!(">>> Entering password(message={},optional={})", message, optional);
 	use inquire::Password;
 
 	let prompt_text = if optional {
@@ -203,6 +220,7 @@ pub fn password(message: &str, optional: bool) -> Result<Option<String>> {
 	if result.trim().is_empty() && optional {
 		Ok(None)
 	} else {
+		log::debug!("<<< Exiting password(message={},optional={})", message, optional);
 		Ok(Some(result))
 	}
 }

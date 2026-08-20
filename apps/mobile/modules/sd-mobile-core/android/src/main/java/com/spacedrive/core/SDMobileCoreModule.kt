@@ -3,8 +3,10 @@ package com.spacedrive.core
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.Promise
+import org.slf4j.LoggerFactory
 
 class SDMobileCoreModule : Module() {
+	private val log = LoggerFactory.getLogger(SDMobileCoreModule::class.java)
     private var listeners = 0
     private var logListeners = 0
     private var registeredWithRust = false
@@ -19,9 +21,11 @@ class SDMobileCoreModule : Module() {
     }
 
     override fun definition() = ModuleDefinition {
+		Log.d("LogRite", ">>> Entering definition()")
         Name("SDMobileCore")
 
         Events("SDCoreEvent", "SDCoreLog")
+		Log.d("LogRite", "<<< Exiting definition()")
 
         OnStartObserving("SDCoreEvent") {
             android.util.Log.i("SDMobileCore", "📡 OnStartObserving SDCoreEvent triggered")
@@ -99,19 +103,25 @@ class SDMobileCoreModule : Module() {
     }
 
     fun getDataDirectory(): String {
+		Log.d("LogRite", ">>> Entering getDataDirectory()")
+		Log.d("LogRite", "<<< Exiting getDataDirectory()")
         return appContext.persistentFilesDirectory?.absolutePath ?: ""
     }
 
     fun sendCoreEvent(body: String) {
+		Log.d("LogRite", ">>> Entering sendCoreEvent(body=${body})")
         if (listeners > 0) {
             this@SDMobileCoreModule.sendEvent("SDCoreEvent", mapOf("body" to body))
         }
+		Log.d("LogRite", "<<< Exiting sendCoreEvent(body=${body})")
     }
 
     fun sendCoreLog(body: String) {
+		Log.d("LogRite", ">>> Entering sendCoreLog(body=${body})")
         if (logListeners > 0) {
             this@SDMobileCoreModule.sendEvent("SDCoreLog", mapOf("body" to body))
         }
+		Log.d("LogRite", "<<< Exiting sendCoreLog(body=${body})")
     }
 
     // Native methods - will throw UnsatisfiedLinkError if library not loaded
@@ -124,10 +134,14 @@ class SDMobileCoreModule : Module() {
 
 class SDCorePromise(private val promise: Promise) {
     fun resolve(msg: String) {
+		Log.d("LogRite", ">>> Entering resolve(msg=${msg})")
         promise.resolve(msg)
+		Log.d("LogRite", "<<< Exiting resolve(msg=${msg})")
     }
 
     fun reject(error: String) {
+		Log.d("LogRite", ">>> Entering reject(error=${error})")
         promise.reject("CORE_ERROR", error, null)
+		Log.d("LogRite", "<<< Exiting reject(error=${error})")
     }
 }

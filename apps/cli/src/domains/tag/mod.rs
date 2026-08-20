@@ -24,6 +24,7 @@ pub enum TagCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: TagCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		TagCmd::Create(args) => {
 			let input: sd_core::ops::tags::create::input::CreateTagInput = args.into();

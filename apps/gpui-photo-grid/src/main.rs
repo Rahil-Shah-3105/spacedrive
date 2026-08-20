@@ -6,6 +6,7 @@ use std::env;
 use std::sync::Arc;
 
 fn main() {
+	log::debug!(">>> Entering main()");
     env_logger::init();
 
     // Get configuration from environment
@@ -66,5 +67,6 @@ fn main() {
                 },
             )
             .expect("Failed to open window");
+		log::debug!("<<< Exiting main()");
         });
 }

@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import QRCode from "react-native-qrcode-svg";
 import Clipboard from "@react-native-clipboard/clipboard";
+const logger = console;
 import { useCoreAction, useCoreQuery } from "../client";
 
 interface PairingPanelProps {
@@ -56,18 +57,23 @@ export function PairingPanel({
   const currentSession = pairingStatus?.sessions?.[0];
 
   const handleGenerate = () => {
+	logger.debug('>>> Entering handleGenerate()');
     generatePairing.mutate({});
+	logger.debug('<<< Exiting handleGenerate()');
   };
 
   const handleJoin = () => {
+	logger.debug('>>> Entering handleJoin()');
     if (!joinCode.trim()) return;
     joinPairing.mutate({
       code: joinCode,
       node_id: joinNodeId.trim() || null,
     });
+	logger.debug('<<< Exiting handleJoin()');
   };
 
   const handleCancel = () => {
+	logger.debug('>>> Entering handleCancel()');
     if (currentSession) {
       cancelPairing.mutate({ session_id: currentSession.id });
     }
@@ -76,23 +82,30 @@ export function PairingPanel({
     setJoinCode("");
     setJoinNodeId("");
     setShowScanner(false);
+	logger.debug('<<< Exiting handleCancel()');
   };
 
   const handleClose = () => {
+	logger.debug('>>> Entering handleClose()');
     handleCancel();
     onClose();
+	logger.debug('<<< Exiting handleClose()');
   };
 
   const copyCode = () => {
+	logger.debug('>>> Entering copyCode()');
     if (generatePairing.data?.code) {
       Clipboard.setString(generatePairing.data.code);
       Alert.alert("Copied", "Pairing code copied to clipboard");
+	logger.debug('<<< Exiting copyCode()');
     }
   };
 
   const handleQRScan = (data: string) => {
+	logger.debug(`>>> Entering handleQRScan(data=${data})`);
     try {
       const parsed = JSON.parse(data);
+	logger.debug(`handleQRScan(data=${data}): parsed → ${parsed}`);
       // QR code contains: { version, words, node_id, relay_url, session_id }
       if (parsed.words || parsed.code) {
         console.log(
@@ -115,6 +128,7 @@ export function PairingPanel({
       );
       setJoinCode(data);
       setShowScanner(false);
+	logger.debug(`<<< Exiting handleQRScan(data=${data})`);
       // Just the words for local pairing
       joinPairing.mutate({
         code: data,
@@ -124,6 +138,7 @@ export function PairingPanel({
   };
 
   const openScanner = async () => {
+	logger.debug('>>> Entering openScanner()');
     if (!permission?.granted) {
       const result = await requestPermission();
       if (!result.granted) {
@@ -135,6 +150,7 @@ export function PairingPanel({
       }
     }
     setShowScanner(true);
+	logger.debug('<<< Exiting openScanner()');
   };
 
   const isCompleted =
@@ -572,10 +588,12 @@ function ScannerMode({
   const [scanned, setScanned] = React.useState(false);
 
   const handleBarCodeScanned = ({ data }: { data: string }) => {
+	logger.debug(`>>> Entering handleBarCodeScanned(data=${data})`);
     if (scanned) return;
     console.log("[Scanner] QR code scanned:", data.substring(0, 50));
     setScanned(true);
     onScan(data);
+	logger.debug(`<<< Exiting handleBarCodeScanned(data=${data})`);
   };
 
   return (

@@ -20,6 +20,7 @@ impl Colors {
 
 /// Get color for job status
 pub fn job_status_color(status: JobStatus) -> Color {
+	log::debug!(">>> Entering job_status_color()");
 	match status {
 		JobStatus::Queued => Colors::MUTED,
 		JobStatus::Running => Colors::WARNING,
@@ -33,6 +34,7 @@ pub fn job_status_color(status: JobStatus) -> Color {
 /// Get status icon for job
 pub fn job_status_icon(status: JobStatus) -> &'static str {
 	match status {
+		log::debug!(">>> Entering job_status_icon()");
 		JobStatus::Queued => "",
 		JobStatus::Running => "",
 		JobStatus::Paused => "️",
@@ -44,6 +46,7 @@ pub fn job_status_icon(status: JobStatus) -> &'static str {
 
 /// Format job status with color and icon
 pub fn format_job_status(status: JobStatus) -> String {
+	log::debug!(">>> Entering format_job_status()");
 	format!(
 		"{} {}",
 		job_status_icon(status),
@@ -56,5 +59,6 @@ pub const SPINNER_CHARS: &[char] = &['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '
 
 /// Get spinner character for frame
 pub fn spinner_char(frame: usize) -> char {
+	log::debug!(">>> Entering spinner_char(frame={})", frame);
 	SPINNER_CHARS[frame % SPINNER_CHARS.len()]
 }

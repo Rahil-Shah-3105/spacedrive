@@ -1,5 +1,6 @@
 /// Calculate brightness for a point on a sphere with lighting
 fn calculate_sphere_brightness(x: f32, y: f32, radius: f32) -> Option<f32> {
+	log::debug!(">>> Entering calculate_sphere_brightness(x={},y={},radius={})", x, y, radius);
 	let dx = x;
 	let dy = y;
 	let distance = (dx * dx + dy * dy).sqrt();
@@ -42,15 +43,18 @@ fn calculate_sphere_brightness(x: f32, y: f32, radius: f32) -> Option<f32> {
 
 /// Get RGB color for purple gradient based on brightness
 fn get_purple_color(brightness: f32) -> (u8, u8, u8) {
+	log::debug!(">>> Entering get_purple_color(brightness={})", brightness);
 	// Purple color palette - from dark to bright
 	let r = (80.0 + brightness * 175.0) as u8;
 	let g = (40.0 + brightness * 100.0) as u8;
 	let b = (120.0 + brightness * 135.0) as u8;
+	log::debug!("<<< Exiting get_purple_color(brightness={})", brightness);
 	(r, g, b)
 }
 
 /// Print the Spacedrive logo as a purple orb using ANSI colors and Unicode half-blocks
 pub fn print_logo_colored() {
+	log::debug!(">>> Entering print_logo_colored()");
 	let width = 36;
 	let height = 18;
 	let radius = 9.0;
@@ -68,10 +72,12 @@ pub fn print_logo_colored() {
 			// Top half of the character cell
 			let y_top = row as f32 * 2.0 - center_y;
 			let brightness_top = calculate_sphere_brightness(x_pos, y_top, radius);
+			log::debug!("print_logo_colored(): brightness_top → {:?}", brightness_top);
 
 			// Bottom half of the character cell
 			let y_bottom = row as f32 * 2.0 + 1.0 - center_y;
 			let brightness_bottom = calculate_sphere_brightness(x_pos, y_bottom, radius);
+			log::debug!("print_logo_colored(): brightness_bottom → {:?}", brightness_bottom);
 
 			match (brightness_top, brightness_bottom) {
 				(Some(b_top), Some(b_bottom)) => {
@@ -109,5 +115,7 @@ pub fn print_logo_colored() {
 
 /// Display a compact version of the logo
 pub fn print_compact_logo() {
+	log::debug!(">>> Entering print_compact_logo()");
+	log::debug!("<<< Exiting print_compact_logo()");
 	println!("Spacedrive CLI v2");
 }

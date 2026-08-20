@@ -10,9 +10,12 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnable
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
 import expo.modules.ReactActivityDelegateWrapper
+import org.slf4j.LoggerFactory
 
 class MainActivity : ReactActivity() {
+private val log = LoggerFactory.getLogger(MainActivity::class.java)
   override fun onCreate(savedInstanceState: Bundle?) {
+	log.debug(">>> Entering onCreate(savedInstanceState={})", savedInstanceState)
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.
     // This is required for expo-splash-screen.
@@ -21,6 +24,7 @@ class MainActivity : ReactActivity() {
     SplashScreenManager.registerOnActivity(this)
     // @generated end expo-splashscreen
     super.onCreate(null)
+	log.debug("<<< Exiting onCreate(savedInstanceState={})", savedInstanceState)
   }
 
   /**
@@ -34,6 +38,9 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate {
+	log.debug(">>> Entering getMainComponentName()")
+	log.debug(">>> Entering createReactActivityDelegate()")
+	log.debug("<<< Exiting createReactActivityDelegate()")
     return ReactActivityDelegateWrapper(
           this,
           BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
@@ -41,6 +48,7 @@ class MainActivity : ReactActivity() {
               this,
               mainComponentName,
               fabricEnabled
+		log.debug("<<< Exiting getMainComponentName()")
           ){})
   }
 
@@ -50,6 +58,7 @@ class MainActivity : ReactActivity() {
     * @see <a href="https://developer.android.com/reference/android/app/Activity#onBackPressed()">onBackPressed</a>
     */
   override fun invokeDefaultOnBackPressed() {
+	log.debug(">>> Entering invokeDefaultOnBackPressed()")
       if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R) {
           if (!moveTaskToBack(false)) {
               // For non-root activities, use the default implementation to finish them.
@@ -61,5 +70,6 @@ class MainActivity : ReactActivity() {
       // Use the default back button implementation on Android S
       // because it's doing more than [Activity.moveTaskToBack] in fact.
       super.invokeDefaultOnBackPressed()
+	log.debug("<<< Exiting invokeDefaultOnBackPressed()")
   }
 }

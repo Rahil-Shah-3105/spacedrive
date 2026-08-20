@@ -36,6 +36,7 @@ pub struct TagApplyArgs {
 
 impl From<TagApplyArgs> for ApplyTagsInput {
 	fn from(args: TagApplyArgs) -> Self {
+		log::debug!(">>> Entering from(args={:?})", args);
 		ApplyTagsInput::user_tags_entry(args.entries, args.tags)
 	}
 }

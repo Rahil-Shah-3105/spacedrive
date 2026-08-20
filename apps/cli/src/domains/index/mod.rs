@@ -28,6 +28,7 @@ pub enum IndexCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: IndexCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		IndexCmd::Start(args) => {
 			let library_id = if let Some(id) = args.library {
@@ -152,6 +153,7 @@ pub async fn run(ctx: &Context, cmd: IndexCmd) -> Result<()> {
 							if args.detailed {
 								for diff in report.missing_from_index.iter().take(5) {
 									let path_str = diff.path.display().to_string();
+									log::debug!("run(cmd={:?}): path_str → {}", cmd, path_str);
 									if path_str.len() <= 58 {
 										println!("║   - {:58} ║", path_str);
 									} else {
@@ -438,10 +440,12 @@ pub async fn run(ctx: &Context, cmd: IndexCmd) -> Result<()> {
 			);
 		}
 	}
+	log::debug!("<<< Exiting run(cmd={:?})", cmd);
 	Ok(())
 }
 
 fn format_bytes(bytes: u64) -> String {
+	log::debug!(">>> Entering format_bytes(bytes={})", bytes);
 	const UNITS: &[&str] = &["B", "KB", "MB", "GB", "TB"];
 	let mut size = bytes as f64;
 	let mut unit_index = 0;
@@ -454,6 +458,7 @@ fn format_bytes(bytes: u64) -> String {
 	if unit_index == 0 {
 		format!("{} {}", bytes, UNITS[unit_index])
 	} else {
+		log::debug!("<<< Exiting format_bytes(bytes={})", bytes);
 		format!("{:.1} {}", size, UNITS[unit_index])
 	}
 }

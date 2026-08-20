@@ -27,10 +27,12 @@ pub enum IndexScopeArg {
 
 impl From<IndexModeArg> for IndexMode {
 	fn from(m: IndexModeArg) -> Self {
+		log::debug!(">>> Entering from(m={:?})", m);
 		match m {
 			IndexModeArg::Shallow => Self::Shallow,
 			IndexModeArg::Content => Self::Content,
 			IndexModeArg::Deep => Self::Deep,
+		log::debug!(">>> Entering from(s={:?})", s);
 		}
 	}
 }
@@ -72,6 +74,7 @@ pub struct IndexStartArgs {
 
 impl IndexStartArgs {
 	pub fn to_input(&self, library_id: Uuid) -> anyhow::Result<IndexInput> {
+		log::debug!(">>> Entering to_input()");
 		let mut local_paths: Vec<PathBuf> = Vec::new();
 		for s in &self.paths {
 			let sd = SdPath::from_uri(s).unwrap_or_else(|_| SdPath::local(s));
@@ -88,6 +91,7 @@ impl IndexStartArgs {
 			IndexPersistence::Ephemeral
 		};
 
+		log::debug!("<<< Exiting to_input()");
 		Ok(IndexInput::new(library_id, local_paths)
 			.with_mode(IndexMode::from(self.mode.clone()))
 			.with_scope(IndexScope::from(self.scope.clone()))

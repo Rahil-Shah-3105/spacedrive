@@ -13,6 +13,7 @@ pub struct SummaryArgs {
 
 impl From<SummaryArgs> for RedundancySummaryInput {
 	fn from(args: SummaryArgs) -> Self {
+		log::debug!(">>> Entering from(args={:?})", args);
 		Self {
 			volume_uuids: args.volumes,
 		}

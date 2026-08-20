@@ -24,6 +24,7 @@ pub enum FileCmd {
 }
 
 pub async fn run(ctx: &Context, cmd: FileCmd) -> Result<()> {
+	log::debug!(">>> Entering run(cmd={:?})", cmd);
 	match cmd {
 		FileCmd::Copy(args) => {
 			let input: sd_core::ops::files::copy::input::FileCopyInput = args.into();
@@ -103,6 +104,7 @@ pub async fn run(ctx: &Context, cmd: FileCmd) -> Result<()> {
 			);
 		}
 	}
+	log::debug!("<<< Exiting run(cmd={:?})", cmd);
 	Ok(())
 }
 
@@ -111,6 +113,7 @@ async fn run_copy_with_confirmation(
 	ctx: &Context,
 	mut input: sd_core::ops::files::copy::input::FileCopyInput,
 ) -> Result<JobId> {
+	log::debug!(">>> Entering run_copy_with_confirmation()");
 	use crate::util::confirm::prompt_for_choice;
 	use sd_core::infra::action::LibraryAction;
 	use sd_core::ops::files::copy::action::FileCopyAction;
@@ -167,11 +170,15 @@ async fn run_copy_with_confirmation(
 
 	// Execute the action using the input
 	let job_id: JobId = execute_action!(ctx, input);
+	log::debug!("<<< Exiting run_copy_with_confirmation()");
 	Ok(job_id)
 }
 
 /// Simple conflict detection for CLI
 async fn check_for_simple_conflicts(
+	log::debug!(">>> Entering check_for_simple_conflicts()");
+	log::debug!("check_for_simple_conflicts(): final_dest_path → {:?}", final_dest_path);
+	log::debug!("<<< Exiting check_for_simple_conflicts()");
 	action: &sd_core::ops::files::copy::action::FileCopyAction,
 ) -> Result<bool> {
 	use sd_core::domain::addressing::SdPath;
@@ -204,6 +211,7 @@ async fn check_for_simple_conflicts(
 /// This handles the case where destination is a directory vs a file path
 fn resolve_final_destination_path(
 	action: &sd_core::ops::files::copy::action::FileCopyAction,
+	log::debug!(">>> Entering resolve_final_destination_path(dest_path={:?})", dest_path);
 	dest_path: &std::path::PathBuf,
 ) -> Result<std::path::PathBuf> {
 	use sd_core::domain::addressing::SdPath;
@@ -250,6 +258,7 @@ async fn get_file_info(
 	ctx: &Context,
 	path: &std::path::Path,
 ) -> Result<Option<sd_core::domain::File>> {
+	log::debug!(">>> Entering get_file_info(path={:?})", path);
 	use sd_core::ops::files::query::FileByPathQuery;
 
 	// Create the query with the local path
@@ -259,6 +268,7 @@ async fn get_file_info(
 	let json_response = ctx.core.query(&query, ctx.library_id).await?;
 	let result: Option<sd_core::domain::File> = serde_json::from_value(json_response)?;
 
+	log::debug!("<<< Exiting get_file_info(path={:?})", path);
 	Ok(result)
 }
 
@@ -270,6 +280,7 @@ async fn list_directory(
 	include_hidden: bool,
 	sort_by: sd_core::ops::files::query::DirectorySortBy,
 ) -> Result<sd_core::ops::files::query::DirectoryListingOutput> {
+	log::debug!(">>> Entering list_directory(path={:?},limit={:?},include_hidden={})", path, limit, include_hidden);
 	use sd_core::domain::addressing::SdPath;
 	use sd_core::ops::files::query::DirectoryListingQuery;
 
@@ -290,5 +301,6 @@ async fn list_directory(
 	let result: sd_core::ops::files::query::DirectoryListingOutput =
 		serde_json::from_value(json_response)?;
 
+	log::debug!("<<< Exiting list_directory(path={:?},limit={:?},include_hidden={})", path, limit, include_hidden);
 	Ok(result)
 }

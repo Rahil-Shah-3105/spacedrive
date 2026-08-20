@@ -19,51 +19,72 @@ import sqlite3
 import shutil
 import tempfile
 from datetime import datetime, timezone
+import logging
+logger = logging.getLogger(__name__)
 
 
 def log(level: str, message: str):
+    logger.debug(">>> Entering log(level=%s,message=%s)", level, message)
     print(json.dumps({"log": level, "message": message}), flush=True)
+    logger.debug("<<< Exiting log(level=%s,message=%s)", level, message)
 
 
 def emit(operation: dict):
+    logger.debug(">>> Entering emit(operation=%s)", operation)
     print(json.dumps(operation), flush=True)
+    logger.debug("<<< Exiting emit(operation=%s)", operation)
 
 
 def ms_to_iso(timestamp_ms: int) -> str:
     """Convert millisecond Unix timestamp to ISO 8601."""
+    logger.debug(">>> Entering ms_to_iso(timestamp_ms=%s)", timestamp_ms)
     try:
         if not timestamp_ms or timestamp_ms == 0:
             return ""
         dt = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
         return dt.isoformat()
     except (ValueError, OSError):
+        logger.error("Exception in ms_to_iso(timestamp_ms=%s)", timestamp_ms, exc_info=True)
+        logger.debug("<<< Exiting ms_to_iso(timestamp_ms=%s)", timestamp_ms)
         return ""
 
 
 def extract_text_parts(parts_data: list[dict]) -> str:
     """Extract and concatenate text content from message parts."""
+    logger.debug(">>> Entering extract_text_parts(parts_data=%s)", parts_data)
     texts = []
+    logger.debug("extract_text_parts(parts_data=%s): texts → %s", parts_data, texts)
     for part in parts_data:
         data = part.get("data", {})
+        logger.debug("extract_text_parts(parts_data=%s): data → %s", parts_data, data)
         ptype = data.get("type", "")
+        logger.debug("extract_text_parts(parts_data=%s): ptype → %s", parts_data, ptype)
         if ptype == "text":
             text = data.get("text", "").strip()
+            logger.debug("extract_text_parts(parts_data=%s): text → %s", parts_data, text)
             if text:
                 texts.append(text)
+    logger.debug("<<< Exiting extract_text_parts(parts_data=%s)", parts_data)
     return "\n\n".join(texts)
 
 
 def extract_tool_summary(parts_data: list[dict]) -> str:
     """Extract a compact summary of tool calls from message parts."""
+    logger.debug(">>> Entering extract_tool_summary(parts_data=%s)", parts_data)
     tools = []
+    logger.debug("extract_tool_summary(parts_data=%s): tools → %s", parts_data, tools)
     for part in parts_data:
         data = part.get("data", {})
+        logger.debug("extract_tool_summary(parts_data=%s): data → %s", parts_data, data)
         if data.get("type") == "tool":
             tool_name = data.get("tool", "")
+            logger.debug("extract_tool_summary(parts_data=%s): tool_name → %s", parts_data, tool_name)
             # Extract a brief description of what the tool did
             tool_input = data.get("input", {})
+            logger.debug("extract_tool_summary(parts_data=%s): tool_input → %s", parts_data, tool_input)
             if tool_name == "read":
                 path = tool_input.get("filePath", tool_input.get("path", ""))
+                logger.debug("extract_tool_summary(parts_data=%s): path → %s", parts_data, path)
                 if path:
                     tools.append(f"read:{os.path.basename(path)}")
             elif tool_name == "edit":
@@ -76,10 +97,12 @@ def extract_tool_summary(parts_data: list[dict]) -> str:
                     tools.append(f"write:{os.path.basename(path)}")
             elif tool_name == "bash":
                 cmd = tool_input.get("command", "")[:80]
+                logger.debug("extract_tool_summary(parts_data=%s): cmd → %s", parts_data, cmd)
                 if cmd:
                     tools.append(f"bash:{cmd}")
             elif tool_name == "glob":
                 pattern = tool_input.get("pattern", "")
+                logger.debug("extract_tool_summary(parts_data=%s): pattern → %s", parts_data, pattern)
                 if pattern:
                     tools.append(f"glob:{pattern}")
             elif tool_name == "grep":
@@ -88,23 +111,32 @@ def extract_tool_summary(parts_data: list[dict]) -> str:
                     tools.append(f"grep:{pattern}")
             elif tool_name:
                 tools.append(tool_name)
+    logger.debug("<<< Exiting extract_tool_summary(parts_data=%s)", parts_data)
     return "; ".join(tools[:50])  # Cap at 50 tool calls
 
 
 def main():
+    logger.debug(">>> Entering main()")
     try:
         input_data = json.loads(sys.stdin.read())
+        logger.debug("main(): input_data → %s", input_data)
     except json.JSONDecodeError as e:
         log("error", f"Invalid input JSON: {e}")
         sys.exit(2)
 
+        logger.debug("main(): cursor → %s", cursor)
     config = input_data.get("config", {})
+    logger.info("main(): config → %s", config)
+    logger.debug("main(): config → %s", config)
     cursor = input_data.get("cursor")
 
     db_path = config.get("db_path", "~/.local/share/opencode/opencode.db")
     db_path = os.path.expanduser(db_path)
+    logger.debug("main(): db_path → %s", db_path)
     include_tool_calls = config.get("include_tool_calls", False)
+    logger.debug("main(): include_tool_calls → %s", include_tool_calls)
     project_filter = config.get("project_filter", "")
+    logger.debug("main(): project_filter → %s", project_filter)
 
     if not os.path.exists(db_path):
         log("error", f"OpenCode database not found: {db_path}")
@@ -112,10 +144,12 @@ def main():
 
     # Copy the database to avoid lock conflicts
     tmp_db = tempfile.mktemp(suffix=".db")
+    logger.debug("main(): tmp_db → %s", tmp_db)
     try:
         shutil.copy2(db_path, tmp_db)
         for ext in ["-wal", "-shm"]:
             src = db_path + ext
+            logger.debug("main(): src → %s", src)
             if os.path.exists(src):
                 shutil.copy2(src, tmp_db + ext)
     except PermissionError:
@@ -127,11 +161,15 @@ def main():
 
     try:
         conn = sqlite3.connect(tmp_db)
+        logger.debug("main(): conn → %s", conn)
         conn.row_factory = sqlite3.Row
+        logger.debug("main(): conn.row_factory → %s", conn.row_factory)
 
         # ── Fetch sessions ──────────────────────────────────────────────
         conditions = ["s.title != ''"]
+        logger.debug("main(): conditions → %s", conditions)
         params = []
+        logger.debug("main(): params → %s", params)
 
         if cursor:
             conditions.append("s.time_updated > ?")
@@ -139,9 +177,11 @@ def main():
 
         if project_filter:
             conditions.append("s.directory LIKE ?")
+            logger.debug("main(): sessions → %s", sessions)
             params.append(f"%{project_filter}%")
 
         where = " AND ".join(conditions)
+        logger.debug("main(): where → %s", where)
         sessions = conn.execute(f"""
             SELECT s.id, s.title, s.directory, s.parent_id,
                    s.summary_files, s.summary_additions, s.summary_deletions,

@@ -1,5 +1,6 @@
 import { cva, VariantProps } from "class-variance-authority";
 import React, { FC } from "react";
+const logger = console;
 import { Pressable, PressableProps, View, Text } from "react-native";
 import { cn } from "~/utils/cn";
 

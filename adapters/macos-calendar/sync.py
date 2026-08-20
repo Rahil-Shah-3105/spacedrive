@@ -17,69 +17,92 @@ import sqlite3
 import shutil
 import tempfile
 from datetime import datetime, timezone, timedelta
+import logging
+logger = logging.getLogger(__name__)
 
 # Core Data epoch: 2001-01-01 00:00:00 UTC
 CORE_DATA_EPOCH = 978307200
 
 
 def log(level: str, message: str):
+    logger.debug(">>> Entering log(level=%s,message=%s)", level, message)
     print(json.dumps({"log": level, "message": message}), flush=True)
+    logger.debug("<<< Exiting log(level=%s,message=%s)", level, message)
 
 
 def emit(operation: dict):
+    logger.debug(">>> Entering emit(operation=%s)", operation)
     print(json.dumps(operation), flush=True)
+    logger.debug("<<< Exiting emit(operation=%s)", operation)
 
 
 def cd_time_to_iso(timestamp) -> str:
     """Convert Core Data timestamp (seconds since 2001-01-01) to ISO 8601 UTC."""
+    logger.debug(">>> Entering cd_time_to_iso(timestamp=%s)", timestamp)
     try:
         if timestamp is None or timestamp == 0:
             return ""
         unix_seconds = float(timestamp) + CORE_DATA_EPOCH
+        logger.debug("cd_time_to_iso(timestamp=%s): unix_seconds → %s", timestamp, unix_seconds)
         dt = datetime.fromtimestamp(unix_seconds, tz=timezone.utc)
         return dt.isoformat()
     except (ValueError, OSError, TypeError):
+        logger.error("Exception in cd_time_to_iso(timestamp=%s)", timestamp, exc_info=True)
+        logger.debug("<<< Exiting cd_time_to_iso(timestamp=%s)", timestamp)
         return ""
 
 
 def find_calendar_db() -> str:
     """Find the Calendar database path."""
+    logger.debug(">>> Entering find_calendar_db()")
     # Primary location
     primary = os.path.expanduser("~/Library/Calendars/Calendar.sqlitedb")
+    logger.debug("find_calendar_db(): primary → %s", primary)
     if os.path.exists(primary):
         return primary
 
     # Some macOS versions use a different path
     alt = os.path.expanduser("~/Library/Group Containers/group.com.apple.CalendarAgent/Calendar.sqlitedb")
+    logger.debug("find_calendar_db(): alt → %s", alt)
     if os.path.exists(alt):
         return alt
 
+    logger.debug("<<< Exiting find_calendar_db()")
     return ""
 
 
 def main():
+    logger.debug(">>> Entering main()")
     try:
         input_data = json.loads(sys.stdin.read())
+        logger.debug("main(): input_data → %s", input_data)
     except json.JSONDecodeError as e:
         log("error", f"Invalid input JSON: {e}")
         sys.exit(2)
 
+        logger.debug("main(): cursor → %s", cursor)
     config = input_data.get("config", {})
+    logger.info("main(): config → %s", config)
+    logger.debug("main(): config → %s", config)
     cursor = input_data.get("cursor")
 
     months_back = int(config.get("months_back", 12))
+    logger.debug("main(): months_back → %s", months_back)
 
     db_path = find_calendar_db()
+    logger.debug("main(): db_path → %s", db_path)
     if not db_path:
         log("error", "macOS Calendar database not found. Ensure Calendar access is granted.")
         sys.exit(2)
 
     # Copy the database since CalendarAgent holds a lock
     tmp_db = tempfile.mktemp(suffix=".sqlitedb")
+    logger.debug("main(): tmp_db → %s", tmp_db)
     try:
         shutil.copy2(db_path, tmp_db)
         for ext in ["-wal", "-shm"]:
             src = db_path + ext
+            logger.debug("main(): src → %s", src)
             if os.path.exists(src):
                 shutil.copy2(src, tmp_db + ext)
     except PermissionError:
@@ -91,12 +114,16 @@ def main():
 
     try:
         conn = sqlite3.connect(tmp_db)
+        logger.debug("main(): conn → %s", conn)
         conn.row_factory = sqlite3.Row
+        logger.debug("main(): conn.row_factory → %s", conn.row_factory)
 
         # ── Load calendars ───────────────────────────────────────────────
         calendars = {}
+        logger.debug("main(): calendars → %s", calendars)
         try:
             cal_rows = conn.execute("""
+            logger.debug("main(): cal_rows → %s", cal_rows)
                 SELECT ROWID, ZTITLE, ZCOLOR, ZSOURCEACCOUNT
                 FROM ZCALENDAR
                 WHERE ZTITLE IS NOT NULL

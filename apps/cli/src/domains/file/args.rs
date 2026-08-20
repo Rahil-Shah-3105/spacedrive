@@ -38,12 +38,14 @@ pub struct FileCopyArgs {
 
 impl From<FileCopyArgs> for FileCopyInput {
 	fn from(args: FileCopyArgs) -> Self {
+		log::debug!(">>> Entering from(args={:?})", args);
 		let sources = args
 			.sources
 			.iter()
 			.map(|p| SdPath::local(p.clone()))
 			.collect::<Vec<_>>();
 		let destination = SdPath::local(args.destination);
+		log::debug!("<<< Exiting from(args={:?})", args);
 		Self {
 			sources: SdPathBatch { paths: sources },
 			destination,

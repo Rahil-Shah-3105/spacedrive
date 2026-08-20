@@ -17,6 +17,7 @@ pub struct LibraryCreateArgs {
 
 impl From<LibraryCreateArgs> for LibraryCreateInput {
 	fn from(args: LibraryCreateArgs) -> Self {
+		log::debug!(">>> Entering from(args={:?})", args);
 		Self::new(args.name)
 	}
 }
@@ -51,12 +52,16 @@ impl LibraryInfoArgs {
 		&self,
 		current_library_id: Option<Uuid>,
 	) -> anyhow::Result<LibraryInfoQueryInput> {
+		log::debug!(">>> Entering to_input()");
 		let _library_id = self
 			.library_id
 			.or(current_library_id)
 			.ok_or_else(|| anyhow::anyhow!("No library specified and no current library set"))?;
 
+		log::debug!("<<< Exiting to_input()");
+		let __log_start = std::time::Instant::now();
 		Ok(LibraryInfoQueryInput {})
+		log::info!("to_input(): database query executed in {} ms", __log_start.elapsed().as_millis());
 	}
 }
 
@@ -129,6 +134,7 @@ pub struct SetupArgs {
 
 impl SetupArgs {
 	pub fn is_interactive(&self) -> bool {
+		log::debug!(">>> Entering is_interactive()");
 		self.interactive || (self.local_library.is_none() && self.remote_device.is_none())
 	}
 

@@ -24,6 +24,7 @@ pub enum ConfigCmd {
 }
 
 pub async fn run(data_dir: PathBuf, cmd: ConfigCmd) -> Result<()> {
+	log::debug!(">>> Entering run(data_dir={:?},cmd={:?})", data_dir, cmd);
 	let mut config = CliConfig::load(&data_dir)?;
 
 	match cmd {
@@ -75,5 +76,6 @@ pub async fn run(data_dir: PathBuf, cmd: ConfigCmd) -> Result<()> {
 		},
 	}
 
+	log::debug!("<<< Exiting run(data_dir={:?},cmd={:?})", data_dir, cmd);
 	Ok(())
 }

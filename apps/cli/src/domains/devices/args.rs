@@ -19,6 +19,7 @@ pub struct DevicesListArgs {
 
 impl DevicesListArgs {
 	pub fn to_input(&self) -> ListLibraryDevicesInput {
+		log::debug!(">>> Entering to_input()");
 		ListLibraryDevicesInput {
 			include_offline: self.include_offline,
 			include_details: self.detailed,

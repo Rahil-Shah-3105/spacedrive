@@ -36,6 +36,7 @@ export function SpaceGroup({
 	
 	// Toggle handler that updates both local and backend state
 	const handleToggle = async () => {
+		logger.debug('>>> Entering handleToggle()');
 		// Optimistically update local state for immediate UI feedback
 		toggleGroupLocal(group.id);
 		
@@ -50,6 +51,7 @@ export function SpaceGroup({
 			console.error("Failed to update group collapse state:", error);
 			// Revert local state on error
 			toggleGroupLocal(group.id);
+			logger.debug('<<< Exiting handleToggle()');
 		}
 	};
 

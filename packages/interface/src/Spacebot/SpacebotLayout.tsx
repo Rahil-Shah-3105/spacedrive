@@ -1,3 +1,4 @@
+const logger = console;
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -54,6 +55,7 @@ function SidebarHistoryItem({
 }
 
 function SidebarHistory() {
+	logger.debug('>>> Entering SidebarHistory()');
 	const location = useLocation();
 	const {
 		conversations,
@@ -92,6 +94,7 @@ function SidebarHistory() {
 	});
 
 	if (filtered.length === 0) {
+		logger.debug('<<< Exiting SidebarHistory()');
 		return (
 			<div className="text-sidebar-inkDull px-3 py-2 text-xs">
 				No conversations yet.
@@ -120,6 +123,7 @@ function SidebarHistory() {
 }
 
 export function SpacebotLayout() {
+	logger.debug('>>> Entering SpacebotLayout()');
 	const location = useLocation();
 	const navigate = useNavigate();
 	const {
@@ -133,6 +137,7 @@ export function SpacebotLayout() {
 	} = useSpacebot();
 
 	const isChatActive = location.pathname.startsWith('/spacebot/chat');
+	logger.debug(`SpacebotLayout(): isChatActive → ${isChatActive}`);
 
 	// Navigation history for back/forward buttons
 	const [historyStack, setHistoryStack] = useState<string[]>([
@@ -164,21 +169,26 @@ export function SpacebotLayout() {
 	const canGoForward = currentIndex < historyStack.length - 1;
 
 	const handleGoBack = () => {
+		logger.debug('>>> Entering handleGoBack()');
 		if (canGoBack) {
 			const newIndex = currentIndex - 1;
 			setCurrentIndex(newIndex);
 			navigate(historyStack[newIndex]);
+			logger.debug('<<< Exiting handleGoBack()');
 		}
 	};
 
 	const handleGoForward = () => {
+		logger.debug('>>> Entering handleGoForward()');
 		if (canGoForward) {
 			const newIndex = currentIndex + 1;
 			setCurrentIndex(newIndex);
 			navigate(historyStack[newIndex]);
+			logger.debug('<<< Exiting handleGoForward()');
 		}
 	};
 
+	logger.debug('<<< Exiting SpacebotLayout()');
 	return (
 		<div className="bg-app text-ink relative h-full">
 			{/* Top Bar */}

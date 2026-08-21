@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, FlatList, Pressable, Image, Dimensions } from "react-native";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { getVirtualMetadata, isVirtualFile, getFileKindForIcon } from "@sd/ts-client";
 import { getIcon } from "@sd/assets/util/mobile";
 
@@ -78,7 +79,9 @@ function FileCard({ file, onPress }: { file: File; onPress: () => void }) {
 }
 
 export function GridView({ files, onFilePress }: GridViewProps) {
+	logger.debug(`>>> Entering GridView(files=${files},onFilePress=${onFilePress})`);
 	if (files.length === 0) {
+	logger.debug(`<<< Exiting GridView(files=${files},onFilePress=${onFilePress})`);
 		return (
 			<View className="flex-1 items-center justify-center">
 				<Text className="text-ink-dull">No items</Text>

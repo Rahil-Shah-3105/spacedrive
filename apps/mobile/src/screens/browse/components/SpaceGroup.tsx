@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import type { SpaceGroup, SpaceItem } from "@sd/ts-client";
+const logger = console;
 import { SettingsGroup } from "../../../components/primitive";
 import { SpaceItem as SpaceItemComponent } from "./SpaceItem";
 import { DevicesGroup } from "./DevicesGroup";
@@ -14,10 +15,13 @@ interface SpaceGroupProps {
 }
 
 export function SpaceGroupComponent({ group, items }: SpaceGroupProps) {
+	logger.debug(`>>> Entering SpaceGroupComponent(group=${group},items=${items})`);
 	const [isCollapsed, setIsCollapsed] = useState(group.is_collapsed ?? false);
 
 	const handleToggle = () => {
+		logger.debug('>>> Entering handleToggle()');
 		setIsCollapsed(!isCollapsed);
+		logger.debug('<<< Exiting handleToggle()');
 	};
 
 	// System groups - use existing components
@@ -35,6 +39,7 @@ export function SpaceGroupComponent({ group, items }: SpaceGroupProps) {
 
 	if (group.group_type === "Tags") {
 		// Tags group not implemented yet
+	logger.debug(`<<< Exiting SpaceGroupComponent(group=${group},items=${items})`);
 		return null;
 	}
 

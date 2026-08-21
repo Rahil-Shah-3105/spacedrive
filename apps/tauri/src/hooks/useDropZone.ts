@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect, useState, useRef } from 'react';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import {
@@ -14,14 +15,20 @@ export interface UseDropZoneOptions {
 }
 
 export function useDropZone(options: UseDropZoneOptions = {}) {
+logger.debug(`>>> Entering useDropZone(options=${options})`);
   const [isHovered, setIsHovered] = useState(false);
   const [dragItems, setDragItems] = useState<DragItem[]>([]);
   const currentWindowLabel = getCurrentWebviewWindow().label;
+logger.debug(`useDropZone(options=${options}): currentWindowLabel → ${currentWindowLabel}`);
   const currentSessionRef = useRef<string | null>(null);
+logger.debug(`useDropZone(options=${options}): currentSessionRef → ${currentSessionRef}`);
 
   const onDropRef = useRef(options.onDrop);
+logger.debug(`useDropZone: onDropRef → ${onDropRef}`);
   const onDragEnterRef = useRef(options.onDragEnter);
+logger.debug(`useDropZone: onDragEnterRef → ${onDragEnterRef}`);
   const onDragLeaveRef = useRef(options.onDragLeave);
+logger.debug(`useDropZone: onDragLeaveRef → ${onDragLeaveRef}`);
 
   useEffect(() => {
     onDropRef.current = options.onDrop;
@@ -29,6 +36,9 @@ export function useDropZone(options: UseDropZoneOptions = {}) {
     onDragLeaveRef.current = options.onDragLeave;
   }, [options.onDrop, options.onDragEnter, options.onDragLeave]);
 
+logger.debug(`useDropZone(options=${options}): onDropRef.current → ${onDropRef.current}`);
+logger.debug(`useDropZone(options=${options}): onDragEnterRef.current → ${onDragEnterRef.current}`);
+logger.debug(`useDropZone(options=${options}): onDragLeaveRef.current → ${onDragLeaveRef.current}`);
   useEffect(() => {
     const unlistenEntered = onDragEntered((event) => {
       if (event.windowLabel === currentWindowLabel) {
@@ -66,11 +76,13 @@ export function useDropZone(options: UseDropZoneOptions = {}) {
     };
   }, [currentWindowLabel]);
 
+logger.debug(`useDropZone(options=${options}): currentSessionRef.current → ${currentSessionRef.current}`);
   const dropZoneProps = {
     'data-drop-zone': true,
     'data-hovered': isHovered,
   };
 
+logger.debug(`<<< Exiting useDropZone(options=${options})`);
   return {
     isHovered,
     dragItems,

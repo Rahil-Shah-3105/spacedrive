@@ -85,6 +85,7 @@ mod tests {
 	use crate::types::LogLevel;
 
 	fn create_test_log(offset_secs: i64) -> ParsedLog {
+		log::debug!(">>> Entering create_test_log(offset_secs={})", offset_secs);
 		ParsedLog {
 			timestamp: Utc::now() + chrono::Duration::seconds(offset_secs),
 			level: LogLevel::Debug,
@@ -98,6 +99,7 @@ mod tests {
 
 	#[test]
 	fn test_generate_timeline() {
+		log::debug!(">>> Entering test_generate_timeline()");
 		let logs = vec![
 			create_test_log(0),
 			create_test_log(1),
@@ -106,9 +108,11 @@ mod tests {
 		];
 
 		let timeline = generate_timeline(&logs, &[]).unwrap();
+		log::debug!("test_generate_timeline(): timeline → {:?}", timeline);
 
 		assert!(!timeline.buckets.is_empty());
 		let total_count: usize = timeline.buckets.iter().map(|b| b.count).sum();
+		log::debug!("<<< Exiting test_generate_timeline()");
 		assert_eq!(total_count, 4);
 	}
 }

@@ -4,6 +4,7 @@ import { useExplorer } from "../../context";
 import { useSelection } from "../../SelectionContext";
 import { useNormalizedQuery } from "../../../../contexts/SpacedriveContext";
 import type { DirectorySortBy } from "@sd/ts-client";
+const logger = console;
 import { Column } from "./Column";
 import { useTypeaheadSearch } from "../../hooks/useTypeaheadSearch";
 import { useVirtualListing } from "../../hooks/useVirtualListing";
@@ -18,6 +19,7 @@ function getPathString(path: SdPath | null | undefined): string {
 }
 
 export function ColumnView() {
+	logger.debug('>>> Entering ColumnView()');
 	const {
 		currentPath,
 		navigateToPath,
@@ -34,6 +36,7 @@ export function ColumnView() {
 	// Get files from centralized hook (handles search mode automatically)
 	const { files: searchFiles } = useExplorerFiles();
 	const isSearchMode = mode.type === "search";
+	logger.debug(`ColumnView(): isSearchMode → ${isSearchMode}`);
 	const {
 		selectedFiles,
 		selectedFileIds,
@@ -47,13 +50,17 @@ export function ColumnView() {
 	const clearSelectionRef = useRef(clearSelection);
 	clearSelectionRef.current = clearSelection;
 
+	logger.debug(`ColumnView(): clearSelectionRef.current → ${clearSelectionRef.current}`);
 	// Store setColumnStack in ref to ensure we always have latest version
 	const setColumnStackRef = useRef(setColumnStack);
 	setColumnStackRef.current = setColumnStack;
 
+	logger.debug(`ColumnView(): setColumnStackRef.current → ${setColumnStackRef.current}`);
 	// Track the last tab ID and last path to detect actual changes
 	const lastActiveTabIdRef = useRef<string>(activeTabId);
+	logger.debug(`ColumnView(): lastActiveTabIdRef → ${lastActiveTabIdRef}`);
 	const lastCurrentPathRef = useRef<string>(getPathString(currentPath));
+	logger.debug(`ColumnView(): lastCurrentPathRef → ${lastCurrentPathRef}`);
 
 	// Get current root path string
 	const currentRootPath = getPathString(currentPath);
@@ -61,6 +68,7 @@ export function ColumnView() {
 	// Get first column's root path from TabManager's columnStack
 	const savedStackRoot = useMemo(() => {
 		if (columnStack.length === 0) return "";
+	logger.debug(`ColumnView(): savedStackRoot → ${savedStackRoot}`);
 		return getPathString(columnStack[0]);
 	}, [columnStack]);
 
@@ -112,6 +120,7 @@ export function ColumnView() {
 		savedStackRoot,
 	]);
 
+	logger.debug(`ColumnView(): lastActiveTabIdRef.current → ${lastActiveTabIdRef.current}`);
 	// Handle file selection - uses global selectFile and updates columns
 	const handleSelectFile = useCallback(
 		(
@@ -123,6 +132,7 @@ export function ColumnView() {
 		) => {
 			// Use global selectFile to update selection state
 			selectFile(file, files, multi, range);
+			logger.debug(`ColumnView(): lastCurrentPathRef.current → ${lastCurrentPathRef.current}`);
 
 			// Only update columns for single selection (not multi/range)
 			if (!multi && !range) {
@@ -180,6 +190,7 @@ export function ColumnView() {
 		});
 	}, [selectedFiles, columnStack, isVirtualView]);
 
+	logger.debug(`ColumnView(): activeColumnIndex → ${activeColumnIndex}`);
 	const activeColumnPath = columnStack[activeColumnIndex];
 
 	// Query files for the active column (for keyboard navigation)
@@ -250,6 +261,7 @@ export function ColumnView() {
 	});
 
 	const nextColumnFiles = (nextColumnQuery.data as any)?.files || [];
+	logger.debug(`ColumnView(): nextColumnFiles → ${nextColumnFiles}`);
 
 	// Keyboard navigation
 	useEffect(() => {
@@ -400,6 +412,7 @@ export function ColumnView() {
 			const fileParent = filePath.substring(0, filePath.lastIndexOf("/"));
 			paths.add(fileParent);
 		}
+	logger.debug(`ColumnView(): activeColumnPaths → ${activeColumnPaths}`);
 		return paths;
 	}, [selectedFiles]);
 
@@ -500,6 +513,7 @@ export function ColumnView() {
 		);
 	}
 
+	logger.debug('<<< Exiting ColumnView()');
 	return (
 		<div className="flex h-full overflow-x-auto bg-app">
 			{columnStack.map((path, index) => {

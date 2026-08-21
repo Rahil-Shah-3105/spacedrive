@@ -128,13 +128,19 @@ mod tests {
 
 	#[test]
 	fn pluscode_maximum_precision() {
+		log::debug!(">>> Entering pluscode_maximum_precision()");
 		let x = String::from("8FW4V74V+X8");
+		log::debug!("pluscode_maximum_precision(): x → {}", x);
+	log::debug!("<<< Exiting pluscode_maximum_precision()");
 		PlusCode::try_from(x).unwrap();
 	}
 
 	#[test]
 	fn pluscode_google() {
+		log::debug!(">>> Entering pluscode_google()");
 		let x = String::from("WR2C+2C Bibra Lake");
+		log::debug!("pluscode_google(): x → {}", x);
+	log::debug!("<<< Exiting pluscode_google()");
 		PlusCode::try_from(x).unwrap();
 	}
 }

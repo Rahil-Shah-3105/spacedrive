@@ -1,3 +1,4 @@
+const logger = console;
 export const NATIVE_DEPS_URL =
 	'https://github.com/spacedriveapp/native-deps/releases/latest/download'
 
@@ -37,6 +38,7 @@ export const NATIVE_DEPS_ASSETS = {
  * @returns {string?}
  */
 export function getConst(constants, identifiers) {
+	logger.debug(`>>> Entering getConst(constants=${constants},identifiers=${identifiers})`);
 	/** @type {string | Record<string, unknown>} */
 	let constant = constants
 
@@ -46,5 +48,6 @@ export function getConst(constants, identifiers) {
 		if (typeof constant !== 'object') break
 	}
 
+	logger.debug(`<<< Exiting getConst(constants=${constants},identifiers=${identifiers})`);
 	return typeof constant === 'string' ? constant : null
 }

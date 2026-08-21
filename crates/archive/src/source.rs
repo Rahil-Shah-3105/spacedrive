@@ -16,6 +16,7 @@ pub struct SourceManager {
 impl SourceManager {
 	/// Create a new SourceManager.
 	pub fn new(sources_dir: PathBuf) -> Self {
+		tracing::debug!(">>> Entering new(sources_dir={:?})", sources_dir);
 		Self { sources_dir }
 	}
 
@@ -30,6 +31,7 @@ impl SourceManager {
 
 		// Apply DDL
 		let ddl = generate_ddl(schema);
+		let __log_start = std::time::Instant::now();
 		for sql in &ddl {
 			sqlx::query(sql).execute(&pool).await?;
 		}
@@ -38,6 +40,7 @@ impl SourceManager {
 		let schema_toml =
 			toml::to_string_pretty(schema).map_err(|e| Error::SchemaParse(e.to_string()))?;
 		let schema_hash = blake3::hash(schema_toml.as_bytes()).to_hex().to_string();
+		let __log_start = std::time::Instant::now();
 		sqlx::query(
 			"INSERT INTO _schema (id, data_type_id, schema_hash, schema_toml) VALUES (1, ?, ?, ?)",
 		)
@@ -46,6 +49,8 @@ impl SourceManager {
 		.bind(&schema_toml)
 		.execute(&pool)
 		.await?;
+		tracing::info!("create(source_id)={}: database query executed in {} ms", source_id, __log_start.elapsed().as_millis());
+		tracing::info!("create(source_id)={}: save query executed in {} ms", source_id, __log_start.elapsed().as_millis());
 
 		pool.close().await;
 
@@ -76,6 +81,7 @@ impl SourceManager {
 		let db = SourceDb::new(pool, schema);
 		db.ensure_system_columns().await?;
 
+		tracing::info!("open(source_id)={}: find query executed in {} ms", source_id, __log_start.elapsed().as_millis());
 		Ok(db)
 	}
 
@@ -133,6 +139,7 @@ impl SourceManager {
 			let schema_toml = toml::to_string_pretty(current_schema)
 				.map_err(|e| Error::SchemaParse(e.to_string()))?;
 			let schema_hash = blake3::hash(schema_toml.as_bytes()).to_hex().to_string();
+			let __log_start = std::time::Instant::now();
 			sqlx::query(
 				"UPDATE _schema SET data_type_id = ?, schema_hash = ?, schema_toml = ? WHERE id = 1"
 			)
@@ -141,6 +148,8 @@ impl SourceManager {
 			.bind(&schema_toml)
 			.execute(&pool)
 			.await?;
+			tracing::info!("open_with_migration(source_id)={}: find query executed in {} ms", source_id, __log_start.elapsed().as_millis());
+			tracing::info!("open_with_migration(source_id)={}: update query executed in {} ms", source_id, __log_start.elapsed().as_millis());
 		}
 
 		let db = SourceDb::new(pool, current_schema.clone());

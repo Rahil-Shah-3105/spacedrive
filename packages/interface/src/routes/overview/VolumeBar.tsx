@@ -1,5 +1,6 @@
 import {ArrowDown, ArrowUp, DotsThree, EyeSlash} from '@phosphor-icons/react';
 import type {Volume} from '@sd/ts-client';
+const logger = console;
 import {CircleButton} from '@spacedrive/primitives';
 import {motion} from 'framer-motion';
 import {useEffect, useState} from 'react';
@@ -27,11 +28,14 @@ interface IndexingProgress {
 }
 
 export function VolumeBar({volume, index}: VolumeBarProps) {
+	logger.debug(`>>> Entering VolumeBar(volume=${volume},index=${index})`);
 	const [indexingProgress, setIndexingProgress] =
 		useState<IndexingProgress | null>(null);
 	const client = useSpacedriveClient();
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): client → ${client}`);
 
 	const contextMenu = useVolumeContextMenu({volume: volume as any});
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): contextMenu → ${contextMenu}`);
 
 	// Subscribe to job events for this volume
 	useEffect(() => {
@@ -41,8 +45,10 @@ export function VolumeBar({volume, index}: VolumeBarProps) {
 		let isCancelled = false;
 
 		const handleEvent = (event: any) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			const eventType = Object.keys(event)[0];
 
+			logger.debug(`handleEvent(event=${event}): eventType → ${eventType}`);
 			// Client-side filter: only handle job events
 			if (
 				![
@@ -94,6 +100,7 @@ export function VolumeBar({volume, index}: VolumeBarProps) {
 					setIndexingProgress(null);
 				}
 			}
+			logger.debug(`<<< Exiting handleEvent(event=${event})`);
 		};
 
 		const filter = {
@@ -132,13 +139,17 @@ export function VolumeBar({volume, index}: VolumeBarProps) {
 	const usedBytes = totalCapacity - availableBytes;
 
 	const uniqueBytes = (volume as any).unique_bytes ?? Math.floor(usedBytes * 0.7);
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): uniqueBytes → ${uniqueBytes}`);
 	const duplicateBytes = usedBytes - uniqueBytes;
 
 	const uniquePercent = (uniqueBytes / totalCapacity) * 100;
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): uniquePercent → ${uniquePercent}`);
 	const duplicatePercent = (duplicateBytes / totalCapacity) * 100;
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): duplicatePercent → ${duplicatePercent}`);
 
 	// Helper to filter out unknown values
 	const filterUnknown = (value: string | null): string | null => {
+		logger.debug(`>>> Entering filterUnknown(value=${value})`);
 		if (!value || value.toLowerCase() === 'unknown') return null;
 		return value;
 	};
@@ -169,6 +180,8 @@ export function VolumeBar({volume, index}: VolumeBarProps) {
 					JSON.stringify(volume.volume_type)
 	);
 
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): iconSrc → ${iconSrc}`);
+	logger.debug(`<<< Exiting VolumeBar(volume=${volume},index=${index})`);
 	return (
 		<motion.div
 			initial={{opacity: 0, y: 10}}

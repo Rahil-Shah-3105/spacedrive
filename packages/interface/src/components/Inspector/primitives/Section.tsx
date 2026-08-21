@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import type { Icon } from "@phosphor-icons/react";
+const logger = console;
 
 interface SectionProps {
   title: string;

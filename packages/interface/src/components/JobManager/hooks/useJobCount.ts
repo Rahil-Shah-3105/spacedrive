@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect, useRef } from "react";
 import { useLibraryQuery, useSpacedriveClient } from "../../../contexts/SpacedriveContext";
 
@@ -7,6 +8,7 @@ import { useLibraryQuery, useSpacedriveClient } from "../../../contexts/Spacedri
  * Events trigger a refetch rather than incrementing/decrementing counts manually.
  */
 export function useJobCount() {
+	logger.debug('>>> Entering useJobCount()');
 	const client = useSpacedriveClient();
 
 	const { data, refetch } = useLibraryQuery({
@@ -14,12 +16,15 @@ export function useJobCount() {
 		input: { status: null },
 	});
 
+	logger.debug(`useJobCount(): client → ${client}`);
 	// Ref for stable refetch access (prevents effect re-runs when refetch reference changes)
 	const refetchRef = useRef(refetch);
+	logger.debug(`useJobCount: refetchRef → ${refetchRef}`);
 	useEffect(() => {
 		refetchRef.current = refetch;
 	}, [refetch]);
 
+	logger.debug(`useJobCount(): refetchRef.current → ${refetchRef.current}`);
 	// Subscribe to job state changes and refetch when they occur
 	useEffect(() => {
 		if (!client) return;
@@ -57,8 +62,10 @@ export function useJobCount() {
 
 	const jobs = data?.jobs ?? [];
 	const runningCount = jobs.filter((j) => j.status === "running").length;
+	logger.debug(`useJobCount(): runningCount → ${runningCount}`);
 	const pausedCount = jobs.filter((j) => j.status === "paused").length;
 
+	logger.debug('<<< Exiting useJobCount()');
 	return {
 		activeJobCount: runningCount + pausedCount,
 		hasRunningJobs: runningCount > 0,

@@ -1,8 +1,10 @@
+const logger = console;
 import {ChatComposer} from '../ChatComposer';
 import {EmptyChatHero} from '../EmptyChatHero';
 import {useSpacebot} from '../SpacebotContext';
 
 export function ChatRoute() {
+	logger.debug('>>> Entering ChatRoute()');
 	const {
 		draft,
 		setDraft,
@@ -18,6 +20,7 @@ export function ChatRoute() {
 		openVoiceOverlay
 	} = useSpacebot();
 
+	logger.debug('<<< Exiting ChatRoute()');
 	return (
 		<div className="flex h-full w-full items-center justify-center py-10">
 			<div className="w-full max-w-3xl px-6">

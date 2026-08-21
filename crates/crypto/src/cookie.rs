@@ -213,86 +213,110 @@ mod tests {
 
 	#[test]
 	fn test_key_generation() {
+		tracing::debug!(">>> Entering test_key_generation()");
 		let key = CookieCipher::generate_key_from_string("0193b34e-0ad9-70e0-a3dd-8ec30b73a90a")
 			.expect("Failed to generate key");
 
+		tracing::debug!("<<< Exiting test_key_generation()");
 		assert_eq!(key.len(), 32);
 	}
 
 	#[test]
 	fn test_encryption_decryption() {
+		tracing::debug!(">>> Entering test_encryption_decryption()");
 		let key = CookieCipher::generate_key_from_string("0193b34e-0ad9-70e0-a3dd-8ec30b73a90a")
 			.expect("Failed to generate key");
 		let cipher = CookieCipher::new(&key).expect("Failed to create cipher");
 
 		let data = b"Hello, world!";
 		let encrypted = cipher.encrypt(data).expect("Failed to encrypt data");
+		tracing::debug!("test_encryption_decryption(): encrypted → {:?}", encrypted);
 		let decrypted = cipher.decrypt(&encrypted).expect("Failed to decrypt data");
+		tracing::debug!("test_encryption_decryption(): decrypted → {:?}", decrypted);
 
+		tracing::debug!("<<< Exiting test_encryption_decryption()");
 		assert_eq!(data, decrypted.as_slice());
 	}
 
 	#[test]
 	fn test_base64_encoding() {
+		tracing::debug!(">>> Entering test_base64_encoding()");
 		let data = b"Hello, world!";
 		let encoded = CookieCipher::base64_encode(data);
+		tracing::debug!("test_base64_encoding(): encoded → {}", encoded);
 		let decoded = CookieCipher::base64_decode(&encoded).expect("Failed to decode base64");
+		tracing::debug!("test_base64_encoding(): decoded → {:?}", decoded);
 
+		tracing::debug!("<<< Exiting test_base64_encoding()");
 		assert_eq!(data, decoded.as_slice());
 	}
 
 	#[test]
 	fn test_invalid_data_length() {
+		tracing::debug!(">>> Entering test_invalid_data_length()");
 		let key = CookieCipher::generate_key_from_string("0193b34e-0ad9-70e0-a3dd-8ec30b73a90a")
 			.expect("Failed to generate key");
 		let cipher = CookieCipher::new(&key).expect("Failed to create cipher");
 
 		let encrypted = vec![0; 10];
 		let result = cipher.decrypt(&encrypted);
+		tracing::debug!("test_invalid_data_length(): result → {:?}", result);
 
+		tracing::debug!("<<< Exiting test_invalid_data_length()");
 		assert!(result.is_err());
 	}
 
 	#[test]
 	fn test_invalid_nonce() {
+		tracing::debug!(">>> Entering test_invalid_nonce()");
 		let key = CookieCipher::generate_key_from_string("0193b34e-0ad9-70e0-a3dd-8ec30b73a90a")
 			.expect("Failed to generate key");
 		let cipher = CookieCipher::new(&key).expect("Failed to create cipher");
 
 		let encrypted = vec![0; 12];
 		let result = cipher.decrypt(&encrypted);
+		tracing::debug!("test_invalid_nonce(): result → {:?}", result);
 
+		tracing::debug!("<<< Exiting test_invalid_nonce()");
 		assert!(result.is_err());
 	}
 
 	#[test]
 	fn test_invalid_decryption() {
+		tracing::debug!(">>> Entering test_invalid_decryption()");
 		let key = CookieCipher::generate_key_from_string("0193b34e-0ad9-70e0-a3dd-8ec30b73a90a")
 			.expect("Failed to generate key");
 		let cipher = CookieCipher::new(&key).expect("Failed to create cipher");
 
 		let encrypted = vec![0; 24];
 		let result = cipher.decrypt(&encrypted);
+		tracing::debug!("test_invalid_decryption(): result → {:?}", result);
 
+		tracing::debug!("<<< Exiting test_invalid_decryption()");
 		assert!(result.is_err());
 	}
 
 	#[test]
 	fn test_invalid_base64() {
+		tracing::debug!(">>> Entering test_invalid_base64()");
 		let result = CookieCipher::base64_decode("invalid_base64");
 
+		tracing::debug!("<<< Exiting test_invalid_base64()");
 		assert!(result.is_err());
 	}
 
 	#[test]
 	fn test_invalid_key_generation() {
+		tracing::debug!(">>> Entering test_invalid_key_generation()");
 		let result = CookieCipher::generate_key_from_string("");
 
+		tracing::debug!("<<< Exiting test_invalid_key_generation()");
 		assert!(result.is_err());
 	}
 
 	#[test]
 	fn test_invalid_decryption_operation() {
+		tracing::debug!(">>> Entering test_invalid_decryption_operation()");
 		let key = CookieCipher::generate_key_from_string("0193b34e-0ad9-70e0-a3dd-8ec30b73a90a")
 			.expect("Failed to generate key");
 		let cipher = CookieCipher::new(&key).expect("Failed to create cipher");
@@ -300,7 +324,9 @@ mod tests {
 		let nonce = chacha20poly1305::Nonce::default();
 		let ciphertext = vec![0; 1024];
 		let result = cipher.perform_decryption(&nonce, &ciphertext);
+		tracing::debug!("test_invalid_decryption_operation(): result → {:?}", result);
 
+		tracing::debug!("<<< Exiting test_invalid_decryption_operation()");
 		assert!(result.is_err());
 	}
 }

@@ -40,6 +40,10 @@ internal struct JSONRPCParams: Codable {
         let jsonObject = try JSONSerialization.jsonObject(with: input)
         try container.encode(AnyEncodableValue(jsonObject), forKey: .input)
         try container.encode(library_id, forKey: .library_id)
+		print(">>> Entering encode(encoder=\(encoder))")
+		print("encode(encoder=\(encoder)): container → \(container)")
+		print("Throwing invalidValue from encode(encoder=\(encoder))")
+		print("<<< Exiting encode(encoder=\(encoder))")
     }
 }
 
@@ -101,6 +105,7 @@ private struct AnyEncodableValue: Encodable {
         case is NSNull:
             try container.encodeNil()
         default:
+			print("Throwing invalidValue from encode(encoder=\(encoder))")
             throw EncodingError.invalidValue(
                 value,
                 EncodingError.Context(codingPath: encoder.codingPath, debugDescription: "Value is not encodable")

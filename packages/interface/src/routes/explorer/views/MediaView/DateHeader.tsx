@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import clsx from "clsx";
+const logger = console;
 
 export const DATE_HEADER_HEIGHT = 75;
 
@@ -8,6 +9,7 @@ interface DateHeaderProps {
 }
 
 export function DateHeader({ date }: DateHeaderProps) {
+logger.debug(`>>> Entering DateHeader(date=${date})`);
   const ref = useRef<HTMLDivElement>(null);
   const [isSticky, setIsSticky] = useState(false);
 
@@ -21,6 +23,7 @@ export function DateHeader({ date }: DateHeaderProps) {
     );
 
     observer.observe(node);
+logger.debug(`<<< Exiting DateHeader(date=${date})`);
     return () => observer.disconnect();
   }, []);
 

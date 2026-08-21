@@ -5,6 +5,7 @@ import { useDaemonStatus } from "../../hooks/useDaemonStatus";
 import { usePlatform } from "../../contexts/PlatformContext";
 import { Button } from "@spacedrive/primitives";
 import folderIcon from "@sd/assets/icons/FolderNoSpace.png";
+const logger = console;
 
 function CLICommand({
 	command,
@@ -14,7 +15,9 @@ function CLICommand({
 	description: string;
 }) {
 	const copyToClipboard = () => {
+		logger.debug('>>> Entering copyToClipboard()');
 		navigator.clipboard.writeText(command);
+		logger.debug('<<< Exiting copyToClipboard()');
 	};
 
 	return (

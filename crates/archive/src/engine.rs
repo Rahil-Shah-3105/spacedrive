@@ -36,6 +36,7 @@ pub struct Engine {
 impl Engine {
 	/// Create a new engine rooted at the given data directory.
 	pub async fn new(config: EngineConfig) -> Result<Self> {
+		tracing::debug!(">>> Entering new()");
 		let data_dir = &config.data_dir;
 
 		// Ensure data directory exists
@@ -44,6 +45,7 @@ impl Engine {
 		// Initialize registry (registry.db)
 		let registry_path = data_dir.join("registry.db");
 		let registry_url = format!("sqlite:{}?mode=rwc", registry_path.display());
+		tracing::debug!("new(): registry_url → {}", registry_url);
 		let pool = sqlx::SqlitePool::connect(&registry_url).await?;
 		let registry = Arc::new(Registry::new(pool).await?);
 
@@ -80,6 +82,7 @@ impl Engine {
 		std::fs::create_dir_all(&adapters_dir)?;
 		Self::load_script_adapters(&adapters_dir, &adapters)?;
 
+		tracing::debug!("<<< Exiting new()");
 		Ok(Self {
 			config,
 			registry,
@@ -96,6 +99,7 @@ impl Engine {
 		adapters_dir: &std::path::Path,
 		registry: &AdapterRegistry,
 	) -> Result<()> {
+		tracing::debug!(">>> Entering load_script_adapters(adapters_dir={:?})", adapters_dir);
 		for entry in std::fs::read_dir(adapters_dir)? {
 			let entry = entry?;
 			let path = entry.path();
@@ -119,6 +123,7 @@ impl Engine {
 				}
 			}
 		}
+		tracing::debug!("<<< Exiting load_script_adapters(adapters_dir={:?})", adapters_dir);
 		Ok(())
 	}
 
@@ -126,26 +131,31 @@ impl Engine {
 
 	/// Access the registry (list sources, data types).
 	pub fn registry(&self) -> &Registry {
+		tracing::debug!(">>> Entering registry()");
 		&self.registry
 	}
 
 	/// Access the source manager.
 	pub fn sources(&self) -> &SourceManager {
+		tracing::debug!(">>> Entering sources()");
 		&self.sources
 	}
 
 	/// Access the search router.
 	pub fn search_router(&self) -> &SearchRouter {
+		tracing::debug!(">>> Entering search_router()");
 		&self.search
 	}
 
 	/// Access the embedding model.
 	pub fn embedding(&self) -> &EmbeddingModel {
+		tracing::debug!(">>> Entering embedding()");
 		&self.embedding
 	}
 
 	/// Access the adapter registry.
 	pub fn adapters(&self) -> &AdapterRegistry {
+		tracing::debug!(">>> Entering adapters()");
 		&self.adapters
 	}
 
@@ -211,12 +221,14 @@ impl Engine {
 
 	/// Delete a source (removes folder + registry entry).
 	pub async fn delete_source(&self, source_id: &str) -> Result<()> {
+		tracing::debug!(">>> Entering delete_source(source_id={})", source_id);
 		// Delete from disk
 		self.sources.delete(source_id).await?;
 
 		// Delete from registry
 		self.registry.delete_source(source_id).await?;
 
+		tracing::debug!("<<< Exiting delete_source(source_id={})", source_id);
 		Ok(())
 	}
 

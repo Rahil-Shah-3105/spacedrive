@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import type { SyncActivity } from "../types";
+const logger = console;
 import { timeAgo } from "../utils";
 
 interface ActivityFeedProps {
@@ -15,7 +16,9 @@ interface ActivityFeedProps {
 }
 
 export function ActivityFeed({ activities }: ActivityFeedProps) {
+	logger.debug(`>>> Entering ActivityFeed(activities=${activities})`);
 	if (activities.length === 0) {
+	logger.debug(`<<< Exiting ActivityFeed(activities=${activities})`);
 		return (
 			<div className="flex flex-col items-center justify-center py-12 px-4">
 				<Circle
@@ -45,7 +48,9 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
 }
 
 function ActivityItem({ activity }: { activity: SyncActivity }) {
+	logger.debug(`>>> Entering ActivityItem(activity=${activity})`);
 	const getIcon = () => {
+		logger.debug('>>> Entering getIcon()');
 		switch (activity.eventType) {
 			case "broadcast":
 				return <ArrowsClockwise className="size-4" weight="bold" />;
@@ -60,11 +65,13 @@ function ActivityItem({ activity }: { activity: SyncActivity }) {
 			case "error":
 				return <Warning className="size-4" weight="bold" />;
 			default:
+				logger.debug('<<< Exiting getIcon()');
 				return <Circle className="size-4" weight="bold" />;
 		}
 	};
 
 	const getIconColor = () => {
+		logger.debug('>>> Entering getIconColor()');
 		switch (activity.eventType) {
 			case "broadcast":
 				return "text-accent";
@@ -79,10 +86,12 @@ function ActivityItem({ activity }: { activity: SyncActivity }) {
 			case "error":
 				return "text-red-500";
 			default:
+				logger.debug('<<< Exiting getIconColor()');
 				return "text-ink-faint";
 		}
 	};
 
+	logger.debug(`<<< Exiting ActivityItem(activity=${activity})`);
 	return (
 		<div className="flex items-start gap-3 py-2 px-2 hover:bg-app-hover rounded-md transition-colors">
 			<div className={clsx("mt-0.5", getIconColor())}>{getIcon()}</div>

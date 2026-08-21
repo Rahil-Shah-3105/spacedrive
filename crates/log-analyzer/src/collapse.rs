@@ -179,6 +179,7 @@ mod tests {
 	use chrono::Utc;
 
 	fn create_test_log(message: &str, offset_secs: i64) -> ParsedLog {
+		log::debug!(">>> Entering create_test_log(message={},offset_secs={})", message, offset_secs);
 		ParsedLog {
 			timestamp: Utc::now() + chrono::Duration::seconds(offset_secs),
 			level: LogLevel::Debug,
@@ -191,6 +192,7 @@ mod tests {
 	}
 
 	fn create_test_template(id: u64) -> Template {
+		log::debug!(">>> Entering create_test_template(id={})", id);
 		Template {
 			id,
 			module: "test::module".to_string(),
@@ -211,6 +213,7 @@ mod tests {
 
 	#[test]
 	fn test_collapse_single_group() {
+		log::debug!(">>> Entering test_collapse_single_group()");
 		let logs = vec![
 			create_test_log("Recorded ACK 123", 0),
 			create_test_log("Recorded ACK 456", 1),
@@ -221,11 +224,13 @@ mod tests {
 
 		let groups = collapse_logs(&logs, &templates).unwrap();
 		assert_eq!(groups.len(), 1);
+		log::debug!("<<< Exiting test_collapse_single_group()");
 		assert_eq!(groups[0].count, 3);
 	}
 
 	#[test]
 	fn test_collapse_multiple_groups() {
+		log::debug!(">>> Entering test_collapse_multiple_groups()");
 		let logs = vec![
 			create_test_log("Recorded ACK 123", 0),
 			create_test_log("Different message", 1),
@@ -236,6 +241,7 @@ mod tests {
 
 		let groups = collapse_logs(&logs, &templates).unwrap();
 		// Should have at least 2 groups (ACK messages might be split by different message)
+		log::debug!("<<< Exiting test_collapse_multiple_groups()");
 		assert!(groups.len() >= 2);
 	}
 }

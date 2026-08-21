@@ -1,3 +1,4 @@
+const logger = console;
 import { useForm } from "react-hook-form";
 import { useLibraryQuery, useLibraryMutation, useSpacedriveClient } from "../../contexts/SpacedriveContext";
 
@@ -12,6 +13,7 @@ interface LibrarySettingsForm {
 }
 
 export function LibrarySettings() {
+logger.debug('>>> Entering LibrarySettings()');
   const client = useSpacedriveClient();
   const libraryId = client.getCurrentLibraryId();
   const { data: config, refetch, isLoading } = useLibraryQuery(
@@ -32,6 +34,9 @@ export function LibrarySettings() {
     },
   });
 
+logger.debug(`LibrarySettings(): client → ${client}`);
+logger.debug(`LibrarySettings(): libraryId → ${libraryId}`);
+logger.debug(`LibrarySettings(): updateConfig → ${updateConfig}`);
   const onSubmit = form.handleSubmit(async (data) => {
     await updateConfig.mutateAsync(data);
     refetch();
@@ -51,6 +56,7 @@ export function LibrarySettings() {
   }
 
   if (isLoading) {
+logger.debug('<<< Exiting LibrarySettings()');
     return (
       <div className="space-y-6">
         <div>

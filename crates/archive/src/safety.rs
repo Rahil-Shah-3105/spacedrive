@@ -24,6 +24,7 @@ impl SafetyVerdict {
 	/// Map to a verdict string based on configurable thresholds.
 	pub fn verdict_string(&self, quarantine_threshold: u8, flag_threshold: u8) -> &'static str {
 		if self.score >= quarantine_threshold {
+			tracing::debug!(">>> Entering verdict_string(quarantine_threshold={},flag_threshold={})", quarantine_threshold, flag_threshold);
 			"quarantined"
 		} else if self.score >= flag_threshold {
 			"flagged"

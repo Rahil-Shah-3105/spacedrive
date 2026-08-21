@@ -4,6 +4,7 @@ import { getIcon, getBeardedIcon } from "@sd/assets/util";
 // @ts-expect-error - Vite glob import, resolved at build time
 import { beardedIconUrls } from "@sd/assets/svgs/ext/Extras/urls";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { ThumbstripScrubber } from "./ThumbstripScrubber";
 import { getFileKindForIcon, getVirtualMetadata, getContentKind } from "@sd/ts-client";
 import { useServer } from "../../../contexts/ServerContext";
@@ -60,6 +61,7 @@ export const Thumb = memo(function Thumb({
 
   // Get appropriate thumbnail URL from sidecars based on size
   const getThumbnailUrl = (targetSize: number) => {
+	logger.debug(`>>> Entering getThumbnailUrl(targetSize=${targetSize})`);
     // Need content_identity to build sidecar URL
     if (!file.content_identity?.uuid) {
       return null;
@@ -103,6 +105,7 @@ export const Thumb = memo(function Thumb({
       );
     })[0];
 
+	logger.debug(`<<< Exiting getThumbnailUrl(targetSize=${targetSize})`);
     return buildSidecarUrl(
       file.content_identity.uuid,
       thumbnail.kind,

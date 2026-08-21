@@ -1,3 +1,4 @@
+const logger = console;
 import { X, FunnelSimple } from "@phosphor-icons/react";
 import { CircleButton } from "@spacedrive/primitives";
 import { useState } from "react";
@@ -6,6 +7,7 @@ import { useJobsContext } from "../hooks/JobsContext";
 import { JobRow } from "./JobRow";
 
 export function JobsScreen() {
+	logger.debug('>>> Entering JobsScreen()');
 	const navigate = useNavigate();
 	const { jobs, pause, resume, cancel } = useJobsContext();
 	const [showOnlyRunning, setShowOnlyRunning] = useState(false);
@@ -19,11 +21,17 @@ export function JobsScreen() {
 
 	// Group jobs by status
 	const runningJobs = filteredJobs.filter((j) => j.status === "running");
+	logger.debug(`JobsScreen(): runningJobs → ${runningJobs}`);
 	const pausedJobs = filteredJobs.filter((j) => j.status === "paused");
+	logger.debug(`JobsScreen(): pausedJobs → ${pausedJobs}`);
 	const queuedJobs = filteredJobs.filter((j) => j.status === "queued");
+	logger.debug(`JobsScreen(): queuedJobs → ${queuedJobs}`);
 	const completedJobs = filteredJobs.filter((j) => j.status === "completed");
+	logger.debug(`JobsScreen(): completedJobs → ${completedJobs}`);
 	const failedJobs = filteredJobs.filter((j) => j.status === "failed");
+	logger.debug(`JobsScreen(): failedJobs → ${failedJobs}`);
 
+	logger.debug('<<< Exiting JobsScreen()');
 	return (
 		<div className="flex flex-col h-screen bg-app">
 			{/* Header */}
@@ -197,6 +205,8 @@ interface JobSectionProps {
 }
 
 function JobSection({ title, count, children }: JobSectionProps) {
+	logger.debug(`>>> Entering JobSection(title=${title},count=${count},children=${children})`);
+	logger.debug(`<<< Exiting JobSection(title=${title},count=${count},children=${children})`);
 	return (
 		<div>
 			<div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-2 bg-app-box/50 backdrop-blur-sm border-b border-app-line/50">

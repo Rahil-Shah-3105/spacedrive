@@ -1,5 +1,6 @@
 import { useNormalizedQuery } from "../../contexts/SpacedriveContext";
 import type { ContentKind } from "@sd/ts-client";
+const logger = console;
 import { getIcon } from "@sd/assets/util";
 
 interface ContentKindStat {
@@ -62,6 +63,7 @@ function formatFileCount(count: number): string {
  * Shows content kinds (images, videos, audio, etc.) with file counts
  */
 export function FileKindsView() {
+	logger.debug('>>> Entering FileKindsView()');
 	// Fetch content kind statistics
 	const { data: statsData, isLoading } = useNormalizedQuery<
 		Record<string, never>,
@@ -76,6 +78,8 @@ export function FileKindsView() {
 		(a, b) => Number(b.file_count) - Number(a.file_count),
 	);
 	const totalFiles = Number(statsData?.total_files ?? 0);
+	logger.debug(`FileKindsView(): stats → ${stats}`);
+	logger.debug(`FileKindsView(): totalFiles → ${totalFiles}`);
 
 	if (isLoading) {
 		return (
@@ -86,11 +90,14 @@ export function FileKindsView() {
 	}
 
 	const handleKindClick = (kind: ContentKind) => {
+		logger.debug(`>>> Entering handleKindClick(kind=${kind})`);
 		// TODO: Navigate to explorer with content kind filter
 		// For now, just log
 		console.log("Content kind clicked:", kind);
+		logger.debug(`<<< Exiting handleKindClick(kind=${kind})`);
 	};
 
+	logger.debug('<<< Exiting FileKindsView()');
 	return (
 		<div className="flex flex-col h-full">
 			{/* Header */}

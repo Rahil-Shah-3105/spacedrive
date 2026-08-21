@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import clsx from "clsx";
 import { CircleButton } from "@spacedrive/primitives";
 import type { DirectorySortBy, MediaSortBy } from "@sd/ts-client";
+const logger = console;
 
 interface SortMenuPanelProps {
   sortBy: DirectorySortBy | MediaSortBy;
@@ -21,6 +22,7 @@ interface SortMenuPanelProps {
 }
 
 export function SortMenuPanel({ sortBy, onSortChange, viewMode }: SortMenuPanelProps) {
+logger.debug(`>>> Entering SortMenuPanel(sortBy=${sortBy},onSortChange=${onSortChange},viewMode=${viewMode})`);
   const sortOptions = viewMode === "media"
     ? [
         { value: "datetaken", label: "Date Taken", icon: Camera },
@@ -35,7 +37,9 @@ export function SortMenuPanel({ sortBy, onSortChange, viewMode }: SortMenuPanelP
         { value: "size", label: "Size", icon: Ruler },
         { value: "type", label: "Type", icon: FileText },
       ];
+	logger.debug(`SortMenuPanel(sortBy=${sortBy},onSortChange=${onSortChange},viewMode=${viewMode}): sortOptions → ${sortOptions}`);
 
+logger.debug(`<<< Exiting SortMenuPanel(sortBy=${sortBy},onSortChange=${onSortChange},viewMode=${viewMode})`);
   return (
     <div className="w-56 bg-app-box border border-app-line rounded-lg shadow-lg overflow-hidden">
       <div className="px-3 py-2 text-xs font-semibold text-sidebar-ink uppercase tracking-wider border-b border-app-line">
@@ -96,6 +100,7 @@ export function SortMenu({ sortBy, onSortChange, viewMode, className }: SortMenu
   // Close on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
+	logger.debug(`>>> Entering handleClickOutside(e=${e})`);
       if (
         panelRef.current &&
         buttonRef.current &&
@@ -103,6 +108,7 @@ export function SortMenu({ sortBy, onSortChange, viewMode, className }: SortMenu
         !buttonRef.current.contains(e.target as Node)
       ) {
         setIsOpen(false);
+		logger.debug(`<<< Exiting handleClickOutside(e=${e})`);
       }
     };
 

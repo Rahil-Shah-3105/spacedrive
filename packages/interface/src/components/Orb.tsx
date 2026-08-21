@@ -1,3 +1,4 @@
+const logger = console;
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -230,12 +231,14 @@ export default function Orb({
 		const mesh = new Mesh(gl, { geometry, program });
 
 		function resize() {
+			logger.debug('>>> Entering resize()');
 			if (!container) return;
 			const dpr = window.devicePixelRatio || 1;
 			const width = container.clientWidth;
 			const height = container.clientHeight;
 			renderer.setSize(width * dpr, height * dpr);
 			gl.canvas.style.width = width + "px";
+			logger.debug('<<< Exiting resize()');
 			gl.canvas.style.height = height + "px";
 			program.uniforms.iResolution.value.set(
 				gl.canvas.width,
@@ -252,6 +255,7 @@ export default function Orb({
 		const rotationSpeed = 0.3;
 
 		const handleMouseMove = (e: MouseEvent) => {
+			logger.debug(`>>> Entering handleMouseMove(e=${e})`);
 			const rect = container.getBoundingClientRect();
 			const x = e.clientX - rect.left;
 			const y = e.clientY - rect.top;
@@ -267,11 +271,14 @@ export default function Orb({
 				targetHover = 1;
 			} else {
 				targetHover = 0;
+				logger.debug(`<<< Exiting handleMouseMove(e=${e})`);
 			}
 		};
 
 		const handleMouseLeave = () => {
+			logger.debug('>>> Entering handleMouseLeave()');
 			targetHover = 0;
+			logger.debug('<<< Exiting handleMouseLeave()');
 		};
 
 		container.addEventListener("mousemove", handleMouseMove);
@@ -279,6 +286,7 @@ export default function Orb({
 
 		let rafId: number;
 		const update = (t: number) => {
+			logger.debug(`>>> Entering update(t=${t})`);
 			rafId = requestAnimationFrame(update);
 			const dt = (t - lastTime) * 0.001;
 			lastTime = t;
@@ -296,6 +304,7 @@ export default function Orb({
 			program.uniforms.rot.value = currentRot;
 
 			renderer.render({ scene: mesh });
+			logger.debug(`<<< Exiting update(t=${t})`);
 		};
 		rafId = requestAnimationFrame(update);
 

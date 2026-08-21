@@ -1,3 +1,4 @@
+const logger = console;
 import { AnimatePresence, motion } from "framer-motion";
 
 interface TabContentProps {
@@ -7,8 +8,10 @@ interface TabContentProps {
 }
 
 export function TabContent({ id, activeTab, children }: TabContentProps) {
+logger.debug(`>>> Entering TabContent(id=${id},activeTab=${activeTab},children=${children})`);
   if (id !== activeTab) return null;
 
+logger.debug(`<<< Exiting TabContent(id=${id},activeTab=${activeTab},children=${children})`);
   return (
     <AnimatePresence mode="wait">
       <motion.div

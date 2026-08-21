@@ -16,18 +16,23 @@ echo "Fixing deb bundle..." >&2
 umask 0
 
 err() {
+echo ">>> Entering err()" >&2
   for _line in "$@"; do
     echo "$_line" >&2
   done
   exit 1
+echo "<<< Exiting err()" >&2
 }
 
 has() {
+echo ">>> Entering has()" >&2
   for prog in "$@"; do
     if ! command -v "$prog" 1>/dev/null 2>&1; then
+	echo "[ERROR] Exception in has(): failed at line ${LINENO}" >&2
       return 1
     fi
   done
+echo "<<< Exiting has()" >&2
 }
 
 if ! has tar curl gzip strip; then
@@ -57,8 +62,10 @@ cp "$_deb" "$_deb.bak"
 # Temporary directory
 _tmp="$(mktemp -d)"
 cleanup() {
+echo ">>> Entering cleanup()" >&2
   _err=$?
 
+echo "cleanup(): _err → $_err" >&2
   rm -rf "$_tmp"
 
   # Restore backed up deb if something goes wrong
@@ -72,6 +79,7 @@ cleanup() {
   rm -f "${_deb:?}.bak"
 
   exit "$_err"
+echo "<<< Exiting cleanup()" >&2
 }
 trap 'cleanup' EXIT
 

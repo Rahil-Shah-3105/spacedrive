@@ -28,6 +28,7 @@ const PROJECT_ROOT = resolve(__dirname, '../../../');
 
 // Resolve target directory from Cargo config (supports custom target-dir)
 function getCargoTargetDir(): string {
+	logger.debug('>>> Entering getCargoTargetDir()');
 	try {
 		const output = execSync('cargo metadata --format-version 1 --no-deps', {
 			cwd: PROJECT_ROOT,
@@ -35,8 +36,11 @@ function getCargoTargetDir(): string {
 			stdio: ['pipe', 'pipe', 'pipe']
 		});
 		const metadata = JSON.parse(output);
+		logger.debug(`getCargoTargetDir(): metadata → ${metadata}`);
 		return metadata.target_directory;
 	} catch {
+		logger.error('Exception in getCargoTargetDir()');
+		logger.debug('<<< Exiting getCargoTargetDir()');
 		return join(PROJECT_ROOT, 'target');
 	}
 }
@@ -55,6 +59,7 @@ let startedDaemon = false;
 
 // Cleanup function
 function cleanup() {
+	logger.debug('>>> Entering cleanup()');
 	console.log('\nCleaning up...');
 
 	if (viteProcess) {
@@ -69,6 +74,7 @@ function cleanup() {
 		console.log('Leaving existing daemon running...');
 	}
 
+	logger.debug('<<< Exiting cleanup()');
 	process.exit(0);
 }
 
@@ -79,6 +85,7 @@ process.on('SIGTERM', cleanup);
 async function main() {
 	// Check if daemon is already running by trying to connect to TCP port
 	let daemonAlreadyRunning = false;
+	logger.debug('>>> Entering main()');
 	console.log(`Checking if daemon is running on ${DAEMON_ADDR}...`);
 	try {
 		const {connect} = await import('net');
@@ -138,6 +145,7 @@ async function main() {
 		}
 
 		const depsLibPath = join(PROJECT_ROOT, 'apps/.deps/lib');
+		logger.debug(`main(): depsLibPath → ${depsLibPath}`);
 		const depsBinPath = join(PROJECT_ROOT, 'apps/.deps/bin');
 
 		daemonProcess = spawn(DAEMON_BIN, ['--data-dir', DATA_DIR], {
@@ -154,6 +162,7 @@ async function main() {
 			}
 		});
 
+		logger.debug(`main(): depsBinPath → ${depsBinPath}`);
 		// Log daemon output
 		daemonProcess.stdout.on('data', (data: Buffer) => {
 			const lines = data.toString().trim().split('\n');
@@ -186,6 +195,7 @@ async function main() {
 				console.log(`Daemon ready at ${DAEMON_ADDR}`);
 				break;
 			} catch (e) {
+				logger.error('Exception in main():', (e as Error).message, e);
 				if (i === 29) {
 					throw new Error(
 						'Daemon failed to start (connection not available)'
@@ -207,6 +217,7 @@ async function main() {
 
 	// Keep running
 	await new Promise(() => {});
+	logger.debug('<<< Exiting main()');
 }
 
 main().catch((error) => {

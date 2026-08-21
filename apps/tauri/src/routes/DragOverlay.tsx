@@ -1,7 +1,9 @@
+const logger = console;
 import { useEffect, useState } from 'react';
 import { getDragSession, type DragSession } from '../lib/drag';
 
 export function DragOverlay() {
+logger.debug('>>> Entering DragOverlay()');
   const [session, setSession] = useState<DragSession | null>(null);
 
   useEffect(() => {
@@ -20,6 +22,7 @@ export function DragOverlay() {
 
   const itemCount = session.config.items.length;
 
+logger.debug('<<< Exiting DragOverlay()');
   return (
     <div className="flex items-center justify-center w-full h-full bg-transparent select-none">
       <div className="bg-blue-600 text-white px-4 py-3 rounded-lg shadow-2xl border-2 border-blue-400">

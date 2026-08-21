@@ -10,14 +10,17 @@ import splatTriggerOgg from "./splat-trigger.ogg";
 import splatTriggerMp3 from "./splat-trigger.mp3";
 import jobDoneOgg from "./job-done.ogg";
 import jobDoneMp3 from "./job-done.mp3";
+const logger = console;
 
 /**
  * Play a sound effect
  * Uses OGG with MP3 fallback for broad compatibility
  */
 function playSound(oggSrc: string, mp3Src: string, volume = 0.5) {
+	logger.debug(`>>> Entering playSound(oggSrc=${oggSrc},mp3Src=${mp3Src},volume=${volume})`);
 	const audio = new Audio();
 
+	logger.debug(`playSound(oggSrc=${oggSrc},mp3Src=${mp3Src},volume=${volume}): audio → ${audio}`);
 	// Try OGG first (better quality, smaller size)
 	if (audio.canPlayType("audio/ogg; codecs=vorbis")) {
 		audio.src = oggSrc;
@@ -26,9 +29,11 @@ function playSound(oggSrc: string, mp3Src: string, volume = 0.5) {
 	}
 
 	audio.volume = volume;
+	logger.debug(`playSound(oggSrc=${oggSrc},mp3Src=${mp3Src},volume=${volume}): audio.volume → ${audio.volume}`);
 	audio.play().catch((err) => {
 		console.warn("Failed to play sound:", err);
 	});
+	logger.debug(`<<< Exiting playSound(oggSrc=${oggSrc},mp3Src=${mp3Src},volume=${volume})`);
 }
 
 export const sounds = {

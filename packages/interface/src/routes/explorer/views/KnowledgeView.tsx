@@ -18,6 +18,7 @@ import type { File, ContentKind } from "@sd/ts-client";
 import { getContentKind } from "@sd/ts-client";
 import { useMemo } from "react";
 import clsx from "clsx";
+const logger = console;
 import { File as FileComponent } from "../File";
 
 const CONTENT_KIND_ICONS: Record<ContentKind, PhosphorIcon> = {
@@ -81,6 +82,7 @@ const CONTENT_KIND_LABELS: Record<ContentKind, string> = {
 };
 
 export function KnowledgeView() {
+	logger.debug('>>> Entering KnowledgeView()');
 	const { inspectorVisible, currentPath, sortBy, viewSettings } =
 		useExplorer();
 
@@ -100,6 +102,7 @@ export function KnowledgeView() {
 	});
 
 	const files = (directoryQuery.data?.files || []) as File[];
+	logger.debug(`KnowledgeView(): files → ${files}`);
 
 	// Group files by content kind
 	const filesByKind = useMemo(() => {
@@ -119,6 +122,7 @@ export function KnowledgeView() {
 			.slice(0, 6);
 	}, [files]);
 
+	logger.debug(`KnowledgeView(): filesByKind → ${filesByKind}`);
 	// Collect all unique tags
 	const allTags = useMemo(() => {
 		const tagMap = new Map<
@@ -141,6 +145,8 @@ export function KnowledgeView() {
 			});
 		});
 
+	logger.debug(`KnowledgeView(): allTags → ${allTags}`);
+	logger.debug('<<< Exiting KnowledgeView()');
 		return Array.from(tagMap.values()).sort((a, b) => b.count - a.count);
 	}, [files]);
 

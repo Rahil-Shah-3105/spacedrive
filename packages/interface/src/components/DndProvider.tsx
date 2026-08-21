@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLibraryMutation, useSpacedriveClient } from "../contexts/SpacedriveContext";
 import { useSidebarStore } from "@sd/ts-client";
 import type { File, SdPath } from "@sd/ts-client";
+const logger = console;
 import { useSpaces } from "./SpacesSidebar/hooks/useSpaces";
 import { useFileOperationDialog } from "./modals/FileOperationModal";
 import { File as FileComponent } from "../routes/explorer/File";
@@ -43,6 +44,7 @@ import { useTabManager } from "./TabManager/useTabManager";
  *    - Data: { type, spaceId, groupId? }
  */
 export function DndProvider({ children }: { children: React.ReactNode }) {
+	logger.debug(`>>> Entering DndProvider(children=${children})`);
 	const sensors = useSensors(
 		useSensor(PointerSensor, {
 			activationConstraint: {
@@ -51,12 +53,18 @@ export function DndProvider({ children }: { children: React.ReactNode }) {
 		}),
 	);
 	const addItem = useLibraryMutation("spaces.add_item");
+	logger.debug(`DndProvider(children=${children}): addItem → ${addItem}`);
 	const reorderItems = useLibraryMutation("spaces.reorder_items");
+	logger.debug(`DndProvider(children=${children}): reorderItems → ${reorderItems}`);
 	const reorderGroups = useLibraryMutation("spaces.reorder_groups");
+	logger.debug(`DndProvider(children=${children}): reorderGroups → ${reorderGroups}`);
 	const openFileOperation = useFileOperationDialog();
+	logger.debug(`DndProvider(children=${children}): openFileOperation → ${openFileOperation}`);
 	const [activeItem, setActiveItem] = useState<any>(null);
 	const client = useSpacedriveClient();
+	logger.debug(`DndProvider(children=${children}): client → ${client}`);
 	const queryClient = useQueryClient();
+	logger.debug(`DndProvider(children=${children}): queryClient → ${queryClient}`);
 	const { currentSpaceId } = useSidebarStore();
 	const { data: spacesData } = useSpaces();
 	const spaces = spacesData?.spaces;
@@ -64,25 +72,33 @@ export function DndProvider({ children }: { children: React.ReactNode }) {
 
 	// Custom collision detection: prefer -top zones over -bottom zones to avoid double lines
 	const customCollision: CollisionDetection = (args) => {
+		logger.debug(`>>> Entering customCollision(args=${args})`);
 		const collisions = pointerWithin(args);
 		if (!collisions || collisions.length === 0) return collisions;
+		logger.debug(`customCollision(args=${args}): collisions → ${collisions}`);
 
 		// If we have multiple collisions, prefer -top over -bottom
 		const hasTop = collisions.find((c) => String(c.id).endsWith("-top"));
 		const hasMiddle = collisions.find((c) =>
 			String(c.id).endsWith("-middle"),
 		);
+		logger.debug(`customCollision(args=${args}): hasTop → ${hasTop}`);
+		logger.debug(`customCollision(args=${args}): hasMiddle → ${hasMiddle}`);
 
 		if (hasMiddle) return [hasMiddle]; // Middle zone takes priority
 		if (hasTop) return [hasTop]; // Top zone over bottom
+		logger.debug(`<<< Exiting customCollision(args=${args})`);
 		return [collisions[0]]; // First collision
 	};
 
 	const handleDragStart = (event: any) => {
+		logger.debug(`>>> Entering handleDragStart(event=${event})`);
 		setActiveItem(event.active.data.current);
+		logger.debug(`<<< Exiting handleDragStart(event=${event})`);
 	};
 
 	const handleDragEnd = async (event: any) => {
+		logger.debug(`>>> Entering handleDragEnd(event=${event})`);
 		const { active, over } = event;
 
 		setActiveItem(null);
@@ -124,12 +140,15 @@ export function DndProvider({ children }: { children: React.ReactNode }) {
 				{ space_id: currentSpace.id },
 			];
 			const layout = queryClient.getQueryData(queryKey) as any;
+			logger.debug(`handleDragEnd(event=${event}): layout → ${layout}`);
 
 			if (!layout) return;
 
 			// Check if we're reordering groups
 			const groups = layout.groups?.map((g: any) => g.group) || [];
+			logger.debug(`handleDragEnd(event=${event}): groups → ${groups}`);
 			const isGroupReorder = groups.some((g: any) => g.id === active.id);
+			logger.debug(`handleDragEnd(event=${event}): isGroupReorder → ${isGroupReorder}`);
 
 			if (isGroupReorder) {
 				console.log("[DnD] Reordering groups");
@@ -180,9 +199,11 @@ export function DndProvider({ children }: { children: React.ReactNode }) {
 
 				// Extract item ID from over.id (could be a drop zone ID like "space-item-{id}-top")
 				let overItemId = String(over.id);
+				logger.debug(`handleDragEnd(event=${event}): overItemId → ${overItemId}`);
 				if (overItemId.startsWith("space-item-")) {
 					// Extract the UUID from "space-item-{uuid}-top/bottom/middle"
 					const parts = overItemId.split("-");
+					logger.debug(`handleDragEnd(event=${event}): parts → ${parts}`);
 					// Remove "space" and "item" and the last part (top/bottom/middle)
 					overItemId = parts.slice(2, -1).join("-");
 				}
@@ -239,6 +260,7 @@ export function DndProvider({ children }: { children: React.ReactNode }) {
 		// Handle palette item drops (from customization panel)
 		if (dragData?.type === "palette-item") {
 			const libraryId = client.getCurrentLibraryId();
+			logger.debug(`handleDragEnd(event=${event}): libraryId → ${libraryId}`);
 			const currentSpace =
 				spaces?.find((s: any) => s.id === currentSpaceId) ??
 				spaces?.[0];
@@ -399,8 +421,10 @@ export function DndProvider({ children }: { children: React.ReactNode }) {
 				console.error("[DnD] Failed to add item to group:", err);
 			}
 		}
+		logger.debug(`<<< Exiting handleDragEnd(event=${event})`);
 	};
 
+	logger.debug(`<<< Exiting DndProvider(children=${children})`);
 	return (
 		<DndContext
 			sensors={sensors}

@@ -1,3 +1,4 @@
+const logger = console;
 /**
  * TabView - Placeholder for future per-tab router isolation
  *
@@ -11,6 +12,8 @@ interface TabViewProps {
 }
 
 export function TabView({ isActive, children }: TabViewProps) {
+	logger.debug(`>>> Entering TabView(isActive=${isActive},children=${children})`);
+	logger.debug(`<<< Exiting TabView(isActive=${isActive},children=${children})`);
 	return (
 		<div
 			style={{ display: isActive ? "flex" : "none" }}

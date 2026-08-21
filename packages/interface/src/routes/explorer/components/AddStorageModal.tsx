@@ -47,6 +47,7 @@ import DriveBackBlaze from "@sd/assets/icons/Drive-BackBlaze.png";
 import DrivePCloud from "@sd/assets/icons/Drive-PCloud.png";
 import DriveDAV from "@sd/assets/icons/Drive-DAV.png";
 import DriveBox from "@sd/assets/icons/Drive-Box.png";
+const logger = console;
 
 type StorageCategory = "local" | "cloud" | "network" | "external";
 type ModalStep = "category" | "provider" | "local-config" | "cloud-config";
@@ -450,34 +451,43 @@ function AddStorageDialog(props: {
 
 	// Sync selected jobs with preset when mode changes
 	const handleModeChange = (mode: IndexMode) => {
+		logger.debug(`>>> Entering handleModeChange(mode=${mode})`);
 		localForm.setValue("mode", mode);
 		const presetJobs = jobOptions.filter((j) => j.presets.includes(mode));
 		setSelectedJobs(new Set(presetJobs.map((j) => j.id)));
+		logger.debug(`handleModeChange(mode=${mode}): presetJobs → ${presetJobs}`);
 	};
 
 	const toggleJob = (jobId: string) => {
+		logger.debug(`>>> Entering toggleJob(jobId=${jobId})`);
 		setSelectedJobs((prev) => {
 			const next = new Set(prev);
 			if (next.has(jobId)) {
 				next.delete(jobId);
 			} else {
 				next.add(jobId);
+				logger.debug(`<<< Exiting toggleJob(jobId=${jobId})`);
 			}
 			return next;
 		});
 	};
 
 	const handleCategorySelect = (category: StorageCategory) => {
+		logger.debug(`>>> Entering handleCategorySelect(category=${category})`);
 		setSelectedCategory(category);
 		setStep("provider");
+		logger.debug(`<<< Exiting handleCategorySelect(category=${category})`);
 	};
 
 	const handleProviderSelect = (provider: CloudProvider) => {
+		logger.debug(`>>> Entering handleProviderSelect(provider=${provider})`);
 		setSelectedProvider(provider);
 		setStep("cloud-config");
+		logger.debug(`<<< Exiting handleProviderSelect(provider=${provider})`);
 	};
 
 	const handleBack = () => {
+		logger.debug('>>> Entering handleBack()');
 		if (step === "cloud-config") {
 			setStep("provider");
 			setSelectedProvider(null);
@@ -489,10 +499,12 @@ function AddStorageDialog(props: {
 			setStep("category");
 			setSelectedCategory(null);
 			setSelectedProvider(null);
+			logger.debug('<<< Exiting handleBack()');
 		}
 	};
 
 	const handleBrowse = async () => {
+		logger.debug('>>> Entering handleBrowse()');
 		if (!platform.openDirectoryPickerDialog) {
 			console.error("Directory picker not available on this platform");
 			return;
@@ -506,15 +518,18 @@ function AddStorageDialog(props: {
 		if (selected && typeof selected === "string") {
 			localForm.setValue("path", selected);
 			const folderName = selected.split("/").pop() || "";
+			logger.debug(`handleBrowse(): folderName → ${folderName}`);
 			localForm.setValue("name", folderName);
 			setStep("local-config");
 		}
+		logger.debug('<<< Exiting handleBrowse()');
 	};
 
 	const handleSelectSuggested = (path: string, name: string) => {
 		localForm.setValue("path", path);
 		localForm.setValue("name", name);
 		setStep("local-config");
+		logger.debug(`<<< Exiting handleSelectSuggested(path=${path},name=${name})`);
 	};
 
 	const onSubmitManualPath = localForm.handleSubmit((data) => {
@@ -528,6 +543,7 @@ function AddStorageDialog(props: {
 	});
 
 	const handleVolumeSelect = async (volume: any) => {
+		logger.debug(`>>> Entering handleVolumeSelect(volume=${volume})`);
 		try {
 			// Step 1: Track the volume
 			await trackVolume.mutateAsync({
@@ -556,6 +572,7 @@ function AddStorageDialog(props: {
 			}
 		} catch (error) {
 			console.error("Failed to track volume and add location:", error);
+			logger.debug(`<<< Exiting handleVolumeSelect(volume=${volume})`);
 		}
 	};
 
@@ -757,6 +774,7 @@ function AddStorageDialog(props: {
 	});
 
 	const handleUseVolumeIndexing = async () => {
+		logger.debug('>>> Entering handleUseVolumeIndexing()');
 		if (!validationResult?.suggestion) return;
 
 		try {
@@ -765,12 +783,14 @@ function AddStorageDialog(props: {
 				scope: "Recursive",
 			});
 
+			logger.debug(`handleUseVolumeIndexing(): result → ${result}`);
 			// Clear validation and close dialog
 			setValidationResult(null);
 			dialog.state.open = false;
 
 			console.log("Volume indexed:", result.message);
 		} catch (error) {
+			logger.debug('<<< Exiting handleUseVolumeIndexing()');
 			console.error("Failed to index volume:", error);
 			localForm.setError("root", {
 				type: "manual",

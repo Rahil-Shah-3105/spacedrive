@@ -38,30 +38,37 @@ mod tests {
 
 	#[test]
 	fn test_chain_optional_iter() {
+		log::debug!(">>> Entering test_chain_optional_iter()");
 		let required = vec![1, 2, 3];
 		let optional = Some(vec![4, 5, 6]);
+		log::debug!("test_chain_optional_iter(): optional → {:?}", optional);
 		let result: Vec<_> = chain_optional_iter(required, optional).collect();
 		assert_eq!(result, vec![1, 2, 3, 4, 5, 6]);
 
 		let required = vec![1, 2, 3];
 		let optional: Option<Vec<i32>> = None;
 		let result: Vec<_> = chain_optional_iter(required, optional).collect();
+		log::debug!("<<< Exiting test_chain_optional_iter()");
 		assert_eq!(result, vec![1, 2, 3]);
 	}
 
 	#[test]
 	fn test_i64_to_frontend() {
+		log::debug!(">>> Entering test_i64_to_frontend()");
 		let value: i64 = 0x123456789ABCDEF0_u64 as i64;
 		let (high, low) = i64_to_frontend(value);
 		assert_eq!(high, 0x12345678_i32);
+		log::debug!("<<< Exiting test_i64_to_frontend()");
 		assert_eq!(low, 0x9ABCDEF0_u32);
 	}
 
 	#[test]
 	fn test_u64_to_frontend() {
+		log::debug!(">>> Entering test_u64_to_frontend()");
 		let value: u64 = 0x123456789ABCDEF0;
 		let (high, low) = u64_to_frontend(value);
 		assert_eq!(high, 0x12345678_u32);
+		log::debug!("<<< Exiting test_u64_to_frontend()");
 		assert_eq!(low, 0x9ABCDEF0_u32);
 	}
 }

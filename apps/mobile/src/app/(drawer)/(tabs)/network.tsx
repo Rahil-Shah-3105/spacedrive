@@ -1,7 +1,10 @@
 import React from 'react';
+const logger = console;
 import { View, Text } from 'react-native';
 
 export default function NetworkScreen() {
+logger.debug('>>> Entering NetworkScreen()');
+logger.debug('<<< Exiting NetworkScreen()');
   return (
     <View className="flex-1 bg-sidebar items-center justify-center">
       <Text className="text-ink text-xl">Network</Text>

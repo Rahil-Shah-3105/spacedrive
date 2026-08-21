@@ -118,7 +118,9 @@ export function ConversationScreen({
 	});
 
 	const copyMessage = async (content: string) => {
+		logger.debug(`>>> Entering copyMessage(content=${content})`);
 		await navigator.clipboard.writeText(content);
+		logger.debug(`<<< Exiting copyMessage(content=${content})`);
 	};
 
 	useEffect(() => {

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useNormalizedQuery } from "../../contexts/SpacedriveContext";
 import { useTabManager } from "./useTabManager";
 import type { ListLibraryDevicesInput, Device } from "@sd/ts-client";
+const logger = console;
 
 /**
  * TabDefaultsSync - Sets the default new tab path to the current device
@@ -10,6 +11,7 @@ import type { ListLibraryDevicesInput, Device } from "@sd/ts-client";
  * default path so new tabs open to the device's virtual view.
  */
 export function TabDefaultsSync() {
+	logger.debug('>>> Entering TabDefaultsSync()');
 	const { setDefaultNewTabPath } = useTabManager();
 
 	// Fetch all devices and find the current one
@@ -24,6 +26,7 @@ export function TabDefaultsSync() {
 
 	// Find the current device
 	const currentDevice = useMemo(() => {
+	logger.debug(`TabDefaultsSync(): currentDevice → ${currentDevice}`);
 		return devices?.find((d) => d.is_current) ?? null;
 	}, [devices]);
 
@@ -35,5 +38,6 @@ export function TabDefaultsSync() {
 		}
 	}, [currentDevice?.id, setDefaultNewTabPath]);
 
+	logger.debug('<<< Exiting TabDefaultsSync()');
 	return null;
 }

@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useServer } from "../../contexts/ServerContext";
 
 interface TimelineScrubberProps {
@@ -38,8 +39,10 @@ export const TimelineScrubber = memo(function TimelineScrubber({
 
 	// Parse grid dimensions
 	const getGridDimensions = (variant: string) => {
+		logger.debug(`>>> Entering getGridDimensions(variant=${variant})`);
 		if (variant.includes("detailed")) return { columns: 10, rows: 10 };
 		if (variant.includes("mobile")) return { columns: 3, rows: 3 };
+		logger.debug(`<<< Exiting getGridDimensions(variant=${variant})`);
 		return { columns: 5, rows: 5 };
 	};
 

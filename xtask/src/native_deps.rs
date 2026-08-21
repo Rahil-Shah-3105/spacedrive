@@ -12,6 +12,7 @@ const NATIVE_DEPS_URL: &str =
 
 /// Download native dependencies for the current platform
 pub fn download_native_deps(filename: &str, dest_dir: &Path) -> Result<()> {
+	let __log_start = std::time::Instant::now();
 	let url = format!("{}/{}", NATIVE_DEPS_URL, filename);
 
 	println!("Downloading native dependencies from:");
@@ -37,12 +38,15 @@ pub fn download_native_deps(filename: &str, dest_dir: &Path) -> Result<()> {
 	// Extract the archive
 	extract_tar_xz(&bytes, dest_dir)?;
 
+	log::info!("download_native_deps(filename,dest_dir)={},{:?}: external service call {} took {} ms", filename, dest_dir, url, __log_start.elapsed().as_millis());
 	Ok(())
 }
 
 /// Download iOS native dependencies
 #[cfg(target_os = "macos")]
 pub fn download_ios_deps(target: &str, dest_dir: &Path) -> Result<()> {
+	log::debug!(">>> Entering download_ios_deps(target={},dest_dir={:?})", target, dest_dir);
+	let __log_start = std::time::Instant::now();
 	let filename = match target {
 		"aarch64-apple-ios" => "native-deps-aarch64-ios-apple.tar.xz",
 		"aarch64-apple-ios-sim" => "native-deps-aarch64-iossim-apple.tar.xz",
@@ -51,6 +55,7 @@ pub fn download_ios_deps(target: &str, dest_dir: &Path) -> Result<()> {
 	};
 
 	let url = format!("{}/{}", NATIVE_DEPS_URL, filename);
+	log::debug!("download_ios_deps(target={},dest_dir={:?}): url → {}", target, dest_dir, url);
 
 	println!("Downloading iOS dependencies for {}...", target);
 	println!("   {}", url);
@@ -78,10 +83,13 @@ pub fn download_ios_deps(target: &str, dest_dir: &Path) -> Result<()> {
 
 	println!("   ✓ Extracted to {}", target_dir.display());
 
+	log::info!("download_ios_deps(target,dest_dir)={},{:?}: external service call {} took {} ms", target, dest_dir, url, __log_start.elapsed().as_millis());
+	log::debug!("<<< Exiting download_ios_deps(target={},dest_dir={:?})", target, dest_dir);
 	Ok(())
 }
 
 pub fn download_android_deps(target: &str, dest_dir: &Path) -> Result<()> {
+	let __log_start = std::time::Instant::now();
 	let filename = match target {
 		"aarch64-linux-android" => "native-deps-aarch64-linux-android.tar.xz",
 		"x86_64-linux-android" => "native-deps-x86_64-linux-android.tar.xz",
@@ -116,6 +124,7 @@ pub fn download_android_deps(target: &str, dest_dir: &Path) -> Result<()> {
 
 	println!("   ✓ Extracted to {}", target_dir.display());
 
+	log::info!("download_android_deps(target,dest_dir)={},{:?}: external service call {} took {} ms", target, dest_dir, url, __log_start.elapsed().as_millis());
 	Ok(())
 }
 

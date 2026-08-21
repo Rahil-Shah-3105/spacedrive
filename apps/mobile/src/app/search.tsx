@@ -10,13 +10,17 @@ import { useSearchStore } from "../screens/explorer/context/SearchContext";
 import { useSearchFiles } from "@sd/ts-client";
 import type { File } from "@sd/ts-client";
 import type { TextInput } from "react-native";
+const logger = console;
 import { X } from "phosphor-react-native";
 
 type SearchViewMode = "list" | "grid";
 
 export default function SearchScreen() {
+	logger.debug('>>> Entering SearchScreen()');
 	const router = useRouter();
 	const searchInputRef = useRef<TextInput>(null);
+	logger.debug(`SearchScreen(): router → ${router}`);
+	logger.debug(`SearchScreen(): searchInputRef → ${searchInputRef}`);
 	const [viewMode, setViewMode] = useState<SearchViewMode>("list");
 
 	const { query, scope, isSearchMode, enterSearchMode, exitSearchMode, setSearchQuery } =
@@ -54,6 +58,7 @@ export default function SearchScreen() {
 	);
 
 	const handleSearchChange = useCallback((value: string) => {
+		logger.debug(`SearchScreen: handleSearchChange → ${handleSearchChange}`);
 		// Update query in store immediately so TextInput shows what user types
 		setSearchQuery(value);
 
@@ -70,11 +75,13 @@ export default function SearchScreen() {
 
 
 	const handleFilePress = (file: File) => {
+		logger.debug(`>>> Entering handleFilePress(file=${file})`);
 		// Exit search mode when navigating to a file
 		exitSearchMode();
 
 		// If it's a directory, navigate into it
 		if (file.kind === "Directory") {
+			logger.debug(`<<< Exiting handleFilePress(file=${file})`);
 			router.push({
 				pathname: "/explorer",
 				params: {
@@ -86,6 +93,7 @@ export default function SearchScreen() {
 		// TODO: Handle file preview
 	};
 
+	logger.debug('<<< Exiting SearchScreen()');
 	return (
 		<View className="flex-1 bg-app">
 			{/* Header */}

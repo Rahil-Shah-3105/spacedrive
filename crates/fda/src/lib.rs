@@ -59,6 +59,8 @@ mod tests {
 	#[cfg_attr(miri, ignore = "Miri can't run this test")]
 	#[ignore = "CI can't run this due to lack of a GUI"]
 	fn macos_open_full_disk_prompt() {
+		log::debug!(">>> Entering macos_open_full_disk_prompt()");
+		log::debug!("<<< Exiting macos_open_full_disk_prompt()");
 		DiskAccess::request_fda().unwrap();
 	}
 }

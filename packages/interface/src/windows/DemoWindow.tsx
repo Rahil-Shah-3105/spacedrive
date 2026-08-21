@@ -4,6 +4,7 @@ import { useLibraries } from "../hooks/useLibraries";
 import { useAllEvents } from "../hooks/useEvent";
 import { useState } from "react";
 import type { SpacedriveClient } from "../contexts/SpacedriveContext";
+const logger = console;
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { usePlatform } from "../contexts/PlatformContext";
 
@@ -24,6 +25,7 @@ interface AppProps {
 }
 
 function LibrariesView() {
+	logger.debug('>>> Entering LibrariesView()');
 	const { data: librariesRaw, isLoading, error, refetch } = useLibraries(true);
 	const libraries = librariesRaw as LibraryInfo[] | undefined;
 	const [lastEvent, setLastEvent] = useState<any>(null);
@@ -31,6 +33,7 @@ function LibrariesView() {
 	const [windowError, setWindowError] = useState<string | null>(null);
 
 	const platform = usePlatform();
+	logger.debug(`LibrariesView(): platform → ${platform}`);
 
 	// Listen to all core events
 	useAllEvents((event) => {
@@ -39,6 +42,7 @@ function LibrariesView() {
 	});
 
 	async function openWindow(windowType: string, params?: any) {
+		logger.debug(`>>> Entering openWindow(windowType=${windowType},params=${params})`);
 		try {
 			setWindowError(null);
 			if (!platform.showWindow) {
@@ -56,13 +60,16 @@ function LibrariesView() {
 			setLastEvent({ success: "Window opened", type: windowType });
 		} catch (err) {
 			const errMsg = err instanceof Error ? err.message : String(err);
+			logger.debug(`openWindow(windowType=${windowType},params=${params}): errMsg → ${errMsg}`);
 			setWindowError(errMsg);
 			setLastEvent({ error: "Window open failed", message: errMsg });
+			logger.debug(`<<< Exiting openWindow(windowType=${windowType},params=${params})`);
 		}
 	}
 
 	const status = isLoading ? "connecting" : error ? "error" : "connected";
 
+	logger.debug('<<< Exiting LibrariesView()');
 	return (
 		<div className="h-screen bg-gray-950 text-white overflow-hidden flex flex-col">
 			{/* Header */}
@@ -243,6 +250,8 @@ function LibrariesView() {
 }
 
 export function DemoWindow({ client }: AppProps) {
+	logger.debug(`>>> Entering DemoWindow(client=${client})`);
+	logger.debug(`<<< Exiting DemoWindow(client=${client})`);
 	return (
 		<SpacedriveProvider client={client}>
 			<LibrariesView />

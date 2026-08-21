@@ -12,6 +12,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldWarning } from "@phosphor-icons/react";
 import { CircleButton } from "@spacedrive/primitives";
 import type { SearchFilters } from "@sd/ts-client";
+const logger = console;
 import { TopBarPortal, TopBarItem } from "../../TopBar";
 import { ExplorerView, useExplorer } from "../explorer";
 
@@ -32,11 +33,15 @@ const EMPTY_FILTERS: SearchFilters = {
 };
 
 export function AtRiskFiles() {
+	logger.debug('>>> Entering AtRiskFiles()');
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 	const volumeFilter = searchParams.get("volume");
+	logger.debug(`AtRiskFiles(): volumeFilter → ${volumeFilter}`);
 	const atRiskParam = searchParams.get("at_risk");
+	logger.debug(`AtRiskFiles(): atRiskParam → ${atRiskParam}`);
 	const isAtRisk = atRiskParam !== "false"; // default true
+	logger.debug(`AtRiskFiles(): isAtRisk → ${isAtRisk}`);
 
 	const { enterFilteredMode, exitFilteredMode, setSortBy } = useExplorer();
 
@@ -51,6 +56,7 @@ export function AtRiskFiles() {
 		[isAtRisk, volumeFilter],
 	);
 
+	logger.debug(`AtRiskFiles(): label → ${label}`);
 	// Keep filtered mode in sync with current params
 	useEffect(() => {
 		enterFilteredMode(filters, label);
@@ -60,12 +66,14 @@ export function AtRiskFiles() {
 	// Guarded with a ref because setSortBy's identity churns whenever the
 	// explorer context's derived deps update, which would otherwise loop.
 	const didSetSort = useRef(false);
+	logger.debug(`AtRiskFiles: didSetSort → ${didSetSort}`);
 	useEffect(() => {
 		if (didSetSort.current) return;
 		didSetSort.current = true;
 		setSortBy("size");
 	}, [setSortBy]);
 
+	logger.debug(`AtRiskFiles(): didSetSort.current → ${didSetSort.current}`);
 	// Exit filtered mode only when the route unmounts
 	useEffect(() => {
 		return () => exitFilteredMode();
@@ -89,7 +97,9 @@ export function AtRiskFiles() {
 		),
 		[navigate, label],
 	);
+	logger.debug(`AtRiskFiles: titleItem → ${titleItem}`);
 
+	logger.debug('<<< Exiting AtRiskFiles()');
 	return (
 		<>
 			<TopBarPortal

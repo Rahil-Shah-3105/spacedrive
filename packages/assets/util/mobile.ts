@@ -6,6 +6,7 @@
 import * as icons from "../icons";
 import { LayeredIcons } from "../svgs/ext";
 import beardedIconsMapping from "../svgs/ext/icons.json";
+const logger = console;
 
 // NOTE: We do NOT export beardedIconUrls here - it uses import.meta.glob
 
@@ -25,7 +26,9 @@ export const iconNames = Object.fromEntries(
 export type IconName = keyof typeof iconNames;
 
 export const getIconByName = (name: IconTypes, isDark?: boolean) => {
+	logger.debug(`>>> Entering getIconByName(name=${name},isDark=${isDark})`);
 	if (!isDark) name = (name + "_Light") as IconTypes;
+	logger.debug(`<<< Exiting getIconByName(name=${name},isDark=${isDark})`);
 	return icons[name];
 };
 
@@ -43,6 +46,7 @@ export const getIcon = (
 	extension?: string | null,
 	isDir?: boolean,
 ) => {
+	logger.debug(`>>> Entering getIcon(kind=${kind},isDark=${isDark},extension=${extension},isDir=${isDir})`);
 	// If the request is for a directory/folder, return the appropriate version.
 	if (isDir) return icons[isDark ? "Folder" : "Folder_Light"];
 
@@ -58,8 +62,10 @@ export const getIcon = (
 	}
 
 	const lightKind = kind + "_Light";
+	logger.debug(`getIcon(kind=${kind},isDark=${isDark},extension=${extension},isDir=${isDir}): lightKind → ${lightKind}`);
 
 	// Select the icon based on the given parameters.
+	logger.debug(`<<< Exiting getIcon(kind=${kind},isDark=${isDark},extension=${extension},isDir=${isDir})`);
 	return icons[
 		// 1. Check if the specific extension icon exists.
 		(extension && extension in icons
@@ -76,11 +82,13 @@ export const getIcon = (
 };
 
 export const getLayeredIcon = (kind: string, extension?: string | null) => {
+	logger.debug(`>>> Entering getLayeredIcon(kind=${kind},extension=${extension})`);
 	const iconKind =
 		LayeredIcons[
 			// Check if specific kind exists.
 			kind && kind in LayeredIcons ? kind : "Extras"
 		];
+	logger.debug(`<<< Exiting getLayeredIcon(kind=${kind},extension=${extension})`);
 	return extension
 		? iconKind?.[extension] || LayeredIcons["Extras"]?.[extension]
 		: null;
@@ -97,6 +105,7 @@ export const getBeardedIcon = (
 	extension?: string | null,
 	fileName?: string | null,
 ): string | null => {
+	logger.debug(`>>> Entering getBeardedIcon(extension=${extension},fileName=${fileName})`);
 	if (!extension && !fileName) return null;
 
 	const mapping = beardedIconsMapping as {
@@ -111,9 +120,11 @@ export const getBeardedIcon = (
 	// Then try extension match (e.g., "ts" -> "typescript")
 	else if (extension) {
 		const ext = extension.toLowerCase().replace(/^\./, ""); // Remove leading dot if present
+		logger.debug(`getBeardedIcon(extension=${extension},fileName=${fileName}): ext → ${ext}`);
 		return mapping.fileExtensions[ext] || null;
 	}
 
+	logger.debug(`<<< Exiting getBeardedIcon(extension=${extension},fileName=${fileName})`);
 	return null;
 };
 
@@ -125,10 +136,12 @@ export const getBeardedIcon = (
  * @param isDir - If true, returns the Folder20 icon
  */
 export const getIcon20 = (kind: string, isDir?: boolean): string | null => {
+	logger.debug(`>>> Entering getIcon20(kind=${kind},isDir=${isDir})`);
 	if (isDir) {
 		return icons["Folder20" as keyof typeof icons] || null;
 	}
 
 	const icon20Key = `${kind}20` as keyof typeof icons;
+	logger.debug(`<<< Exiting getIcon20(kind=${kind},isDir=${isDir})`);
 	return icons[icon20Key] || null;
 };

@@ -1,3 +1,4 @@
+const logger = console;
 import { createContext, useContext, useState, useCallback, useRef } from "react";
 
 export type TopBarPriority = "high" | "normal" | "low";
@@ -35,6 +36,7 @@ interface TopBarContextValue {
 const TopBarContext = createContext<TopBarContextValue | null>(null);
 
 export function TopBarProvider({ children }: { children: React.ReactNode }) {
+	logger.debug(`>>> Entering TopBarProvider(children=${children})`);
 	const [items, setItems] = useState<Map<string, TopBarItem>>(new Map());
 	const [visibleItems, setVisibleItemsState] = useState<Set<string>>(new Set());
 	const [overflowItems, setOverflowItemsState] = useState<Map<TopBarPosition, TopBarItem[]>>(new Map());
@@ -42,7 +44,9 @@ export function TopBarProvider({ children }: { children: React.ReactNode }) {
 	const [rightContainerRef, setRightContainerRef] = useState<React.RefObject<HTMLDivElement | null> | null>(null);
 	const [recalculationTrigger, setRecalculationTrigger] = useState(0);
 	const elementsRef = useRef<Map<string, React.ReactNode>>(new Map());
+	logger.debug(`TopBarProvider(children=${children}): elementsRef → ${elementsRef}`);
 	const submenuContentRef = useRef<Map<string, React.ReactNode>>(new Map());
+	logger.debug(`TopBarProvider(children=${children}): submenuContentRef → ${submenuContentRef}`);
 
 	const registerItem = useCallback((item: Omit<TopBarItem, "width" | "elementVersion">) => {
 		// Store element and submenuContent in refs (don't trigger re-render)
@@ -125,6 +129,7 @@ export function TopBarProvider({ children }: { children: React.ReactNode }) {
 		setRecalculationTrigger(prev => prev + 1);
 	}, []);
 
+	logger.debug(`<<< Exiting TopBarProvider(children=${children})`);
 	return (
 		<TopBarContext.Provider
 			value={{
@@ -180,16 +185,22 @@ function TopBarInternalProvider({
 }
 
 export function useTopBar() {
+	logger.debug('>>> Entering useTopBar()');
 	const context = useContext(TopBarContext);
 	if (!context) {
+		logger.debug(`useTopBar(): context.id → ${context?.id}`);
+	logger.debug('<<< Exiting useTopBar()');
 		throw new Error("useTopBar must be used within TopBarProvider");
 	}
 	return context;
 }
 
 export function useTopBarInternal() {
+	logger.debug('>>> Entering useTopBarInternal()');
 	const context = useContext(TopBarInternalContext);
 	if (!context) {
+		logger.debug(`useTopBarInternal(): context.id → ${context?.id}`);
+	logger.debug('<<< Exiting useTopBarInternal()');
 		throw new Error("useTopBarInternal must be used within TopBarProvider");
 	}
 	return context;

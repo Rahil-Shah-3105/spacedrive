@@ -216,6 +216,7 @@ mod tests {
 
 	#[test]
 	fn test_default_filters() {
+		log::debug!(">>> Entering test_default_filters()");
 		let filters = EventFilters::default();
 
 		// Should skip system files
@@ -234,25 +235,30 @@ mod tests {
 		assert!(!filters.should_skip(&PathBuf::from("/test/.env")));
 
 		// Should NOT skip normal files
+		log::debug!("<<< Exiting test_default_filters()");
 		assert!(!filters.should_skip(&PathBuf::from("/test/file.txt")));
 	}
 
 	#[test]
 	fn test_allow_all_filters() {
+		log::debug!(">>> Entering test_allow_all_filters()");
 		let filters = EventFilters::allow_all();
 
 		// Should not skip anything
 		assert!(!filters.should_skip(&PathBuf::from("/test/.DS_Store")));
 		assert!(!filters.should_skip(&PathBuf::from("/test/.hidden")));
+		log::debug!("<<< Exiting test_allow_all_filters()");
 		assert!(!filters.should_skip(&PathBuf::from("/test/file.tmp")));
 	}
 
 	#[test]
 	fn test_watch_config() {
+		log::debug!(">>> Entering test_watch_config()");
 		let config = WatchConfig::recursive();
 		assert!(config.recursive);
 
 		let config = WatchConfig::shallow();
+		log::debug!("<<< Exiting test_watch_config()");
 		assert!(!config.recursive);
 	}
 }

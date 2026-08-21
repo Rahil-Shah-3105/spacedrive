@@ -9,6 +9,7 @@ import DrivePCloud from "@sd/assets/icons/Drive-PCloud.png";
 import DriveBox from "@sd/assets/icons/Drive-Box.png";
 import HDDIcon from "@sd/assets/icons/HDD.png";
 import DriveIcon from "@sd/assets/icons/Drive.png";
+const logger = console;
 
 export type VolumeIcon = string;
 
@@ -54,6 +55,8 @@ function parseCloudService(mountPoint: string | null): CloudServiceType | null {
 	];
 
 	if (cloudSchemes.includes(scheme as CloudServiceType)) {
+		logger.debug(`>>> Entering parseCloudService(mountPoint=${mountPoint})`);
+	logger.debug(`<<< Exiting parseCloudService(mountPoint=${mountPoint})`);
 		return scheme as CloudServiceType;
 	}
 

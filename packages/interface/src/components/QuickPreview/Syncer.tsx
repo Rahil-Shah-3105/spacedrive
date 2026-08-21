@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect } from "react";
 import { useExplorer } from "../../routes/explorer";
 import { useSelection } from "../../routes/explorer/SelectionContext";
@@ -10,6 +11,7 @@ import { useSelection } from "../../routes/explorer/SelectionContext";
  * we update the preview to show the newly selected file.
  */
 export function QuickPreviewSyncer() {
+	logger.debug('>>> Entering QuickPreviewSyncer()');
 	const { quickPreviewFileId, openQuickPreview } = useExplorer();
 	const { selectedFiles } = useSelection();
 
@@ -25,5 +27,6 @@ export function QuickPreviewSyncer() {
 		}
 	}, [selectedFiles, quickPreviewFileId, openQuickPreview]);
 
+	logger.debug('<<< Exiting QuickPreviewSyncer()');
 	return null;
 }

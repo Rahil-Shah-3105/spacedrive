@@ -1,3 +1,4 @@
+const logger = console;
 import { useForm } from "react-hook-form";
 import { useLibraryQuery, useLibraryMutation, useSpacedriveClient } from "../../contexts/SpacedriveContext";
 
@@ -11,6 +12,7 @@ interface IndexerSettingsForm {
 }
 
 export function IndexerSettings() {
+logger.debug('>>> Entering IndexerSettings()');
   const client = useSpacedriveClient();
   const libraryId = client.getCurrentLibraryId();
   const { data: config, refetch, isLoading } = useLibraryQuery(
@@ -30,6 +32,9 @@ export function IndexerSettings() {
     },
   });
 
+logger.debug(`IndexerSettings(): client → ${client}`);
+logger.debug(`IndexerSettings(): libraryId → ${libraryId}`);
+logger.debug(`IndexerSettings(): updateConfig → ${updateConfig}`);
   const onSubmit = form.handleSubmit(async (data) => {
     await updateConfig.mutateAsync(data);
     refetch();
@@ -49,6 +54,7 @@ export function IndexerSettings() {
   }
 
   if (isLoading) {
+logger.debug('<<< Exiting IndexerSettings()');
     return (
       <div className="space-y-6">
         <div>

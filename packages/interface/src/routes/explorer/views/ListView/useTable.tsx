@@ -6,6 +6,7 @@ import {
   type ColumnSizingState,
 } from "@tanstack/react-table";
 import type { File } from "@sd/ts-client";
+const logger = console;
 
 import { formatBytes, formatRelativeTime } from "../../utils";
 
@@ -16,6 +17,7 @@ export const TABLE_HEADER_HEIGHT = 32;
 
 // Column definitions for the list view
 export function useTable(files: File[]) {
+logger.debug(`>>> Entering useTable(files=${files})`);
   // Memoize files array reference to prevent unnecessary table updates
   const stableFiles = useMemo(() => files, [JSON.stringify(files.map(f => f.id))]);
 
@@ -57,6 +59,7 @@ export function useTable(files: File[]) {
     ],
     []
   );
+logger.debug(`useTable(files=${files}): stableFiles → ${stableFiles}`);
 
   const coreRowModel = useMemo(() => getCoreRowModel<File>(), []);
 
@@ -72,6 +75,8 @@ export function useTable(files: File[]) {
     getRowId: (row) => row.id,
   });
 
+logger.debug(`useTable(files=${files}): coreRowModel → ${coreRowModel}`);
+logger.debug(`<<< Exiting useTable(files=${files})`);
   return { table, columns };
 }
 

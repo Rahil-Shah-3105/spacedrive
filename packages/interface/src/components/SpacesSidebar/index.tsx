@@ -22,6 +22,7 @@ import type {
 } from '@sd/ts-client';
 import {CircleButton, Popover, usePopover} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {motion} from 'framer-motion';
 import {memo, useEffect, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
@@ -132,6 +133,7 @@ const SyncButton = memo(function SyncButton() {
 	}, [popover.open]);
 
 	const getStateColor = (state: string) => {
+		logger.debug(`>>> Entering getStateColor(state=${state})`);
 		switch (state) {
 			case 'Ready':
 				return 'bg-green-500';
@@ -144,6 +146,7 @@ const SyncButton = memo(function SyncButton() {
 			case 'Paused':
 				return 'bg-ink-dull';
 			default:
+				logger.debug(`<<< Exiting getStateColor(state=${state})`);
 				return 'bg-ink-faint';
 		}
 	};
@@ -392,8 +395,11 @@ interface SpacesSidebarProps {
 }
 
 export function SpacesSidebar({isPreviewActive = false}: SpacesSidebarProps) {
+	logger.debug(`>>> Entering SpacesSidebar(isPreviewActive=${isPreviewActive})`);
 	const client = useSpacedriveClient();
 	const platform = usePlatform();
+	logger.debug(`SpacesSidebar(isPreviewActive=${isPreviewActive}): client → ${client}`);
+	logger.debug(`SpacesSidebar(isPreviewActive=${isPreviewActive}): platform → ${platform}`);
 	const navigate = useNavigate();
 	const {data: libraries} = useLibraries();
 	const [currentLibraryId, setCurrentLibraryId] = useState<string | null>(
@@ -416,11 +422,14 @@ export function SpacesSidebar({isPreviewActive = false}: SpacesSidebarProps) {
 	const {currentSpaceId, setCurrentSpace} = useSidebarStore();
 	const {data: spacesData} = useSpaces();
 	const spaces = (spacesData as any)?.spaces as Space[] | undefined;
+	logger.debug(`SpacesSidebar(isPreviewActive=${isPreviewActive}): spaces → ${spaces}`);
 
 	// Listen for library changes from client and update local state
 	useEffect(() => {
 		const handleLibraryChange = (newLibraryId: string) => {
+			logger.debug(`>>> Entering handleLibraryChange(newLibraryId=${newLibraryId})`);
 			setCurrentLibraryId(newLibraryId);
+			logger.debug(`<<< Exiting handleLibraryChange(newLibraryId=${newLibraryId})`);
 		};
 
 		client.on('library-changed', handleLibraryChange);
@@ -461,6 +470,7 @@ export function SpacesSidebar({isPreviewActive = false}: SpacesSidebarProps) {
 	const {data: layoutData} = useSpaceLayout(currentSpace?.id ?? null);
 	const layout = layoutData as { space_items: SpaceItemType[]; groups: Array<{ group: SpaceGroupType; items: SpaceItemType[] }> } | undefined;
 
+	logger.debug(`<<< Exiting SpacesSidebar(isPreviewActive=${isPreviewActive})`);
 	return (
 		<div className="flex h-full w-[220px] min-w-[176px] max-w-[300px] flex-col bg-transparent p-2">
 			<div

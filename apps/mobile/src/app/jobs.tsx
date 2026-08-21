@@ -1,3 +1,4 @@
+const logger = console;
 import { useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
@@ -71,10 +72,15 @@ interface JobCardProps {
 }
 
 function JobCard({ job, onPause, onResume, onCancel }: JobCardProps) {
+	logger.debug(`>>> Entering JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel})`);
 	const isRunning = job.status === "running";
 	const isPaused = job.status === "paused";
+	logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): isRunning → ${isRunning}`);
+	logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): isPaused → ${isPaused}`);
 	const isCompleted = job.status === "completed";
 	const isFailed = job.status === "failed";
+	logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): isCompleted → ${isCompleted}`);
+	logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): isFailed → ${isFailed}`);
 	const canControl = isRunning || isPaused;
 
 	const statusColor = isRunning
@@ -87,6 +93,7 @@ function JobCard({ job, onPause, onResume, onCancel }: JobCardProps) {
 		? "text-red-500"
 		: "text-ink-dull";
 
+	logger.debug(`<<< Exiting JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel})`);
 	return (
 		<View className="bg-app-box border border-app-line rounded-xl p-4 mb-3">
 			<View className="flex-row items-start justify-between mb-2">
@@ -163,8 +170,10 @@ function JobCard({ job, onPause, onResume, onCancel }: JobCardProps) {
 type FilterType = "all" | "active" | "completed";
 
 export default function JobsScreen() {
+	logger.debug('>>> Entering JobsScreen()');
 	const router = useRouter();
 	const { jobs, activeJobCount, isLoading, pause, resume, cancel } = useJobs();
+	logger.debug(`JobsScreen(): router → ${router}`);
 	const [filter, setFilter] = useState<FilterType>("active");
 
 	const filteredJobs = jobs.filter((job) => {
@@ -193,7 +202,9 @@ export default function JobsScreen() {
 			</Text>
 		</Pressable>
 	);
+	logger.debug(`JobsScreen(): filteredJobs → ${filteredJobs}`);
 
+	logger.debug('<<< Exiting JobsScreen()');
 	return (
 		<View className="flex-1 bg-app">
 			{/* Header */}

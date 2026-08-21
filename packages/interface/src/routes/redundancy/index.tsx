@@ -1,3 +1,4 @@
+const logger = console;
 /**
  * Redundancy Dashboard
  *
@@ -22,6 +23,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function RedundancyDashboard() {
+	logger.debug('>>> Entering RedundancyDashboard()');
 	const navigate = useNavigate();
 
 	const { data, isLoading } = useLibraryQuery({
@@ -31,6 +33,7 @@ export function RedundancyDashboard() {
 
 	const scorePercent = useMemo(() => {
 		if (!data) return 0;
+	logger.debug(`RedundancyDashboard(): scorePercent → ${scorePercent}`);
 		return Math.round(data.library_totals.replication_score * 100);
 	}, [data]);
 
@@ -78,6 +81,7 @@ export function RedundancyDashboard() {
 		0,
 	);
 
+	logger.debug('<<< Exiting RedundancyDashboard()');
 	return (
 		<>
 			<TopBarPortal

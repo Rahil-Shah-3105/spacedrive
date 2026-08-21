@@ -1,3 +1,4 @@
+const logger = console;
 import {
 	Brain,
 	CalendarDots,
@@ -127,8 +128,11 @@ interface PortalHistoryItem {
 const SpacebotContext = createContext<SpacebotContextType | null>(null);
 
 export function useSpacebot() {
+	logger.debug('>>> Entering useSpacebot()');
 	const context = useContext(SpacebotContext);
 	if (!context) {
+		logger.debug(`useSpacebot(): context.id → ${context?.id}`);
+	logger.debug('<<< Exiting useSpacebot()');
 		throw new Error('useSpacebot must be used within SpacebotProvider');
 	}
 	return context;
@@ -144,8 +148,11 @@ export const isMacOS =
 		navigator.userAgent.includes('Mac'));
 
 export function SpacebotProvider({children}: SpacebotProviderProps) {
+	logger.debug(`>>> Entering SpacebotProvider(children=${children})`);
 	const platform = usePlatform();
 	const queryClient = useQueryClient();
+	logger.debug(`SpacebotProvider(children=${children}): platform → ${platform}`);
+	logger.debug(`SpacebotProvider(children=${children}): queryClient → ${queryClient}`);
 	const navigate = useNavigate();
 	const params = useParams();
 
@@ -181,6 +188,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 	>(new Map());
 
 	const agentSelector = usePopover();
+	logger.debug(`SpacebotProvider(children=${children}): agentSelector → ${agentSelector}`);
 	const composerProjectSelector = usePopover();
 
 	const currentAgent = useMemo(
@@ -188,8 +196,10 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 		[selectedAgent]
 	);
 
+	logger.debug(`SpacebotProvider(children=${children}): composerProjectSelector → ${composerProjectSelector}`);
 	// Reset state when agent changes
 	useEffect(() => {
+		logger.debug(`SpacebotProvider: currentAgent → ${currentAgent}`);
 		setIsTyping(false);
 		setStreamingAssistantText('');
 	}, [selectedAgent]);
@@ -202,6 +212,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 		refetchInterval: 4000
 	});
 
+	logger.debug(`SpacebotProvider(children=${children}): conversationsQuery.id → ${conversationsQuery?.id}`);
 	const conversations = conversationsQuery.data?.conversations ?? [];
 
 	// Conversation messages query - fetch when viewing a conversation
@@ -217,8 +228,10 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 		refetchInterval: false
 	});
 
+	logger.debug(`SpacebotProvider(children=${children}): conversationId → ${conversationId}`);
 	// Update conversation messages cache
 	useEffect(() => {
+		logger.debug(`SpacebotProvider(children=${children}): historyQuery.id → ${historyQuery?.id}`);
 		if (historyQuery.data && conversationId) {
 			setConversationMessages((prev) => {
 				const next = new Map(prev);
@@ -246,6 +259,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 		}
 	});
 
+	logger.debug(`SpacebotProvider(children=${children}): createConversationMutation.id → ${createConversationMutation?.id}`);
 	// Send message mutation
 	const sendMessageMutation = useMutation({
 		mutationFn: async (message: string) => {
@@ -286,6 +300,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 		}
 	});
 
+	logger.debug(`SpacebotProvider(children=${children}): sendMessageMutation.id → ${sendMessageMutation?.id}`);
 	// SSE event source
 	useSpacebotEventSource(getEventsUrl(), {
 		enabled: activeTab === 'Chat',
@@ -414,6 +429,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 
 	// Actions
 	const handleSendMessage = useCallback(async () => {
+		logger.debug(`SpacebotProvider: handleSendMessage → ${handleSendMessage}`);
 		const message = draft.trim();
 		if (!message || sendMessageMutation.isPending) return;
 		await sendMessageMutation.mutateAsync(message);
@@ -421,6 +437,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 
 	const createConversation = useCallback(
 		async (title?: string | null) => {
+			logger.debug(`SpacebotProvider: createConversation → ${createConversation}`);
 			return createConversationMutation.mutateAsync(title);
 		},
 		[createConversationMutation]
@@ -436,14 +453,18 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 		[conversationMessages]
 	);
 
+	logger.debug(`SpacebotProvider: getConversationById → ${getConversationById}`);
+	logger.debug(`SpacebotProvider: getConversationMessages → ${getConversationMessages}`);
 	const openVoiceOverlay = useCallback(() => {
 		if (!platform.showWindow) return;
+		logger.debug(`SpacebotProvider: openVoiceOverlay → ${openVoiceOverlay}`);
 		platform.showWindow({type: 'VoiceOverlay'}).catch((error) => {
 			console.warn('Failed to open voice overlay:', error);
 		});
 	}, [platform]);
 
 	const navigateToChat = useCallback(() => {
+		logger.debug(`SpacebotProvider: navigateToChat → ${navigateToChat}`);
 		setActiveTab('Chat');
 		setIsTyping(false);
 		setStreamingAssistantText('');
@@ -453,6 +474,7 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 	const navigateToConversation = useCallback(
 		(conversationId: string) => {
 			setActiveTab('Chat');
+			logger.debug(`SpacebotProvider: navigateToConversation → ${navigateToConversation}`);
 			setIsTyping(false);
 			setStreamingAssistantText('');
 			navigate(`/spacebot/chat/conversation/${conversationId}`);
@@ -522,7 +544,9 @@ export function SpacebotProvider({children}: SpacebotProviderProps) {
 			navigateToConversation
 		]
 	);
+	logger.debug(`SpacebotProvider: value → ${value}`);
 
+	logger.debug(`<<< Exiting SpacebotProvider(children=${children})`);
 	return (
 		<SpacebotContext.Provider value={value}>
 			{children}

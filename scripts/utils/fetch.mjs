@@ -1,4 +1,5 @@
 import * as fs from 'node:fs/promises'
+const logger = console;
 import { dirname, join as joinPath } from 'node:path'
 import { env } from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -39,6 +40,7 @@ await fs.mkdir(cacheDir, { recursive: true, mode: 0o751 })
  * @returns {Promise<null | {data: Buffer, header: [string, string] | undefined}>}
  */
 async function getCache(resource, headers) {
+	logger.debug(`>>> Entering getCache(resource=${resource},headers=${headers})`);
 	/** @type {Buffer | undefined} */
 	let data
 	/** @type {[string, string] | undefined} */
@@ -75,6 +77,7 @@ async function getCache(resource, headers) {
 		}
 	}
 
+	logger.debug(`<<< Exiting getCache(resource=${resource},headers=${headers})`);
 	return data ? { data, header } : null
 }
 
@@ -86,6 +89,7 @@ async function getCache(resource, headers) {
  * @returns {Promise<Buffer>}
  */
 async function setCache(response, resource, cachedData, headers) {
+	logger.debug(`>>> Entering setCache(response=${response},resource=${resource},cachedData=${cachedData},headers=${headers})`);
 	const data = Buffer.from(await response.arrayBuffer())
 
 	// Don't cache in CI
@@ -122,6 +126,7 @@ async function setCache(response, resource, cachedData, headers) {
 		}
 	}
 
+	logger.debug(`<<< Exiting setCache(response=${response},resource=${resource},cachedData=${cachedData},headers=${headers})`);
 	return data
 }
 
@@ -157,4 +162,5 @@ export async function get(resource, headers, preferCache) {
 	}
 
 	return await setCache(response, resource, cache?.data, headers)
+	logger.info(`get(resource,headers,preferCache)=${resource},${headers},${preferCache}: external service call took ${(System.currentTimeMillis() - start)} ms`);
 }

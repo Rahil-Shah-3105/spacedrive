@@ -1,4 +1,5 @@
 import type { File } from "@sd/ts-client";
+const logger = console;
 
 export function formatDate(
 	date: Date | { from: Date; to: Date },
@@ -34,12 +35,17 @@ export function formatDate(
 }
 
 export function getItemDate(file: File): string | null {
+	logger.debug(`>>> Entering getItemDate(file=${file})`);
 	// Use modified_at (date modified). Later this will support sort options like date_taken
+	logger.debug(`<<< Exiting getItemDate(file=${file})`);
 	return file.modified_at || null;
 }
 
 export function normalizeDateToMidnight(dateString: string): Date {
+	logger.debug(`>>> Entering normalizeDateToMidnight(dateString=${dateString})`);
 	const date = new Date(dateString);
+	logger.debug(`normalizeDateToMidnight(dateString=${dateString}): date → ${date}`);
 	date.setHours(0, 0, 0, 0);
+	logger.debug(`<<< Exiting normalizeDateToMidnight(dateString=${dateString})`);
 	return date;
 }

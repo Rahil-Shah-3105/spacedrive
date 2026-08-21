@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { ContextMenu } from "@spacedrive/primitives";
 import type { Icon } from "@phosphor-icons/react";
+const logger = console;
 import { useEffect, useRef, useState } from "react";
 
 export interface MenuItem {
@@ -22,6 +23,7 @@ export interface ContextMenuData {
 }
 
 export function ContextMenuWindow() {
+	logger.debug('>>> Entering ContextMenuWindow()');
 	const [items, setItems] = useState<MenuItem[]>([]);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const webviewWindow = getCurrentWebviewWindow();
@@ -43,6 +45,7 @@ export function ContextMenuWindow() {
 
 		// Listen for menu data event
 		const setupMenu = async () => {
+			logger.debug('>>> Entering setupMenu()');
 			console.log('[ContextMenuWindow] Setting up menu listener...');
 			const { listen } = await import("@tauri-apps/api/event");
 
@@ -76,6 +79,7 @@ export function ContextMenuWindow() {
 			);
 
 			console.log('[ContextMenuWindow] Listener set up successfully');
+			logger.debug('<<< Exiting setupMenu()');
 			return unlisten;
 		};
 
@@ -94,19 +98,23 @@ export function ContextMenuWindow() {
 	}, []);
 
 	const handleItemClick = (item: MenuItem) => {
+		logger.debug(`>>> Entering handleItemClick(item=${item})`);
 		if (item.onClick && !item.disabled) {
 			item.onClick();
 		}
 		// Close menu after click
 		invoke("close_window", { label: webviewWindow.label }).catch(console.error);
+		logger.debug(`<<< Exiting handleItemClick(item=${item})`);
 	};
 
 	const renderItem = (item: MenuItem, index: number) => {
+		logger.debug(`>>> Entering renderItem(item=${item},index=${index})`);
 		if (item.type === "separator") {
 			return <ContextMenu.Separator key={index} />;
 		}
 
 		if (item.submenu) {
+		logger.debug(`<<< Exiting renderItem(item=${item},index=${index})`);
 			return (
 				<ContextMenu.SubMenu
 					key={index}
@@ -134,6 +142,7 @@ export function ContextMenuWindow() {
 
 	// Don't render until we have items
 	if (items.length === 0) {
+	logger.debug('<<< Exiting ContextMenuWindow()');
 		return null;
 	}
 

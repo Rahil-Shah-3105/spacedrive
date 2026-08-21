@@ -1,7 +1,10 @@
+const logger = console;
 import { CheckCircle } from "@phosphor-icons/react";
 import { CARD_HEIGHT } from "../types";
 
 export function EmptyState() {
+logger.debug('>>> Entering EmptyState()');
+logger.debug('<<< Exiting EmptyState()');
   return (
     <div
       className="flex items-center justify-center px-4"

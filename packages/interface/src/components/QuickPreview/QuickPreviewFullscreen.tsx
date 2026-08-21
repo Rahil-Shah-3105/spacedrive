@@ -1,3 +1,4 @@
+const logger = console;
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
@@ -88,6 +89,7 @@ export function QuickPreviewFullscreen({
 
 	// Get background style based on content type
 	const getBackgroundClass = () => {
+		logger.debug('>>> Entering getBackgroundClass()');
 		if (!file) return "bg-black/90";
 
 		switch (getContentKind(file)) {
@@ -98,6 +100,7 @@ export function QuickPreviewFullscreen({
 			case "image":
 				return "bg-black/95";
 			default:
+				logger.debug('<<< Exiting getBackgroundClass()');
 				return "bg-black/90";
 		}
 	};

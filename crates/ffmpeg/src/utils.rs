@@ -13,6 +13,7 @@ pub fn from_path(path: impl AsRef<Path>) -> Result<CString, Error> {
 	}
 	#[cfg(not(unix))]
 	{
+		log::debug!("<<< Exiting from_path()");
 		path_str
 			.to_str()
 			.and_then(|str| CString::new(str.as_bytes()).ok())

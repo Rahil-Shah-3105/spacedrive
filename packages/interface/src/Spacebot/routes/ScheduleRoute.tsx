@@ -1,3 +1,4 @@
+const logger = console;
 const COLOR_GROUPS = [
 	{
 		title: 'Accent',
@@ -88,6 +89,8 @@ function ColorSwatch({name, className}: {name: string; className: string}) {
 }
 
 export function ScheduleRoute() {
+	logger.debug('>>> Entering ScheduleRoute()');
+	logger.debug('<<< Exiting ScheduleRoute()');
 	return (
 		<div className="border-app-line bg-app-box/90 mx-auto max-h-[calc(100vh-9rem)] w-full max-w-6xl overflow-y-auto rounded-[28px] border p-6 text-left shadow-[0_30px_80px_rgba(0,0,0,0.25)] backdrop-blur-xl">
 			<h1 className="text-ink text-3xl font-semibold">Schedule</h1>

@@ -7,6 +7,7 @@ import {
 } from '@phosphor-icons/react';
 import {CircleButton, CircleButtonGroup} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {TopBarItem, TopBarPortal} from '../../TopBar';
 import {ExpandableSearchButton} from './components/ExpandableSearchButton';
@@ -29,6 +30,7 @@ import {SizeView} from './views/SizeView';
 import {ViewSettings, ViewSettingsPanel} from './ViewSettings';
 
 export function ExplorerView() {
+	logger.debug('>>> Entering ExplorerView()');
 	const {
 		sidebarVisible,
 		setSidebarVisible,
@@ -66,6 +68,7 @@ export function ExplorerView() {
 		if (viewMode === 'column' && columnStack.length > 1) {
 			return columnStack[columnStack.length - 1];
 		}
+	logger.debug(`ExplorerView(): pathBarPath → ${pathBarPath}`);
 		return currentPath;
 	}, [viewMode, columnStack, currentPath]);
 
@@ -151,6 +154,7 @@ export function ExplorerView() {
 	// Allow rendering if we have a currentPath, a virtual view, or a special mode
 	// (tag/recents/filtered). Only the plain "browse" mode without a path is empty.
 	if (!currentPath && !isVirtualView && mode.type === 'browse') {
+	logger.debug('<<< Exiting ExplorerView()');
 		return <EmptyView />;
 	}
 

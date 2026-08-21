@@ -1,3 +1,4 @@
+const logger = console;
 import { Spacedrop } from '@sd/interface';
 
 const samplePeople = [
@@ -12,6 +13,8 @@ const samplePeople = [
 ];
 
 export function SpacedropWindow() {
+	logger.debug('>>> Entering SpacedropWindow()');
+	logger.debug('<<< Exiting SpacedropWindow()');
 	return (
 		<div className="h-screen w-screen bg-sidebar">
 			<Spacedrop people={samplePeople} onClose={() => window.close()} />

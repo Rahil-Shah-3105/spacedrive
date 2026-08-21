@@ -9,6 +9,7 @@ import {TabBar as TabBarPrimitive, TabBarItem} from '@spacedrive/primitives';
 import clsx from 'clsx';
 import {useMemo} from 'react';
 import type {Tab} from '.';
+const logger = console;
 import {useTabManager} from './useTabManager';
 
 interface SortableTabProps {
@@ -19,6 +20,7 @@ interface SortableTabProps {
 }
 
 function SortableTab({tab, isActive, onSwitch, onClose}: SortableTabProps) {
+	logger.debug(`>>> Entering SortableTab(tab=${tab},isActive=${isActive},onSwitch=${onSwitch},onClose=${onClose})`);
 	const {
 		attributes,
 		listeners,
@@ -39,6 +41,7 @@ function SortableTab({tab, isActive, onSwitch, onClose}: SortableTabProps) {
 		transition
 	};
 
+	logger.debug(`<<< Exiting SortableTab(tab=${tab},isActive=${isActive},onSwitch=${onSwitch},onClose=${onClose})`);
 	return (
 		<TabBarItem
 			ref={setNodeRef}
@@ -56,16 +59,19 @@ function SortableTab({tab, isActive, onSwitch, onClose}: SortableTabProps) {
 }
 
 export function TabBar() {
+	logger.debug('>>> Entering TabBar()');
 	const {tabs, activeTabId, switchTab, closeTab, createTab} = useTabManager();
 
 	// Ensure activeTabId exists in tabs array, fallback to first tab
 	// Memoize to prevent unnecessary rerenders during rapid state updates
 	const safeActiveTabId = useMemo(() => {
+	logger.debug(`TabBar(): safeActiveTabId → ${safeActiveTabId}`);
 		return tabs.find((t) => t.id === activeTabId)?.id ?? tabs[0]?.id;
 	}, [tabs, activeTabId]);
 
 	// Don't show tab bar if only one tab
 	if (tabs.length <= 1) {
+	logger.debug('<<< Exiting TabBar()');
 		return null;
 	}
 

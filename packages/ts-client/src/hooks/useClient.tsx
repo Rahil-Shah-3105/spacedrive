@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { SpacedriveClient } from "../client";
+const logger = console;
 
 // Export context so platforms can provide their own wrappers
 export const SpacedriveClientContext = createContext<SpacedriveClient | null>(null);
@@ -28,6 +29,8 @@ export interface SpacedriveProviderProps {
  * Wrap your app with this to make the client available via hooks
  */
 export function SpacedriveProvider({ client, children }: SpacedriveProviderProps) {
+	logger.debug(`>>> Entering SpacedriveProvider(client=${client},children=${children})`);
+	logger.debug(`<<< Exiting SpacedriveProvider(client=${client},children=${children})`);
 	return (
 		<QueryClientProvider client={queryClient}>
 			<SpacedriveClientContext.Provider value={client}>
@@ -54,5 +57,7 @@ export function useSpacedriveClient(): SpacedriveClient {
 // Also export for direct use
 export { useClient };
 function useClient() {
+	logger.debug('>>> Entering useClient()');
+	logger.debug('<<< Exiting useClient()');
 	return useSpacedriveClient();
 }

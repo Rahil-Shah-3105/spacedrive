@@ -45,6 +45,7 @@ struct AppState {
 
 /// Basic auth middleware
 async fn basic_auth(State(state): State<AppState>, request: Request, next: Next) -> Response {
+	tracing::debug!(">>> Entering basic_auth()");
 	let request = if !state.auth.is_empty() {
 		let (mut parts, body) = request.into_parts();
 
@@ -82,6 +83,7 @@ async fn basic_auth(State(state): State<AppState>, request: Request, next: Next)
 
 /// Health check endpoint
 async fn health() -> &'static str {
+	tracing::debug!(">>> Entering health()");
 	"OK"
 }
 
@@ -89,6 +91,7 @@ async fn health() -> &'static str {
 /// if not found, falls back to `index.html` so client-side routing in the
 /// SPA continues to work for deep links like `/explorer/foo/bar`.
 async fn serve_web(uri: Uri) -> Response {
+	tracing::debug!(">>> Entering serve_web()");
 	let path = uri.path().trim_start_matches('/');
 	let lookup = if path.is_empty() { "index.html" } else { path };
 

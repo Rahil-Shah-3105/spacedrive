@@ -50,14 +50,17 @@ fn github_get(
 	url: &str,
 	token: Option<&str>,
 ) -> reqwest::blocking::RequestBuilder {
+	let __log_start = std::time::Instant::now();
 	let mut req = client.get(url);
 	if let Some(token) = token {
 		req = req.bearer_auth(token);
 	}
+	log::info!("github_get(url,token)={},{:?}: external service call {} took {} ms", url, token, url, __log_start.elapsed().as_millis());
 	req
 }
 
 pub fn update(project_root: &Path) -> Result<()> {
+	let __log_start = std::time::Instant::now();
 	println!("Fetching contributors from GitHub...");
 
 	let token = get_github_token();
@@ -140,6 +143,7 @@ pub fn update(project_root: &Path) -> Result<()> {
 		OUTPUT_PATH
 	);
 
+	log::info!("update(project_root)={:?}: external service call (unprintable) took {} ms", project_root, __log_start.elapsed().as_millis());
 	Ok(())
 }
 
@@ -148,6 +152,7 @@ fn resolve_name(
 	login: &str,
 	token: Option<&str>,
 ) -> Result<Option<String>> {
+	let __log_start = std::time::Instant::now();
 	let url = format!("https://api.github.com/users/{}", login);
 	let user: GitHubUser = github_get(client, &url, token)
 		.send()
@@ -157,5 +162,6 @@ fn resolve_name(
 		.json()
 		.context("Failed to parse user response")?;
 
+	log::info!("resolve_name(login,token)={},{:?}: external service call {} took {} ms", login, token, url, __log_start.elapsed().as_millis());
 	Ok(user.name.filter(|n: &String| !n.is_empty()))
 }

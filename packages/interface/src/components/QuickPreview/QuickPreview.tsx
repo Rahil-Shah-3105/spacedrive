@@ -1,6 +1,7 @@
 import { useNormalizedQuery } from "../../contexts/SpacedriveContext";
 import { usePlatform } from "../../contexts/PlatformContext";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { getContentKind } from "@sd/ts-client";
 import { useEffect, useState } from "react";
 import { formatBytes } from "../../routes/explorer/utils";
@@ -8,6 +9,8 @@ import { X } from "@phosphor-icons/react";
 import { ContentRenderer } from "./ContentRenderer";
 
 function MetadataPanel({ file }: { file: File }) {
+	logger.debug(`>>> Entering MetadataPanel(file=${file})`);
+	logger.debug(`<<< Exiting MetadataPanel(file=${file})`);
 	return (
 		<div className="w-[280px] min-w-[280px] bg-sidebar-box border-l border-sidebar-line p-4 overflow-y-auto">
 			<div className="space-y-4">
@@ -68,8 +71,10 @@ function MetadataPanel({ file }: { file: File }) {
 }
 
 export function QuickPreview() {
+	logger.debug('>>> Entering QuickPreview()');
 	const platform = usePlatform();
 	const [fileId, setFileId] = useState<string | null>(null);
+	logger.debug(`QuickPreview(): platform → ${platform}`);
 
 	useEffect(() => {
 		// Extract file_id from window label
@@ -97,8 +102,10 @@ export function QuickPreview() {
 	});
 
 	const handleClose = () => {
+		logger.debug('>>> Entering handleClose()');
 		if (platform.closeCurrentWindow) {
 			platform.closeCurrentWindow();
+			logger.debug('<<< Exiting handleClose()');
 		}
 	};
 
@@ -123,6 +130,7 @@ export function QuickPreview() {
 	}
 
 	if (error) {
+	logger.debug('<<< Exiting QuickPreview()');
 		return (
 			<div className="h-screen flex items-center justify-center bg-app text-red-400">
 				<div>

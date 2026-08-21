@@ -15,6 +15,7 @@ import Animated, {
 import { BlurView } from "expo-blur";
 import { useNormalizedQuery } from "../../client";
 import type { Library } from "@sd/ts-client";
+const logger = console;
 import { HeroStats, DevicePanel, ActionButtons } from "./components";
 import { PairingPanel } from "../../components/PairingPanel";
 import { LibrarySwitcherPanel } from "../../components/LibrarySwitcherPanel";
@@ -32,12 +33,18 @@ const HEADER_HEIGHT = 60;
 const NETWORK_HEADER_HEIGHT = 50;
 
 export function OverviewScreen() {
+	logger.debug('>>> Entering OverviewScreen()');
 	const insets = useSafeAreaInsets();
 	const navigation = useNavigation();
+	logger.debug(`OverviewScreen(): insets → ${insets}`);
+	logger.debug(`OverviewScreen(): navigation → ${navigation}`);
 	const router = useRouter();
 	const scrollY = useSharedValue(0);
+	logger.debug(`OverviewScreen(): router → ${router}`);
+	logger.debug(`OverviewScreen(): scrollY → ${scrollY}`);
 	const expandedOffsetY = useSharedValue(0);
 	const [showPairing, setShowPairing] = useState(false);
+	logger.debug(`OverviewScreen(): expandedOffsetY → ${expandedOffsetY}`);
 	const [showLibrarySwitcher, setShowLibrarySwitcher] = useState(false);
 	const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
 		null
@@ -65,11 +72,15 @@ export function OverviewScreen() {
 	}));
 
 	const handleSearchPress = () => {
+		logger.debug('>>> Entering handleSearchPress()');
 		router.push("/search");
+		logger.debug('<<< Exiting handleSearchPress()');
 	};
 
 	const handleJobsPress = () => {
+		logger.debug('>>> Entering handleJobsPress()');
 		router.push("/jobs");
+		logger.debug('<<< Exiting handleJobsPress()');
 	};
 
 	// Fetch library info with real-time statistics updates
@@ -92,6 +103,7 @@ export function OverviewScreen() {
 
 	// Find the selected location from the list reactively
 	const selectedLocation = useMemo(() => {
+		logger.debug(`OverviewScreen(): selectedLocation → ${selectedLocation}`);
 		if (!selectedLocationId || !locationsData?.locations) return null;
 		return (
 			locationsData.locations.find(
@@ -101,6 +113,7 @@ export function OverviewScreen() {
 	}, [selectedLocationId, locationsData]);
 
 	const openDrawer = () => {
+		logger.debug('>>> Entering openDrawer()');
 		navigation.dispatch(DrawerActions.openDrawer());
 	};
 
@@ -119,6 +132,7 @@ export function OverviewScreen() {
 		},
 	});
 
+	logger.debug(`OverviewScreen(): scrollY.value → ${scrollY.value}`);
 	// Hero parallax - moves at half speed
 	const heroAnimatedStyle = useAnimatedStyle(() => {
 		const translateY = interpolate(
@@ -314,6 +328,7 @@ export function OverviewScreen() {
 
 	const stats = libraryInfo.statistics;
 
+	logger.debug('<<< Exiting OverviewScreen()');
 	return (
 		<View className="flex-1 bg-black">
 			{/* Hero Clipping Container - clips hero at page container's top edge */}

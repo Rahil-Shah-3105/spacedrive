@@ -3,8 +3,10 @@ package com.spacedrive.core
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.Promise
+import org.slf4j.LoggerFactory
 
 class SDMobileCoreModule : Module() {
+	private val log = LoggerFactory.getLogger(SDMobileCoreModule::class.java)
     private var listeners = 0
     private var logListeners = 0
     private var registeredWithRust = false

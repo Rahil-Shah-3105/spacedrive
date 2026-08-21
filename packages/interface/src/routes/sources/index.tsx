@@ -1,3 +1,4 @@
+const logger = console;
 import { Plus, ArrowLeft } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { useLibraryQuery } from "../../contexts/SpacedriveContext";
@@ -8,6 +9,7 @@ import { CircleButton } from "@spacedrive/primitives";
 import { SearchBar } from "@spacedrive/primitives";
 
 export function SourcesHome() {
+	logger.debug('>>> Entering SourcesHome()');
 	const navigate = useNavigate();
 	const { createTab } = useTabManager();
 	const { data: sourcesRaw, isLoading, error } = useLibraryQuery({
@@ -16,6 +18,7 @@ export function SourcesHome() {
 	});
 	const sources = sourcesRaw as any[] | undefined;
 
+	logger.debug('<<< Exiting SourcesHome()');
 	return (
 		<>
 			<TopBarPortal

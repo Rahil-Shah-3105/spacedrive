@@ -1,4 +1,5 @@
 import type { KeyCombo, Modifier, Platform, PlatformKeyCombo } from './types';
+const logger = console;
 import { isPlatformKeyCombo } from './types';
 
 // Cache the platform detection result
@@ -7,6 +8,8 @@ let cachedPlatform: Platform | null = null;
 // Detect current platform
 export function getCurrentPlatform(): Platform {
 	if (cachedPlatform !== null) {
+		logger.debug('>>> Entering getCurrentPlatform()');
+		logger.debug('<<< Exiting getCurrentPlatform()');
 		return cachedPlatform;
 	}
 
@@ -45,6 +48,8 @@ export function normalizeModifiers(modifiers: Modifier[], platform: Platform): M
 	// On macOS, Cmd stays as Cmd
 	// On other platforms, Cmd becomes Ctrl
 	if (platform === 'macos') {
+		logger.debug(`>>> Entering normalizeModifiers(modifiers=${modifiers},platform=${platform})`);
+	logger.debug(`<<< Exiting normalizeModifiers(modifiers=${modifiers},platform=${platform})`);
 		return modifiers;
 	}
 
@@ -54,20 +59,24 @@ export function normalizeModifiers(modifiers: Modifier[], platform: Platform): M
 // Convert to Tauri accelerator string
 export function toTauriAccelerator(combo: KeyCombo, platform: Platform): string {
 	const normalizedModifiers = normalizeModifiers(combo.modifiers, platform);
+	logger.debug(`toTauriAccelerator(combo=${combo},platform=${platform}): normalizedModifiers → ${normalizedModifiers}`);
 
 	const modifierStr = normalizedModifiers
 		.map(m => {
+			logger.debug(`>>> Entering toTauriAccelerator(combo=${combo},platform=${platform})`);
 			switch (m) {
 				case 'Cmd': return 'Command';
 				case 'Ctrl': return 'Control';
 				case 'Alt': return 'Alt';
 				case 'Shift': return 'Shift';
+			logger.debug(`<<< Exiting toTauriAccelerator(combo=${combo},platform=${platform})`);
 			}
 		})
 		.join('+');
 
 	// Convert key to Tauri format
 	let key = combo.key;
+	logger.warn(`toTauriAccelerator(combo=${combo},platform=${platform}): key → ${key}`);
 	// Handle special cases
 	if (key === 'ArrowUp') key = 'Up' as typeof key;
 	else if (key === 'ArrowDown') key = 'Down' as typeof key;
@@ -81,7 +90,9 @@ export function toTauriAccelerator(combo: KeyCombo, platform: Platform): string 
 // Convert to display string (for context menus)
 export function toDisplayString(combo: KeyCombo, platform: Platform): string {
 	const normalizedModifiers = normalizeModifiers(combo.modifiers, platform);
+	logger.debug(`toDisplayString(combo=${combo},platform=${platform}): normalizedModifiers → ${normalizedModifiers}`);
 
+	logger.debug(`>>> Entering toDisplayString(combo=${combo},platform=${platform})`);
 	const symbols = normalizedModifiers.map(m => {
 		if (platform === 'macos') {
 			switch (m) {
@@ -102,6 +113,7 @@ export function toDisplayString(combo: KeyCombo, platform: Platform): string {
 
 	// Format key for display
 	let displayKey = combo.key;
+	logger.debug(`toDisplayString(combo=${combo},platform=${platform}): displayKey → ${displayKey}`);
 	if (displayKey === 'ArrowUp') displayKey = '\u2191' as typeof displayKey; // ↑
 	else if (displayKey === 'ArrowDown') displayKey = '\u2193' as typeof displayKey; // ↓
 	else if (displayKey === 'ArrowLeft') displayKey = '\u2190' as typeof displayKey; // ←
@@ -123,6 +135,7 @@ export function toDisplayString(combo: KeyCombo, platform: Platform): string {
 	} else {
 		// Windows/Linux: use + as separator
 		if (symbols.length > 0) {
+		logger.debug(`<<< Exiting toDisplayString(combo=${combo},platform=${platform})`);
 			return symbols.join('+') + '+' + displayKey;
 		}
 		return displayKey;
@@ -137,12 +150,15 @@ export function isInputFocused(): boolean {
 	if (!activeElement) return false;
 
 	const tagName = activeElement.tagName.toLowerCase();
+	logger.debug(`isInputFocused(): tagName → ${tagName}`);
+	logger.debug('>>> Entering isInputFocused()');
 	if (tagName === 'input' || tagName === 'textarea' || tagName === 'select') {
 		return true;
 	}
 
 	// Check for contenteditable
 	if (activeElement.getAttribute('contenteditable') === 'true') {
+	logger.debug('<<< Exiting isInputFocused()');
 		return true;
 	}
 

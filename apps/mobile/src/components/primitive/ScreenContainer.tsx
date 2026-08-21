@@ -1,4 +1,5 @@
 import React, { FC, ReactNode } from "react";
+const logger = console;
 import { View, ScrollView, ScrollViewProps, ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cn } from "~/utils/cn";

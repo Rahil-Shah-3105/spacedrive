@@ -1,4 +1,5 @@
 import type { File } from "./generated/types";
+const logger = console;
 
 /**
  * Virtual File System
@@ -25,6 +26,8 @@ export interface VirtualMetadata {
  * Maps a Location to a File-like object for Explorer display
  */
 export function mapLocationToFile(location: any, iconUrl?: string): File {
+	logger.debug(`>>> Entering mapLocationToFile(location=${location},iconUrl=${iconUrl})`);
+	logger.debug(`<<< Exiting mapLocationToFile(location=${location},iconUrl=${iconUrl})`);
 	return {
 		id: `virtual:location:${location.id}`,
 		kind: "Directory",
@@ -100,6 +103,7 @@ export function mapVolumeToFile(
  * Maps a Device to a File-like object for Explorer display
  */
 export function mapDeviceToFile(device: any, iconUrl?: string): File {
+	logger.debug(`>>> Entering mapDeviceToFile(device=${device},iconUrl=${iconUrl})`);
 	const sdPath = {
 		Physical: {
 			device_slug: device.slug,
@@ -107,6 +111,7 @@ export function mapDeviceToFile(device: any, iconUrl?: string): File {
 		},
 	};
 
+	logger.debug(`<<< Exiting mapDeviceToFile(device=${device},iconUrl=${iconUrl})`);
 	return {
 		id: `virtual:device:${device.id}`,
 		kind: "Directory",
@@ -139,6 +144,8 @@ export function mapDeviceToFile(device: any, iconUrl?: string): File {
  * Checks if a file is a virtual file
  */
 export function isVirtualFile(file: File | undefined | null): boolean {
+	logger.debug(`>>> Entering isVirtualFile(file=${file})`);
+	logger.debug(`<<< Exiting isVirtualFile(file=${file})`);
 	return file != null && (file as any)._virtual !== undefined;
 }
 

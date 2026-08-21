@@ -1,3 +1,4 @@
+const logger = console;
 import { SpacedriveProvider, type SpacedriveClient } from "./contexts/SpacedriveContext";
 import { ServerProvider } from "./contexts/ServerContext";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -22,13 +23,17 @@ interface ShellProps {
 }
 
 function ThemeApplier() {
+	logger.debug('>>> Entering ThemeApplier()');
 	useTheme();
+	logger.debug('<<< Exiting ThemeApplier()');
 	return null;
 }
 
 function ShellWithTabs() {
+	logger.debug('>>> Entering ShellWithTabs()');
 	const { router } = useTabManager();
 
+	logger.debug('<<< Exiting ShellWithTabs()');
 	return (
 		<DndProvider>
 			<ThemeApplier />
@@ -42,9 +47,12 @@ function ShellWithTabs() {
  * This avoids the connection storm where hundreds of queries try to execute before daemon is ready.
  */
 function ShellWithDaemonCheck() {
+	logger.debug('>>> Entering ShellWithDaemonCheck()');
 	const daemonStatus = useDaemonStatus();
 	const { isConnected, isStarting } = daemonStatus;
+	logger.debug(`ShellWithDaemonCheck(): daemonStatus → ${daemonStatus}`);
 
+	logger.debug('<<< Exiting ShellWithDaemonCheck()');
 	return (
 		<>
 			{isConnected ? (
@@ -77,9 +85,13 @@ function ShellWithDaemonCheck() {
 }
 
 export function Shell({ client }: ShellProps) {
+	logger.debug(`>>> Entering Shell(client=${client})`);
 	const platform = usePlatform();
 	const isTauri = platform.platform === "tauri";
+	logger.debug(`Shell(client=${client}): platform → ${platform}`);
+	logger.debug(`Shell(client=${client}): isTauri → ${isTauri}`);
 
+	logger.debug(`<<< Exiting Shell(client=${client})`);
 	return (
 		<SpacedriveProvider client={client}>
 			<ServerProvider>

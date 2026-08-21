@@ -7,6 +7,7 @@ import {
 import type {DirectorySortBy, File, SdPath} from '@sd/ts-client';
 import {CircleButton, CircleButtonGroup} from '@spacedrive/primitives';
 import * as d3 from 'd3';
+const logger = console;
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useNormalizedQuery} from '../../../../contexts/SpacedriveContext';
@@ -307,6 +308,7 @@ interface TreeNode {
 }
 
 export function SizeView() {
+	logger.debug('>>> Entering SizeView()');
 	const {
 		currentPath,
 		sortBy,
@@ -324,6 +326,7 @@ export function SizeView() {
 	// Get files from centralized hook (handles search mode automatically)
 	const { files: searchFiles } = useExplorerFiles();
 	const isSearchMode = mode.type === "search";
+	logger.debug(`SizeView(): isSearchMode → ${isSearchMode}`);
 
 	const {selectedFiles, selectFile, restoreSelectionFromFiles} = useSelection();
 
@@ -387,6 +390,7 @@ export function SizeView() {
 			return [];
 		}
 
+	logger.debug(`SizeView(): files → ${files}`);
 		return directoryQuery.data.files;
 	}, [isSearchMode, searchFiles, directoryQuery.data, activeTabId, currentPath, dataSource]);
 
@@ -401,15 +405,20 @@ export function SizeView() {
 	}, [files, restoreSelectionFromFiles]);
 
 	const svgRef = useRef<SVGSVGElement>(null);
+	logger.debug(`SizeView(): svgRef → ${svgRef}`);
 	const zoomBehaviorRef = useRef<d3.ZoomBehavior<
 		SVGSVGElement,
 		unknown
 	> | null>(null);
 	const clickTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	logger.debug(`SizeView(): clickTimeoutRef → ${clickTimeoutRef}`);
 	const lastContextRef = useRef<{tabId: string, path: SdPath | null} | null>(null);
+	logger.debug(`SizeView(): lastContextRef → ${lastContextRef}`);
 	const lastAppliedZoomRef = useRef<{tabId: string, zoom: number} | null>(null);
+	logger.debug(`SizeView(): lastAppliedZoomRef → ${lastAppliedZoomRef}`);
 	// Track which tab we just switched to (allows one path update from TabNavigationSync)
 	const justSwitchedToTabRef = useRef<string | null>(null);
+	logger.debug(`SizeView(): justSwitchedToTabRef → ${justSwitchedToTabRef}`);
 	const [contextMenuFile, setContextMenuFile] = useState<File | null>(null);
 	const [thumbOverlays, setThumbOverlays] = useState<
 		Array<{
@@ -451,12 +460,19 @@ export function SizeView() {
 		contextMenuRef.current = contextMenu;
 	}, [selectFile, navigateToPath, files, selectedFiles, contextMenu]);
 
+	logger.debug(`SizeView(): selectFileRef.current → ${selectFileRef.current}`);
 	// Function to update thumb overlay positions based on current transform
 	const updateThumbOverlays = (transform: d3.ZoomTransform) => {
+		logger.debug(`>>> Entering updateThumbOverlays(transform=${transform})`);
 		if (!svgRef.current || !gRef.current) return;
+		logger.debug(`SizeView(): navigateToPathRef.current → ${navigateToPathRef.current}`);
+		logger.debug(`SizeView(): filesRef.current → ${filesRef.current}`);
 
 		const svgRect = svgRef.current.getBoundingClientRect();
+		logger.debug(`updateThumbOverlays(transform=${transform}): svgRect → ${svgRect}`);
 
+		logger.debug(`SizeView(): selectedFilesRef.current → ${selectedFilesRef.current}`);
+		logger.debug(`SizeView(): contextMenuRef.current → ${contextMenuRef.current}`);
 		const overlays: Array<{
 			id: string;
 			file: File;
@@ -489,6 +505,7 @@ export function SizeView() {
 			});
 
 		setThumbOverlays(overlays);
+		logger.debug(`<<< Exiting updateThumbOverlays(transform=${transform})`);
 	};
 
 	// Initialize zoom behavior once (after portal is ready)
@@ -593,6 +610,7 @@ export function SizeView() {
 						.text(formatBytes(d.data.value));
 				}
 			});
+			logger.debug(`<<< Exiting updateTextOnZoom(scale=${scale})`);
 		};
 
 		const updateStrokeWidthsForZoom = (scale: number) => {
@@ -600,14 +618,19 @@ export function SizeView() {
 			const baseStrokeWidth = 4;
 
 			svg.selectAll<SVGCircleElement, any>('circle[data-file-id]').each(function() {
+				logger.debug('>>> Entering each()');
 				const circle = d3.select(this);
 				const currentStroke = circle.attr('stroke');
+				logger.debug(`each(): circle → ${circle}`);
+				logger.debug(`each(): currentStroke → ${currentStroke}`);
 
 				// If this circle has a stroke (is selected), update its width
 				if (currentStroke && currentStroke !== 'transparent') {
 					circle.attr('stroke-width', baseStrokeWidth / scale);
+				logger.debug(`<<< Exiting each(screenRadius=${screenRadius})`);
 				}
 			});
+			logger.debug(`<<< Exiting updateStrokeWidthsForZoom(scale=${scale})`);
 		};
 
 		const zoom = d3
@@ -648,8 +671,10 @@ export function SizeView() {
 		};
 	}, [portalTarget]); // Run when portal is ready
 
+	logger.debug(`SizeView(): gRef.current → ${gRef.current}`);
 	// Reset zoom when path changes within the same tab (but not on tab switch or initial mount)
 	useEffect(() => {
+		logger.debug(`SizeView(): zoomBehaviorRef.current → ${zoomBehaviorRef.current}`);
 		const lastContext = lastContextRef.current;
 		const currentContext = { tabId: activeTabId, path: currentPath };
 
@@ -686,6 +711,8 @@ export function SizeView() {
 		lastContextRef.current = currentContext;
 	}, [currentPath, activeTabId, setSizeViewTransform]);
 
+	logger.debug(`SizeView(): justSwitchedToTabRef.current → ${justSwitchedToTabRef.current}`);
+	logger.debug(`SizeView(): lastContextRef.current → ${lastContextRef.current}`);
 	const bubbleData = useMemo(() => {
 		const itemLimit = Math.min(viewSettings.sizeViewItemLimit || 500, files.length);
 
@@ -720,6 +747,7 @@ export function SizeView() {
 			type: getFileType(file)
 		}));
 
+	logger.debug(`SizeView(): bubbleData → ${bubbleData}`);
 		return mapped;
 	}, [files, viewSettings.sizeViewItemLimit]);
 
@@ -870,6 +898,7 @@ export function SizeView() {
 				}, 0);
 			})
 			.on('mouseenter', function () {
+				logger.debug('>>> Entering on()');
 				d3.select(this)
 					.transition()
 					.duration(150)
@@ -916,6 +945,8 @@ export function SizeView() {
 			nodes.each(function (d) {
 				const node = d3.select(this);
 				const textElement = node.select('text');
+				logger.debug(`each(): node → ${node}`);
+				logger.debug(`each(): textElement → ${textElement}`);
 				const effectiveRadius = d.r * scale;
 
 				textElement.selectAll('tspan').remove();
@@ -950,6 +981,7 @@ export function SizeView() {
 						: d.data.name
 				);
 
+				logger.debug(`each(): maxLength → ${maxLength}`);
 				if (effectiveRadius > 40) {
 					textElement
 						.append('tspan')
@@ -966,6 +998,7 @@ export function SizeView() {
 		}
 	}, [bubbleData]);
 
+	logger.debug(`SizeView(): clickTimeoutRef.current → ${clickTimeoutRef.current}`);
 	// Apply stored transform when tab changes or bubbles first render
 	useEffect(() => {
 		if (!svgRef.current || !zoomBehaviorRef.current || bubbleData.length === 0) return;
@@ -984,6 +1017,7 @@ export function SizeView() {
 		lastAppliedZoomRef.current = { tabId: activeTabId, zoom: sizeViewTransform.k };
 	}, [activeTabId, bubbleData.length, sizeViewTransform]);
 
+	logger.debug(`SizeView(): lastAppliedZoomRef.current → ${lastAppliedZoomRef.current}`);
 	// Update selection strokes when selectedFiles changes or bubbles are rendered
 	useEffect(() => {
 		if (!svgRef.current) return;
@@ -1011,8 +1045,10 @@ export function SizeView() {
 	}, [selectedFiles, bubbleData.length]);
 
 	const handleResetZoom = () => {
+		logger.debug('>>> Entering handleResetZoom()');
 		if (!svgRef.current || !zoomBehaviorRef.current) return;
 		const svg = d3.select(svgRef.current);
+		logger.debug('<<< Exiting handleResetZoom()');
 		svg.transition()
 			.duration(300)
 			.call(zoomBehaviorRef.current.transform, d3.zoomIdentity)
@@ -1020,24 +1056,30 @@ export function SizeView() {
 	};
 
 	const handleZoomIn = () => {
+		logger.debug('>>> Entering handleZoomIn()');
 		if (!svgRef.current || !zoomBehaviorRef.current) return;
 		const svg = d3.select(svgRef.current);
+		logger.debug('<<< Exiting handleZoomIn()');
 		svg.transition()
 			.duration(200)
 			.call(zoomBehaviorRef.current.scaleBy, 1.3);
 	};
 
 	const handleZoomOut = () => {
+		logger.debug('>>> Entering handleZoomOut()');
 		if (!svgRef.current || !zoomBehaviorRef.current) return;
 		const svg = d3.select(svgRef.current);
+		logger.debug('<<< Exiting handleZoomOut()');
 		svg.transition()
 			.duration(200)
 			.call(zoomBehaviorRef.current.scaleBy, 1 / 1.3);
 	};
 
 	const handleFitToView = () => {
+		logger.debug('>>> Entering handleFitToView()');
 		if (!svgRef.current || !zoomBehaviorRef.current) return;
 		const svg = d3.select(svgRef.current);
+		logger.debug('<<< Exiting handleFitToView()');
 		svg.transition()
 			.duration(500)
 			.call(
@@ -1130,6 +1172,7 @@ export function SizeView() {
 		</div>
 	);
 
+	logger.debug('<<< Exiting SizeView()');
 	return portalTarget ? createPortal(content, portalTarget) : null;
 }
 

@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
+const logger = console;
 
 interface SplatShimmerEffectProps {
 	children: React.ReactNode;
@@ -66,12 +67,14 @@ export function SplatShimmerEffect({
 		// Throttled animation - only update every 3rd frame
 		let frameCount = 0;
 		const animate = () => {
+			logger.debug('>>> Entering animate()');
 			frameCount++;
 			if (frameCount % 3 === 0) {
 				material.uniforms.uTime.value += 0.05;
 				renderer.render(scene, camera);
 			}
 			rafRef.current = requestAnimationFrame(animate);
+			logger.debug('<<< Exiting animate()');
 		};
 		rafRef.current = requestAnimationFrame(animate);
 

@@ -499,6 +499,8 @@ mod android {
 	#[cfg(all(target_os = "android", target_arch = "x86_64"))]
 	#[no_mangle]
 	pub extern "C" fn __rust_probestack() {
+		tracing::debug!(">>> Entering __rust_probestack()");
+		tracing::debug!("<<< Exiting __rust_probestack()");
 		// Intentionally empty - stack probing disabled for x86_64 emulator
 	}
 
@@ -509,6 +511,7 @@ mod android {
 		data_dir: JString,
 		device_name: JString,
 	) -> jint {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_initializeCore()");
 		let data_dir_str: String = env
 			.get_string(&data_dir)
 			.expect("Failed to get data_dir string")
@@ -535,6 +538,7 @@ mod android {
 				.unwrap_or(std::ptr::null()),
 		);
 
+		tracing::debug!("<<< Exiting Java_com_spacedrive_core_SDMobileCoreModule_initializeCore()");
 		result as jint
 	}
 
@@ -543,6 +547,7 @@ mod android {
 		_env: JNIEnv,
 		_class: JClass,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_shutdownCore()");
 		super::shutdown_core();
 	}
 
@@ -553,6 +558,7 @@ mod android {
 		query: JString,
 		promise: JObject,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_handleCoreMsg()");
 		let query_str: String = env
 			.get_string(&query)
 			.expect("Failed to get query string")
@@ -565,6 +571,7 @@ mod android {
 			data: *mut std::os::raw::c_void,
 			result: *const std::os::raw::c_char,
 		) {
+			tracing::debug!(">>> Entering android_callback()");
 			let promise_ref = unsafe { Box::from_raw(data as *mut GlobalRef) };
 			let result_str = unsafe { CStr::from_ptr(result).to_string_lossy().to_string() };
 
@@ -591,6 +598,7 @@ mod android {
 		mut env: JNIEnv,
 		module: JObject,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_registerCoreEventListener()");
 		let jvm = env.get_java_vm().unwrap();
 		let _ = JAVA_VM.set(Arc::new(jvm));
 
@@ -601,6 +609,7 @@ mod android {
 			_data: *mut std::os::raw::c_void,
 			event: *const std::os::raw::c_char,
 		) {
+			tracing::debug!(">>> Entering android_event_callback()");
 			let event_str = unsafe { CStr::from_ptr(event).to_string_lossy().to_string() };
 
 			let jvm = JAVA_VM.get().expect("JavaVM not initialized");
@@ -628,6 +637,7 @@ mod android {
 		mut env: JNIEnv,
 		module: JObject,
 	) {
+		tracing::debug!(">>> Entering Java_com_spacedrive_core_SDMobileCoreModule_registerCoreLogListener()");
 		let jvm = env.get_java_vm().unwrap();
 		let _ = JAVA_VM.set(Arc::new(jvm));
 
@@ -638,6 +648,7 @@ mod android {
 			_data: *mut std::os::raw::c_void,
 			log: *const std::os::raw::c_char,
 		) {
+			tracing::debug!(">>> Entering android_log_callback()");
 			let log_str = unsafe { CStr::from_ptr(log).to_string_lossy().to_string() };
 
 			let jvm = JAVA_VM.get().expect("JavaVM not initialized");

@@ -4,6 +4,7 @@ import { useExplorer } from "../../context";
 import { useSelection } from "../../SelectionContext";
 import { FileCard } from "./FileCard";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useExplorerFiles } from "../../hooks/useExplorerFiles";
 import { DragSelect } from "./DragSelect";
 import { useEmptySpaceContextMenu } from "../../hooks/useEmptySpaceContextMenu";
@@ -11,6 +12,7 @@ import { useEmptySpaceContextMenu } from "../../hooks/useEmptySpaceContextMenu";
 const VIRTUALIZATION_THRESHOLD = 0; // Disabled - always virtualize
 
 export function GridView() {
+	logger.debug('>>> Entering GridView()');
 	const { viewSettings, setCurrentFiles } = useExplorer();
 	const {
 		isSelected,
@@ -24,6 +26,7 @@ export function GridView() {
 	} = useSelection();
 	const { gridSize, gapSize } = viewSettings;
 	const emptySpaceContextMenu = useEmptySpaceContextMenu();
+	logger.debug(`GridView(): emptySpaceContextMenu → ${emptySpaceContextMenu}`);
 
 	// Get files from centralized hook (handles search, virtual, and directory)
 	const { files, isLoading, source } = useExplorerFiles();
@@ -39,22 +42,27 @@ export function GridView() {
 	}, [files, restoreSelectionFromFiles]);
 
 	const handleContainerClick = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContainerClick(e=${e})`);
 		if (e.target === e.currentTarget) {
 			clearSelection();
+			logger.debug(`<<< Exiting handleContainerClick(e=${e})`);
 		}
 	};
 
 	const handleContainerContextMenu = async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContainerContextMenu(e=${e})`);
 		if (e.target === e.currentTarget) {
 			e.preventDefault();
 			e.stopPropagation();
 			await emptySpaceContextMenu.show(e);
+			logger.debug(`<<< Exiting handleContainerContextMenu(e=${e})`);
 		}
 	};
 
 	// Conditional virtualization - use simple grid for small directories
 	const shouldVirtualize = files.length > VIRTUALIZATION_THRESHOLD;
 	const gridContainerRef = useRef<HTMLDivElement>(null);
+	logger.debug(`GridView(): gridContainerRef → ${gridContainerRef}`);
 
 	// Empty state for tag view with no tagged files
 	if (source === "tag" && files.length === 0 && !isLoading) {
@@ -105,6 +113,7 @@ export function GridView() {
 		);
 	}
 
+	logger.debug('<<< Exiting GridView()');
 	return (
 		<VirtualizedGrid
 			files={files}
@@ -166,11 +175,13 @@ function VirtualizedGrid({
 		if (!element) return;
 
 		const updateWidth = () => {
+			logger.debug('>>> Entering updateWidth()');
 			const newWidth = element.offsetWidth;
 
 			if (newWidth > 0) {
 				setContainerWidth(newWidth - 24);
 				setIsInitialized(true);
+				logger.debug('<<< Exiting updateWidth()');
 			}
 		};
 

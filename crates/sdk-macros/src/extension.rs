@@ -133,6 +133,7 @@ pub fn extension_impl(args: TokenStream, input: TokenStream) -> TokenStream {
 		// Generate plugin_init with auto-registration
 		#[no_mangle]
 		pub extern "C" fn plugin_init() -> i32 {
+			log::debug!(">>> Entering plugin_init()");
 			::spacedrive_sdk::ffi::log_info(&format!(
 				"{} v{} initializing...",
 				#ext_name,
@@ -148,16 +149,19 @@ pub fn extension_impl(args: TokenStream, input: TokenStream) -> TokenStream {
 				#ext_version
 			));
 
+			log::debug!("<<< Exiting plugin_init()");
 			0 // Success
 		}
 
 		// Generate plugin_cleanup
 		#[no_mangle]
 		pub extern "C" fn plugin_cleanup() -> i32 {
+			log::debug!(">>> Entering plugin_cleanup()");
 			::spacedrive_sdk::ffi::log_info(&format!(
 				"{} cleanup",
 				#ext_name
 			));
+			log::debug!("<<< Exiting plugin_cleanup()");
 			0 // Success
 		}
 	};

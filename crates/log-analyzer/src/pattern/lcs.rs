@@ -51,6 +51,7 @@ mod tests {
 
 	#[test]
 	fn test_find_common_positions_identical() {
+		log::debug!(">>> Entering test_find_common_positions_identical()");
 		let seq1 = vec![
 			Token::Word("Recorded".to_string()),
 			Token::Word("ACK".to_string()),
@@ -61,11 +62,14 @@ mod tests {
 		];
 
 		let common = find_common_positions(&[seq1, seq2]);
+		log::debug!("test_find_common_positions_identical(): common → {:?}", common);
+		log::debug!("<<< Exiting test_find_common_positions_identical()");
 		assert_eq!(common, vec![0, 1]);
 	}
 
 	#[test]
 	fn test_find_common_positions_different() {
+		log::debug!(">>> Entering test_find_common_positions_different()");
 		let seq1 = vec![
 			Token::Word("Recorded".to_string()),
 			Token::Word("123".to_string()),
@@ -76,11 +80,14 @@ mod tests {
 		];
 
 		let common = find_common_positions(&[seq1, seq2]);
+		log::debug!("test_find_common_positions_different(): common → {:?}", common);
+		log::debug!("<<< Exiting test_find_common_positions_different()");
 		assert_eq!(common, vec![0]);
 	}
 
 	#[test]
 	fn test_find_variable_positions() {
+		log::debug!(">>> Entering test_find_variable_positions()");
 		let seq1 = vec![
 			Token::Word("peer".to_string()),
 			Token::Punctuation('='),
@@ -93,6 +100,8 @@ mod tests {
 		];
 
 		let variable_pos = find_variable_positions(&[seq1, seq2]);
+		log::debug!("test_find_variable_positions(): variable_pos → {:?}", variable_pos);
+		log::debug!("<<< Exiting test_find_variable_positions()");
 		assert_eq!(variable_pos, vec![2]); // Only position 2 varies
 	}
 }

@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect, useState } from 'react';
 import { Power, Check, Warning, CircleNotch } from '@phosphor-icons/react';
 import { usePlatform } from '../../contexts/PlatformContext';
@@ -10,8 +11,10 @@ interface DaemonStatus {
 }
 
 export function DaemonManager() {
+	logger.debug('>>> Entering DaemonManager()');
 	const platform = usePlatform();
 	const [status, setStatus] = useState<DaemonStatus | null>(null);
+	logger.debug(`DaemonManager(): platform → ${platform}`);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [autoStart, setAutoStart] = useState(true);
@@ -24,22 +27,26 @@ export function DaemonManager() {
 	}, []);
 
 	async function checkDaemonStatus() {
+		logger.debug('>>> Entering checkDaemonStatus()');
 		if (!platform.getDaemonStatus) return;
 
 		setIsLoading(true);
 		setError(null);
 		try {
 			const daemonStatus = await platform.getDaemonStatus();
+			logger.debug(`checkDaemonStatus(): daemonStatus → ${daemonStatus}`);
 			setStatus(daemonStatus);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
 			setStatus(null);
 		} finally {
 			setIsLoading(false);
+			logger.debug('<<< Exiting checkDaemonStatus()');
 		}
 	}
 
 	async function handleStartDaemon() {
+		logger.debug('>>> Entering handleStartDaemon()');
 		if (!platform.startDaemonProcess) return;
 
 		setIsStarting(true);
@@ -51,10 +58,12 @@ export function DaemonManager() {
 			setError(err instanceof Error ? err.message : String(err));
 		} finally {
 			setIsStarting(false);
+			logger.debug('<<< Exiting handleStartDaemon()');
 		}
 	}
 
 	async function handleStopDaemon() {
+		logger.debug('>>> Entering handleStopDaemon()');
 		if (!platform.stopDaemonProcess) return;
 
 		setIsStopping(true);
@@ -66,32 +75,40 @@ export function DaemonManager() {
 			setError(err instanceof Error ? err.message : String(err));
 		} finally {
 			setIsStopping(false);
+			logger.debug('<<< Exiting handleStopDaemon()');
 		}
 	}
 
 	async function handleOpenSettings() {
+		logger.debug('>>> Entering handleOpenSettings()');
 		if (!platform.openMacOSSettings) return;
 
 		try {
 			await platform.openMacOSSettings();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
+			logger.debug('<<< Exiting handleOpenSettings()');
 		}
 	}
 
 	function getStatusColor() {
+		logger.debug('>>> Entering getStatusColor()');
 		if (isLoading) return 'text-ink-faint';
+		logger.debug('<<< Exiting getStatusColor()');
 		return status?.is_running ? 'text-green-500' : 'text-red-500';
 	}
 
 	function getStatusIcon() {
+		logger.debug('>>> Entering getStatusIcon()');
 		if (isLoading) return CircleNotch;
+		logger.debug('<<< Exiting getStatusIcon()');
 		return status?.is_running ? Check : Warning;
 	}
 
 	const StatusIcon = getStatusIcon();
 	const isRunning = status?.is_running || false;
 
+	logger.debug('<<< Exiting DaemonManager()');
 	return (
 		<div className="flex flex-col h-full p-6 gap-6 text-ink">
 			{/* Header */}

@@ -1,5 +1,6 @@
 import { Menu, MenuItem, Submenu, PredefinedMenuItem } from '@tauri-apps/api/menu';
 import type { ContextMenuItem } from '@sd/interface';
+const logger = console;
 
 /**
  * Convert platform-agnostic menu items to Tauri's native Menu API
@@ -15,6 +16,8 @@ export async function showNativeContextMenu(
 
 	console.log('[Tauri ContextMenu] Showing menu at position:', position);
 	await menu.popup();
+	logger.debug(`>>> Entering buildMenuItems(items=${items})`);
+	logger.debug(`<<< Exiting buildMenuItems(items=${items})`);
 }
 
 /**
@@ -24,6 +27,7 @@ async function buildMenuItems(items: ContextMenuItem[]): Promise<any[]> {
 	const menuItems = [];
 
 	for (const item of items) {
+		logger.debug(`>>> Entering buildMenuItems(items=${items})`);
 		if (item.type === 'separator') {
 			// Add separator
 			menuItems.push(await PredefinedMenuItem.new({ item: 'Separator' }));
@@ -54,10 +58,12 @@ async function buildMenuItems(items: ContextMenuItem[]): Promise<any[]> {
  * Initialize the context menu handler on the window global
  */
 export function initializeContextMenuHandler() {
+	logger.debug('>>> Entering initializeContextMenuHandler()');
 	if (!window.__SPACEDRIVE__) {
 		(window as any).__SPACEDRIVE__ = {};
 	}
 
 	window.__SPACEDRIVE__.showContextMenu = showNativeContextMenu;
 	console.log('[Tauri ContextMenu] Handler initialized');
+	logger.debug('<<< Exiting initializeContextMenuHandler()');
 }

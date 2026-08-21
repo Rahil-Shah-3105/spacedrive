@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
+const logger = console;
 import { Input, Label, dialogManager, useDialog, Dialog } from '@spacedrive/primitives';
 import { useLibraryMutation } from '@sd/ts-client';
 import { useForm } from 'react-hook-form';
@@ -35,8 +36,10 @@ export function useCreateSpaceDialog() {
 }
 
 function CreateSpaceDialog(props: { id: number }) {
+	logger.debug(`>>> Entering CreateSpaceDialog(props=${props})`);
 	const dialog = useDialog(props);
 	const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
+	logger.debug(`CreateSpaceDialog(props=${props}): dialog → ${dialog}`);
 	const [selectedIcon, setSelectedIcon] = useState(PRESET_ICONS[0]);
 
 	const form = useForm<FormData>({
@@ -44,6 +47,7 @@ function CreateSpaceDialog(props: { id: number }) {
 	});
 
 	const createSpace = useLibraryMutation('spaces.create');
+	logger.debug(`CreateSpaceDialog(props=${props}): createSpace → ${createSpace}`);
 
 	const onSubmit = form.handleSubmit(async (data) => {
 		if (!data.name?.trim()) return;
@@ -59,6 +63,7 @@ function CreateSpaceDialog(props: { id: number }) {
 		dialog.state.open = false;
 	});
 
+	logger.debug(`CreateSpaceDialog(props=${props}): onSubmit → ${onSubmit}`);
 	return (
 		<Dialog
 			form={form}
@@ -120,4 +125,5 @@ function CreateSpaceDialog(props: { id: number }) {
 			</div>
 		</Dialog>
 	);
+	logger.debug(`<<< Exiting CreateSpaceDialog(props=${props})`);
 }

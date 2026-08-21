@@ -15,6 +15,7 @@ import {
 	TABLE_HEADER_HEIGHT,
 } from "./useTable";
 import type { DirectorySortBy } from "@sd/ts-client";
+const logger = console;
 import { useExplorerFiles } from "../../hooks/useExplorerFiles";
 import { DragSelect } from "./DragSelect";
 import { useEmptySpaceContextMenu } from "../../hooks/useEmptySpaceContextMenu";
@@ -74,10 +75,12 @@ export const ListView = memo(function ListView() {
 	}, []);
 
 	const handleContainerContextMenu = async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContainerContextMenu(e=${e})`);
 		if (e.target === e.currentTarget) {
 			e.preventDefault();
 			e.stopPropagation();
 			await emptySpaceContextMenu.show(e);
+			logger.debug(`<<< Exiting handleContainerContextMenu(e=${e})`);
 		}
 	};
 

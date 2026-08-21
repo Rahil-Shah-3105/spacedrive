@@ -1,3 +1,4 @@
+const logger = console;
 import { spawn } from 'node:child_process'
 
 /**
@@ -7,6 +8,7 @@ import { spawn } from 'node:child_process'
  * @returns {Promise<void>}
  */
 export default function (command, args, cwd) {
+	logger.debug(`>>> Entering function(command=${command},args=${args},cwd=${cwd})`);
 	if (typeof command !== 'string' || command.length === 0)
 		throw new Error('Command must be a string and not empty')
 

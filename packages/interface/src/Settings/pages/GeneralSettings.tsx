@@ -1,3 +1,4 @@
+const logger = console;
 import { useForm } from "react-hook-form";
 import { useCoreQuery, useCoreMutation } from "../../contexts/SpacedriveContext";
 
@@ -7,10 +8,15 @@ interface DeviceSettingsForm {
 }
 
 export function GeneralSettings() {
+logger.debug('>>> Entering GeneralSettings()');
   const statusQuery = useCoreQuery({ type: "core.status", input: null as any });
   const configQuery = useCoreQuery({ type: "config.app.get", input: null as any });
+logger.debug(`GeneralSettings(): statusQuery → ${statusQuery}`);
+logger.debug(`GeneralSettings(): configQuery → ${configQuery}`);
   const updateDevice = useCoreMutation("device.update");
   const resetData = useCoreMutation("core.reset");
+logger.debug(`GeneralSettings(): updateDevice → ${updateDevice}`);
+logger.debug(`GeneralSettings(): resetData → ${resetData}`);
 
   const { data: status } = statusQuery;
   const { data: config } = configQuery;
@@ -30,7 +36,9 @@ export function GeneralSettings() {
     statusQuery.refetch();
   });
 
+logger.debug(`GeneralSettings(): onDeviceSubmit → ${onDeviceSubmit}`);
   const handleResetData = () => {
+	logger.debug('>>> Entering handleResetData()');
     const confirmed = window.confirm(
       "Reset All Data\n\nThis will permanently delete all libraries, settings, and cached data. The app will need to be restarted. Are you sure?"
     );
@@ -46,12 +54,14 @@ export function GeneralSettings() {
           },
           onError: (error) => {
             alert("Error: " + (error.message || "Failed to reset data"));
+			logger.debug('<<< Exiting handleResetData()');
           },
         }
       );
     }
   };
 
+logger.debug('<<< Exiting GeneralSettings()');
   return (
     <div className="space-y-6">
       <div>

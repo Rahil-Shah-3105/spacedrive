@@ -3,10 +3,12 @@ import { Image } from "react-native";
 import { useRouter } from "expo-router";
 import { useNormalizedQuery } from "../../../client";
 import type { Volume, Device } from "@sd/ts-client";
+const logger = console;
 import { getVolumeIcon } from "@sd/ts-client";
 import { SettingsGroup, SettingsLink } from "../../../components/primitive";
 
 export function VolumesGroup() {
+	logger.debug('>>> Entering VolumesGroup()');
 	const router = useRouter();
 	const { data: volumesData } = useNormalizedQuery<any, { volumes: Volume[] }>(
 		{
@@ -26,9 +28,11 @@ export function VolumesGroup() {
 		resourceType: "device",
 	});
 
+	logger.debug(`VolumesGroup(): router → ${router}`);
 	const volumes = volumesData?.volumes || [];
 
 	if (volumes.length === 0) {
+	logger.debug('<<< Exiting VolumesGroup()');
 		return null;
 	}
 

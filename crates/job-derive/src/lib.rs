@@ -76,6 +76,7 @@ pub fn derive_job(input: TokenStream) -> TokenStream {
 				job_logging_config: Option<crate::config::JobLoggingConfig>,
 				job_logs_dir: Option<std::path::PathBuf>,
 				persistence_complete_tx: Option<tokio::sync::oneshot::Sender<()>>,
+				log::debug!(">>> Entering create_executor()");
 				should_persist: bool,
 			) -> Box<dyn sd_task_system::Task<crate::infra::job::error::JobError>> {
 				Box::new(crate::infra::job::executor::JobExecutor::new(
@@ -99,11 +100,13 @@ pub fn derive_job(input: TokenStream) -> TokenStream {
 			}
 
 			fn serialize_state(&self) -> Result<Vec<u8>, crate::infra::job::error::JobError> {
+				log::debug!(">>> Entering serialize_state()");
 				rmp_serde::to_vec(self)
 					.map_err(|e| crate::infra::job::error::JobError::serialization(format!("{}", e)))
 			}
 
 			fn should_persist(&self) -> bool {
+				log::debug!(">>> Entering should_persist()");
 				<#name as crate::infra::job::traits::DynJob>::should_persist(self)
 			}
 		}

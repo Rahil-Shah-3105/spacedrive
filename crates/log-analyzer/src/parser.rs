@@ -84,29 +84,37 @@ mod tests {
 
 	#[test]
 	fn test_parse_line_with_thread() {
+		log::debug!(">>> Entering test_parse_line_with_thread()");
 		let line = "2025-11-16T07:19:57.232531Z DEBUG ThreadId(02) sd_core::service::sync::peer: Recorded ACK from peer peer=1817e146";
 
+		log::debug!("test_parse_line_with_thread(): line → {}", line);
 		let log = parse_line(line).expect("Failed to parse");
 
 		assert_eq!(log.level, LogLevel::Debug);
 		assert_eq!(log.thread_id, Some("02".to_string()));
 		assert_eq!(log.module, "sd_core::service::sync::peer");
+		log::debug!("<<< Exiting test_parse_line_with_thread()");
 		assert!(log.message.contains("Recorded ACK"));
 	}
 
 	#[test]
 	fn test_parse_line_without_thread() {
+		log::debug!(">>> Entering test_parse_line_without_thread()");
 		let line = "2025-11-16T07:19:57.232531Z INFO sd_core::service::sync: Starting sync service";
 
+		log::debug!("test_parse_line_without_thread(): line → {}", line);
 		let log = parse_line(line).expect("Failed to parse");
 
 		assert_eq!(log.level, LogLevel::Info);
 		assert_eq!(log.thread_id, None);
+		log::debug!("<<< Exiting test_parse_line_without_thread()");
 		assert_eq!(log.module, "sd_core::service::sync");
 	}
 
 	#[test]
 	fn test_parse_string() {
+		log::debug!(">>> Entering test_parse_string()");
+		log::debug!("<<< Exiting test_parse_string()");
 		let content = r#"2025-11-16T07:19:57.232531Z DEBUG ThreadId(02) sd_core::service::sync::peer: Message 1
 2025-11-16T07:19:57.232532Z INFO sd_core::service::sync: Message 2
 2025-11-16T07:19:57.232533Z ERROR sd_core::service::sync::peer: Message 3"#;

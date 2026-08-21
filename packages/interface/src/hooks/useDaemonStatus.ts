@@ -1,3 +1,4 @@
+const logger = console;
 import { useState, useEffect, useRef } from 'react';
 import { usePlatform } from '../contexts/PlatformContext';
 
@@ -11,6 +12,7 @@ export interface DaemonStatus {
 
 export function useDaemonStatus() {
 	const platform = usePlatform();
+	logger.debug(`useDaemonStatus(): platform → ${platform}`);
 	// For Tauri, start in "starting" state. For web, assume connected.
 	const isTauri = platform.platform === 'tauri';
 	const [status, setStatus] = useState<DaemonStatus>({
@@ -20,8 +22,10 @@ export function useDaemonStatus() {
 		isStarting: isTauri, // Only Tauri starts in "starting" state
 	});
 	
+	logger.debug(`useDaemonStatus(): isTauri → ${isTauri}`);
 	// Track if we've ever been connected - once connected, isStarting stays false
 	const hasEverConnected = useRef(!isTauri);
+	logger.debug(`useDaemonStatus: hasEverConnected → ${hasEverConnected}`);
 
 	useEffect(() => {
 		if (platform.platform !== 'tauri') {
@@ -32,10 +36,12 @@ export function useDaemonStatus() {
 		let listenerCleanup: (() => void) | null = null;
 
 		const checkDaemonStatus = async () => {
+			logger.debug('>>> Entering checkDaemonStatus()');
 			if (!mounted) return;
 
 			try {
 				const daemonStatus = await platform.getDaemonStatus?.();
+				logger.debug(`checkDaemonStatus(): daemonStatus → ${daemonStatus}`);
 				if (mounted) {
 					const isRunning = daemonStatus?.is_running ?? false;
 					
@@ -54,6 +60,7 @@ export function useDaemonStatus() {
 				}
 			} catch (error) {
 				if (mounted) {
+					logger.debug('<<< Exiting checkDaemonStatus()');
 					setStatus(prev => ({
 						...prev,
 						isConnected: false,
@@ -64,6 +71,7 @@ export function useDaemonStatus() {
 		};
 
 		const setupListeners = async () => {
+			logger.debug('>>> Entering setupListeners()');
 			const unlistenConnected = await platform.onDaemonConnected?.(() => {
 				console.log('[useDaemonStatus] daemon-connected event received');
 				if (mounted) {
@@ -77,6 +85,7 @@ export function useDaemonStatus() {
 				}
 			});
 
+			logger.debug(`setupListeners(): unlistenConnected → ${unlistenConnected}`);
 			const unlistenDisconnected = await platform.onDaemonDisconnected?.(() => {
 				console.log('[useDaemonStatus] daemon-disconnected event received');
 				if (mounted) {
@@ -93,6 +102,7 @@ export function useDaemonStatus() {
 				}
 			});
 
+			logger.debug(`setupListeners(): unlistenDisconnected → ${unlistenDisconnected}`);
 			const unlistenStarting = await platform.onDaemonStarting?.(() => {
 				console.log('[useDaemonStatus] daemon-starting event received');
 				if (mounted) {
@@ -106,6 +116,8 @@ export function useDaemonStatus() {
 				}
 			});
 
+			logger.debug(`setupListeners(): unlistenStarting → ${unlistenStarting}`);
+			logger.debug('<<< Exiting setupListeners()');
 			return () => {
 				unlistenConnected?.();
 				unlistenDisconnected?.();
@@ -115,8 +127,10 @@ export function useDaemonStatus() {
 
 		// Check if daemon is installed as a service
 		const checkInstallation = async () => {
+			logger.debug('>>> Entering checkInstallation()');
 			try {
 				const installed = await platform.checkDaemonInstalled?.();
+				logger.debug(`checkInstallation(): installed → ${installed}`);
 				console.log('[useDaemonStatus] checkInstallation result:', installed);
 				if (mounted) {
 					setStatus(prev => ({
@@ -126,6 +140,7 @@ export function useDaemonStatus() {
 				}
 			} catch (error) {
 				console.error('[useDaemonStatus] Failed to check daemon installation:', error);
+				logger.debug('<<< Exiting checkInstallation()');
 			}
 		};
 
@@ -156,9 +171,13 @@ export function useDaemonStatus() {
 		};
 	}, [platform]);
 
+	logger.error('Exception in useDaemonStatus():', (error as Error).message, error);
 	const startDaemon = async () => {
 		try {
+			logger.debug('>>> Entering startDaemon()');
 			await platform.startDaemonProcess?.();
+			logger.debug('<<< Exiting startDaemon()');
+			logger.debug(`useDaemonStatus(): hasEverConnected.current → ${hasEverConnected.current}`);
 		} catch (error) {
 			console.error('Failed to start daemon:', error);
 			setStatus(prev => ({

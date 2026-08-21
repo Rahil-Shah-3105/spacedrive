@@ -1,4 +1,5 @@
 import clsx from "clsx";
+const logger = console;
 
 interface DividerProps {
   className?: string;

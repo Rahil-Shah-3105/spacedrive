@@ -86,6 +86,7 @@ mod tests {
 
 	#[test]
 	fn field_type_sql_mapping() {
+		log::debug!(">>> Entering field_type_sql_mapping()");
 		assert_eq!(FieldType::String.sql_type(), "TEXT");
 		assert_eq!(FieldType::Text.sql_type(), "TEXT");
 		assert_eq!(FieldType::Integer.sql_type(), "INTEGER");
@@ -93,11 +94,14 @@ mod tests {
 		assert_eq!(FieldType::Boolean.sql_type(), "INTEGER");
 		assert_eq!(FieldType::Datetime.sql_type(), "TEXT");
 		assert_eq!(FieldType::Json.sql_type(), "TEXT");
+		log::debug!("<<< Exiting field_type_sql_mapping()");
 		assert_eq!(FieldType::Path.sql_type(), "TEXT");
 	}
 
 	#[test]
 	fn parse_simple_schema() {
+		log::debug!(">>> Entering parse_simple_schema()");
+		log::debug!("<<< Exiting parse_simple_schema()");
 		let toml = r#"
 [data_type]
 id = "test"

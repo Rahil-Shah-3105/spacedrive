@@ -1,4 +1,7 @@
+const logger = console;
 export function EmptyChatHero() {
+	logger.debug('>>> Entering EmptyChatHero()');
+	logger.debug('<<< Exiting EmptyChatHero()');
 	return (
 		<div className="mb-6 text-left">
 			<h1 className="text-ink text-[2.65rem] font-semibold tracking-tight">

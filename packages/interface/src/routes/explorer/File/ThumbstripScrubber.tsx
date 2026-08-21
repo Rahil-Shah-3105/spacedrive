@@ -1,5 +1,6 @@
 import { useState, useRef, memo } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useServer } from "../../../contexts/ServerContext";
 
 interface ThumbstripScrubberProps {
@@ -46,8 +47,10 @@ export const ThumbstripScrubber = memo(function ThumbstripScrubber({
 	// Parse grid dimensions from variant name (e.g., "thumbstrip_preview" = 5x5)
 	// Default to 5x5 if we can't parse
 	const getGridDimensions = (variant: string) => {
+		logger.debug(`>>> Entering getGridDimensions(variant=${variant})`);
 		if (variant.includes("detailed")) return { columns: 10, rows: 10 };
 		if (variant.includes("mobile")) return { columns: 3, rows: 3 };
+		logger.debug(`<<< Exiting getGridDimensions(variant=${variant})`);
 		return { columns: 5, rows: 5 }; // preview or default
 	};
 
@@ -147,6 +150,7 @@ export const ThumbstripScrubber = memo(function ThumbstripScrubber({
 
 	// Handle mouse move to update hover progress
 	const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+		logger.debug(`>>> Entering handleMouseMove(e=${e})`);
 		if (!containerRef.current) return;
 
 		const rect = containerRef.current.getBoundingClientRect();
@@ -154,17 +158,22 @@ export const ThumbstripScrubber = memo(function ThumbstripScrubber({
 		const progress = Math.max(0, Math.min(1, x / rect.width));
 
 		setHoverProgress(progress);
+		logger.debug(`<<< Exiting handleMouseMove(e=${e})`);
 	};
 
 	const handleMouseEnter = () => {
+		logger.debug('>>> Entering handleMouseEnter()');
 		setIsHovering(true);
 		onMouseEnter?.();
+		logger.debug('<<< Exiting handleMouseEnter()');
 	};
 
 	const handleMouseLeave = () => {
+		logger.debug('>>> Entering handleMouseLeave()');
 		setIsHovering(false);
 		setHoverProgress(0);
 		onMouseLeave?.();
+		logger.debug('<<< Exiting handleMouseLeave()');
 	};
 
 	return (

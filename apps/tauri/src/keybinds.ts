@@ -1,3 +1,4 @@
+const logger = console;
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { invoke } from '@tauri-apps/api/core';
 
@@ -23,8 +24,11 @@ function shouldUseNativeClipboard(action: 'copy' | 'cut' | 'paste'): boolean {
 		selection
 	});
 
+	logger.debug(`shouldUseNativeClipboard(action=${action}): selection → ${selection}`);
 	if ((action === 'copy' || action === 'cut') && selection.trim().length > 0) {
+		logger.debug(`>>> Entering shouldUseNativeClipboard(action=${action})`);
 		console.log('[Clipboard] Text selection detected, using native clipboard');
+		logger.debug(`<<< Exiting shouldUseNativeClipboard(action=${action})`);
 		return true;
 	}
 
@@ -34,6 +38,7 @@ function shouldUseNativeClipboard(action: 'copy' | 'cut' | 'paste'): boolean {
 	}
 
 	const tagName = activeElement.tagName.toLowerCase();
+	logger.debug(`shouldUseNativeClipboard(action=${action}): tagName → ${tagName}`);
 	if (tagName === 'input' || tagName === 'textarea' || tagName === 'select') {
 		console.log('[Clipboard] Input element focused:', tagName);
 		return true;
@@ -57,7 +62,9 @@ function executeNativeClipboard(action: 'copy' | 'cut' | 'paste'): void {
 		const result = document.execCommand(action);
 		console.log(`[Clipboard] execCommand('${action}') result:`, result);
 	} catch (err) {
+		logger.debug(`>>> Entering executeNativeClipboard(action=${action})`);
 		console.error(`[Clipboard] Failed to execute native ${action}:`, err);
+		logger.debug(`<<< Exiting executeNativeClipboard(action=${action})`);
 	}
 }
 
@@ -68,6 +75,7 @@ export async function initializeKeybindHandler(): Promise<void> {
 
 	// Listen for keybind events from Rust
 	eventUnlisten = await listen<KeybindEvent>('keybind-triggered', async (event) => {
+		logger.debug('>>> Entering initializeKeybindHandler()');
 		const handler = keybindHandlers.get(event.payload.id);
 		if (handler) {
 			try {
@@ -75,12 +83,14 @@ export async function initializeKeybindHandler(): Promise<void> {
 			} catch (err) {
 				console.error(`[Keybind] Handler error for ${event.payload.id}:`, err);
 			}
+		logger.debug('<<< Exiting initializeKeybindHandler()');
 		}
 	});
 
 	// Listen for clipboard actions from native menu
 	clipboardUnlisten = await listen<string>('clipboard-action', async (event) => {
 		const action = event.payload as 'copy' | 'cut' | 'paste';
+		logger.debug(`initializeKeybindHandler(): action → ${action}`);
 		console.log(`[Clipboard] Received clipboard-action event:`, action);
 
 		// Use native clipboard behavior for text inputs or active text selection.
@@ -98,6 +108,7 @@ export async function initializeKeybindHandler(): Promise<void> {
 			const keybindId = `explorer.${action}`;
 			console.log('[Clipboard] No input focused, triggering file operation:', keybindId);
 			const handler = keybindHandlers.get(keybindId);
+			logger.debug(`initializeKeybindHandler(): handler → ${handler}`);
 			if (handler) {
 				try {
 					await handler();
@@ -144,14 +155,18 @@ export async function unregisterTauriKeybind(id: string): Promise<void> {
 		await invoke('unregister_keybind', { id });
 		console.log(`[Keybind] Unregistered: ${id}`);
 	} catch (error) {
+		logger.debug(`>>> Entering unregisterTauriKeybind(id=${id})`);
 		console.error(`[Keybind] Failed to unregister ${id}:`, error);
+		logger.debug(`<<< Exiting unregisterTauriKeybind(id=${id})`);
 	}
 }
 
 // Cleanup function
 export async function cleanupKeybindHandler(): Promise<void> {
 	if (eventUnlisten) {
+		logger.debug('>>> Entering cleanupKeybindHandler()');
 		eventUnlisten();
+		logger.debug('<<< Exiting cleanupKeybindHandler()');
 		eventUnlisten = null;
 	}
 
@@ -162,6 +177,7 @@ export async function cleanupKeybindHandler(): Promise<void> {
 
 	// Unregister all keybinds
 	const ids = Array.from(keybindHandlers.keys());
+	logger.debug(`cleanupKeybindHandler(): ids → ${ids}`);
 	for (const id of ids) {
 		try {
 			await invoke('unregister_keybind', { id });
@@ -177,6 +193,8 @@ export async function cleanupKeybindHandler(): Promise<void> {
 // Initialize keybind handler on window global (same pattern as context menu)
 export function initializeKeybindGlobal(): void {
 	if (!window.__SPACEDRIVE__) {
+		logger.debug('>>> Entering initializeKeybindGlobal()');
+		logger.debug('<<< Exiting initializeKeybindGlobal()');
 		(window as any).__SPACEDRIVE__ = {};
 	}
 

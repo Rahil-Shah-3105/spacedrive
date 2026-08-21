@@ -1,3 +1,4 @@
+const logger = console;
 import { useTabManager } from "./useTabManager";
 import { useKeybind } from "../../hooks/useKeybind";
 
@@ -7,6 +8,7 @@ import { useKeybind } from "../../hooks/useKeybind";
  * Uses the keybind system to listen for tab-related shortcuts and trigger actions.
  */
 export function TabKeyboardHandler() {
+	logger.debug('>>> Entering TabKeyboardHandler()');
 	const { createTab, closeTab, nextTab, previousTab, selectTabAtIndex, tabs, activeTabId } =
 		useTabManager();
 
@@ -47,5 +49,6 @@ export function TabKeyboardHandler() {
 	useKeybind("global.selectTab8", () => selectTabAtIndex(7));
 	useKeybind("global.selectTab9", () => selectTabAtIndex(8));
 
+	logger.debug('<<< Exiting TabKeyboardHandler()');
 	return null;
 }

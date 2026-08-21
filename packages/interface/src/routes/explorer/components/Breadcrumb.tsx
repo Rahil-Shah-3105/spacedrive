@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import type { SdPath } from "@sd/ts-client";
+const logger = console;
 
 interface BreadcrumbProps {
   path: SdPath;
@@ -47,8 +48,11 @@ function parseSdPathSegments(sdPath: SdPath): PathSegment[] {
 }
 
 export function Breadcrumb({ path, onNavigate }: BreadcrumbProps) {
+logger.debug(`>>> Entering Breadcrumb(path=${path},onNavigate=${onNavigate})`);
   const segments = parseSdPathSegments(path);
 
+logger.debug(`Breadcrumb(path=${path},onNavigate=${onNavigate}): segments → ${segments}`);
+logger.debug(`<<< Exiting Breadcrumb(path=${path},onNavigate=${onNavigate})`);
   return (
     <div className="flex items-center gap-1 text-sm">
       {segments.map((segment, index) => {

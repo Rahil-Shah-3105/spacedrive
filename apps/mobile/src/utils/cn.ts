@@ -1,3 +1,4 @@
+const logger = console;
 import { clsx, type ClassValue } from "clsx";
 
 /**
@@ -5,5 +6,7 @@ import { clsx, type ClassValue } from "clsx";
  * Similar to clsx but optimized for NativeWind.
  */
 export function cn(...inputs: ClassValue[]) {
+	logger.debug(`>>> Entering cn(inputs=${inputs})`);
+	logger.debug(`<<< Exiting cn(inputs=${inputs})`);
 	return clsx(inputs);
 }

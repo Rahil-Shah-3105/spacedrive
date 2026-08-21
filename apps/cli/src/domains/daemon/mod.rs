@@ -22,6 +22,7 @@ pub async fn run(data_dir: PathBuf, instance: Option<String>, cmd: DaemonCmd) ->
 
 #[cfg(target_os = "macos")]
 async fn install_launchd_service(data_dir: PathBuf, instance: Option<String>) -> Result<()> {
+	log::debug!(">>> Entering install_launchd_service(data_dir={:?},instance={:?})", data_dir, instance);
 	use std::fs;
 	use std::io::Write;
 
@@ -184,6 +185,7 @@ async fn uninstall_launchd_service(instance: Option<String>) -> Result<()> {
 
 	println!("Daemon auto-start uninstalled successfully!");
 
+	log::debug!(">>> Entering uninstall_launchd_service(instance={:?})", instance);
 	Ok(())
 }
 
@@ -237,6 +239,7 @@ async fn check_launchd_status(instance: Option<String>) -> Result<()> {
 		println!("  launchctl load {}", plist_path.display());
 	}
 
+	log::debug!(">>> Entering check_launchd_status(instance={:?})", instance);
 	Ok(())
 }
 

@@ -3,6 +3,7 @@ import { useExplorer } from "../context";
 import { useSelection } from "../SelectionContext";
 import { useNormalizedQuery } from "../../../contexts/SpacedriveContext";
 import type { DirectorySortBy } from "@sd/ts-client";
+const logger = console;
 import { useTypeaheadSearch } from "./useTypeaheadSearch";
 import { useKeybind } from "../../../hooks/useKeybind";
 import { useKeybindScope } from "../../../hooks/useKeybindScope";
@@ -12,6 +13,7 @@ import { useDeleteFiles } from "./useDeleteFiles";
 import { isInputFocused } from "../../../util/keybinds/platform";
 
 export function useExplorerKeyboard() {
+	logger.debug('>>> Entering useExplorerKeyboard()');
 	const {
 		currentPath,
 		sortBy,
@@ -35,7 +37,9 @@ export function useExplorerKeyboard() {
 		isRenaming,
 	} = useSelection();
 	const clipboard = useClipboard();
+	logger.debug(`useExplorerKeyboard(): clipboard → ${clipboard}`);
 	const openFileOperation = useFileOperationDialog();
+	logger.debug(`useExplorerKeyboard(): openFileOperation → ${openFileOperation}`);
 	const { deleteFiles, isPending: isDeleting } = useDeleteFiles();
 
 	// Activate explorer keybind scope when this hook is active
@@ -58,6 +62,7 @@ export function useExplorerKeyboard() {
 	});
 
 	const files = (directoryQuery.data as any)?.files || [];
+	logger.debug(`useExplorerKeyboard(): files → ${files}`);
 
 	// Typeahead search (disabled for column view - it handles its own)
 	const typeahead = useTypeaheadSearch({

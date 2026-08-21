@@ -63,38 +63,53 @@
         /// Get the currently active library ID
         /// - Returns: The current library ID, or nil if no library is active
         public func getCurrentLibraryId() -> String? {
+			print(">>> Entering getCurrentLibraryId()")
             return libraryIdQueue.sync { currentLibraryId }
         }
 
         /// Set the currently active library
         /// - Parameter libraryId: The ID of the library to make active
         public func setCurrentLibrary(_ libraryId: String) {
+			print(">>> Entering setCurrentLibrary(libraryId=\(libraryId))")
             libraryIdQueue.async(flags: .barrier) {
                 self.currentLibraryId = libraryId
+				print("setCurrentLibrary(libraryId=\(libraryId)): self.currentLibraryId → \(self.currentLibraryId)")
             }
+			print("<<< Exiting setCurrentLibrary(libraryId=\(libraryId))")
         }
 
         /// Clear the currently active library (set to nil)
         public func clearCurrentLibrary() {
+			print(">>> Entering clearCurrentLibrary()")
             libraryIdQueue.async(flags: .barrier) {
                 self.currentLibraryId = nil
+				print("clearCurrentLibrary(): self.currentLibraryId → \(self.currentLibraryId)")
             }
+			print("<<< Exiting clearCurrentLibrary()")
         }
 
         /// Switch to a library by ID
         /// - Parameter libraryId: The ID of the library to switch to
         /// - Throws: SpacedriveError if the library doesn't exist or can't be accessed
         public func switchToLibrary(_ libraryId: String) async throws {
+			print(">>> Entering switchToLibrary(libraryId=\(libraryId))")
             // Check if the library exists in the list (core-scoped query)
             let libraries = try await getLibraries()
             let libraryExists = libraries.contains { $0.id == libraryId }
+			print("switchToLibrary(libraryId=\(libraryId)): libraries → \(libraries)")
 
             if !libraryExists {
+				print("Throwing invalidResponse from switchToLibrary(libraryId=\(libraryId))")
                 throw SpacedriveError.invalidResponse("Library with ID '\(libraryId)' not found")
             }
 
             // Set as current library
             setCurrentLibrary(libraryId)
+			print(">>> Entering switchToLibrary(libraryName=\(libraryName))")
+			print("switchToLibrary(libraryName=\(libraryName)): libraries → \(libraries)")
+			print("<<< Exiting switchToLibrary(libraryId=\(libraryId))")
+			print("Throwing invalidResponse from switchToLibrary(libraryName=\(libraryName))")
+			print("<<< Exiting switchToLibrary(libraryName=\(libraryName))")
         }
 
         /// Switch to a library by name
@@ -106,6 +121,7 @@
 
             switch matchingLibraries.count {
             case 0:
+				print("Throwing invalidResponse from switchToLibrary(libraryName=\(libraryName))")
                 throw SpacedriveError.invalidResponse("No library found with name '\(libraryName)'")
             case 1:
                 setCurrentLibrary(matchingLibraries[0].id)
@@ -120,34 +136,50 @@
         /// - Returns: LibraryInfo for the current library, or nil if no library is active
         /// - Throws: SpacedriveError if the library can't be accessed
         public func getCurrentLibraryInfo() async throws -> LibraryInfo? {
+			print(">>> Entering getCurrentLibraryInfo()")
             guard let libraryId = getCurrentLibraryId() else {
                 return nil
             }
 
             let libraries = try await getLibraries()
+			print("getCurrentLibraryInfo(): libraries → \(libraries)")
+			print("<<< Exiting getCurrentLibraryInfo()")
             return libraries.first { $0.id == libraryId }
         }
 
         /// Check if a library operation can be performed (requires current library)
         /// - Throws: SpacedriveError if no library is currently active
         private func requireCurrentLibrary() throws {
+			print(">>> Entering requireCurrentLibrary()")
             guard getCurrentLibraryId() != nil else {
+				print("Throwing invalidResponse from requireCurrentLibrary()")
+			print("<<< Exiting requireCurrentLibrary()")
                 throw SpacedriveError.invalidResponse(
                     "This operation requires an active library. Use switchToLibrary() or createAndSwitchToLibrary() first."
                 )
             }
+			print(">>> Entering getLibraries(includeStats=\(includeStats))")
+			print("getLibraries(includeStats=\(includeStats)): query → \(query)")
+			print("<<< Exiting getLibraries(includeStats=\(includeStats))")
         }
 
         /// Get the current library ID or throw an error if none is set
         /// - Returns: The current library ID
         /// - Throws: SpacedriveError if no library is currently active
         private func getCurrentLibraryIdOrThrow() throws -> String {
+			print(">>> Entering getCurrentLibraryIdOrThrow()")
             guard let libraryId = getCurrentLibraryId() else {
+				print("Throwing invalidResponse from getCurrentLibraryIdOrThrow()")
+				print("getCurrentLibraryIdOrThrow(): libraryId → \(libraryId)")
+			print("<<< Exiting getCurrentLibraryIdOrThrow()")
                 throw SpacedriveError.invalidResponse(
                     "This operation requires an active library. Use switchToLibrary() or createAndSwitchToLibrary() first."
                 )
             }
             return libraryId
+			print(">>> Entering createAndSwitchToLibrary(name=\(name),path=\(path),setAsCurrent=\(setAsCurrent))")
+			print("createAndSwitchToLibrary(name=\(name),path=\(path),setAsCurrent=\(setAsCurrent)): result → \(result)")
+			print("<<< Exiting createAndSwitchToLibrary(name=\(name),path=\(path),setAsCurrent=\(setAsCurrent))")
         }
 
         // MARK: - Core API Methods
@@ -166,6 +198,7 @@
             libraryId: String? = nil
         ) async throws -> Response {
             // 1. Handle unit types (Empty) specially - they should send null payload for unit types
+			print(">>> Entering execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId))")
             let jsonPayload: [String: Any]?
             if requestPayload is Empty {
                 jsonPayload = nil  // Unit types should have null payload, not empty object
@@ -175,6 +208,7 @@
                 do {
                     requestData = try JSONEncoder().encode(requestPayload)
                 } catch {
+					print("execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId)): requestData → \(requestData)")
                     throw SpacedriveError.serializationError("Failed to encode request: \(error)")
                 }
                 jsonPayload = try JSONSerialization.jsonObject(with: requestData) as? [String: Any]
@@ -184,21 +218,26 @@
             let request: DaemonRequest
             let effectiveLibraryId = libraryId ?? getCurrentLibraryId()
 
+			print("execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId)): effectiveLibraryId → \(effectiveLibraryId)")
             if method.hasPrefix("query:") {
                 // Core queries (like core.status) don't need library ID
                 let queryLibraryId = method.hasPrefix("query:core.") ? nil : effectiveLibraryId
+				print("execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId)): queryLibraryId → \(queryLibraryId)")
                 request = DaemonRequest.query(
                     method: method, libraryId: queryLibraryId, payload: jsonPayload ?? [:])
             } else if method.hasPrefix("action:") {
+					print("execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId)): request → \(request)")
                 request = DaemonRequest.action(
                     method: method, libraryId: effectiveLibraryId, payload: jsonPayload ?? [:])
             } else {
+				print("Throwing invalidResponse from execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId))")
                 throw SpacedriveError.invalidResponse("Invalid method format: \(method)")
             }
 
             // 4. Send to daemon and get response
             let response = try await sendRequest(request)
 
+			print("execute(requestPayload=\(requestPayload),method=\(method),responseType=\(responseType),libraryId=\(libraryId)): response → \(response)")
             // 5. Handle response
             switch response {
             case .jsonOk(let jsonData):
@@ -216,6 +255,11 @@
             case .pong, .event, .subscribed, .unsubscribed:
                 print("Unexpected response: \(response)")
                 throw SpacedriveError.invalidResponse("Unexpected response to operation")
+				print(">>> Entering sendRequest(request=\(request))")
+				print("sendRequest(request=\(request)): connection → \(connection)")
+				print("sendRequest(request=\(request)): method → \(method)")
+				print("sendRequest(request=\(request)): response → \(response)")
+				print("<<< Exiting sendRequest(request=\(request))")
             }
         }
 
@@ -225,22 +269,29 @@
         public func subscribe(
             to eventTypes: [String] = []
         ) -> AsyncThrowingStream<Event, Error> {
+			print(">>> Entering subscribe(eventTypes=\(eventTypes))")
             AsyncThrowingStream { continuation in
                 Task { [self] in
                     do {
                         // 1. Establish persistent connection to daemon
                         let connection = try await createConnection()
 
+						print("subscribe(eventTypes=\(eventTypes)): connection → \(connection)")
                         // 2. Send subscription request
                         let request = DaemonRequest.subscribe(eventTypes: eventTypes, filter: nil)
                         try await sendRequestOverConnection(request, connection: connection)
+						print("subscribe(eventTypes=\(eventTypes)): request → \(request)")
 
                         // 3. Stream events as they arrive
                         while true {
                             let response = try await readStreamingResponseFromConnection(connection)
                             if case .event(let event) = response {
+							print("subscribe(eventTypes=\(eventTypes)): response → \(response)")
                                 continuation.yield(event)
                             }
+							print(">>> Entering sendRequestOverConnection(request=\(request),connection=\(connection))")
+							print("sendRequestOverConnection(request=\(request),connection=\(connection)): requestData → \(requestData)")
+							print("<<< Exiting sendRequestOverConnection(request=\(request),connection=\(connection))")
                         }
                     } catch {
                         print("Event subscription error: \(error)")
@@ -248,15 +299,22 @@
                     }
                 }
             }
+			print("<<< Exiting subscribe(eventTypes=\(eventTypes))")
         }
 
         // MARK: - Private Implementation
 
         /// Send a request to the daemon and wait for response
         private func sendRequest(_ request: DaemonRequest) async throws -> DaemonResponse {
+			print(">>> Entering sendRequest(request=\(request))")
             let connection = try await createConnection()
             defer {
                 close(connection)
+				print(">>> Entering createConnection()")
+				print("<<< Exiting createConnection()")
+				print("createConnection(): socketFD → \(socketFD)")
+				print("createConnection(): addr → \(addr)")
+				print("createConnection(): pathSize → \(pathSize)")
             }
 
             // Extract method for logging
@@ -275,10 +333,12 @@
 
         /// Create a Unix domain socket connection to the daemon
         private func createConnection() async throws -> Int32 {
+			print(">>> Entering createConnection()")
             print("Creating BSD socket connection to: \(socketPath)")
 
             return try await withCheckedThrowingContinuation { continuation in
                 DispatchQueue.global().async {
+					print("<<< Exiting createConnection()")
                     do {
                         // Create socket
                         let socketFD = socket(AF_UNIX, SOCK_STREAM, 0)
@@ -340,6 +400,7 @@
         private func sendRequestOverConnection(_ request: DaemonRequest, connection: Int32)
             async throws
         {
+			print(">>> Entering sendRequestOverConnection(request=\(request),connection=\(connection))")
             let requestData: Data
 
             // Handle JSON requests manually to avoid Swift Codable issues with Any types
@@ -385,6 +446,9 @@
 
             case .shutdown:
                 requestData = Data("\"Shutdown\"".utf8)
+				print(">>> Entering jsonStringFromDictionary(dict=\(dict))")
+				print("<<< Exiting jsonStringFromDictionary(dict=\(dict))")
+				print("jsonStringFromDictionary(dict=\(dict)): jsonData → \(jsonData)")
             }
 
             let requestLine = requestData + Data("\n".utf8)
@@ -407,10 +471,12 @@
                     }
                 }
             }
+			print("<<< Exiting sendRequestOverConnection(request=\(request),connection=\(connection))")
         }
 
         /// Read a response from an existing connection
         private func readResponseFromConnection(_ connection: Int32, method: String? = nil)
+			print("<<< Exiting readResponseFromConnection(connection=\(connection),method=\(method))")
             async throws -> DaemonResponse
         {
             return try await withCheckedThrowingContinuation { continuation in
@@ -512,6 +578,14 @@
         /// Read a complete line-delimited JSON response from a streaming connection
         /// This properly handles JSON messages that span multiple socket reads
         private func readStreamingResponseFromConnection(_ connection: Int32) async throws
+			print(">>> Entering readStreamingResponseFromConnection(connection=\(connection))")
+			print("<<< Exiting readStreamingResponseFromConnection(connection=\(connection))")
+			print("readStreamingResponseFromConnection(connection=\(connection)): lineBuffer → \(lineBuffer)")
+			print("readStreamingResponseFromConnection(connection=\(connection)): tempBuffer → \(tempBuffer)")
+			print("readStreamingResponseFromConnection(connection=\(connection)): readResult → \(readResult)")
+			print("readStreamingResponseFromConnection(connection=\(connection)): errorMsg → \(errorMsg)")
+			print("readStreamingResponseFromConnection(connection=\(connection)): lineString → \(lineString)")
+			print("readStreamingResponseFromConnection(connection=\(connection)): response → \(response)")
             -> DaemonResponse
         {
             return try await withCheckedThrowingContinuation { continuation in
@@ -583,6 +657,7 @@
 
         /// Helper to convert dictionary to JSON string
         private func jsonStringFromDictionary(_ dict: [String: Any]) throws -> String {
+			print(">>> Entering jsonStringFromDictionary(dict=\(dict))")
             let jsonData = try JSONSerialization.data(withJSONObject: dict)
             return String(data: jsonData, encoding: .utf8) ?? "{}"
         }
@@ -720,7 +795,10 @@
         }
 
         func encode(to encoder: Encoder) throws {
+			print(">>> Entering encode(encoder=\(encoder))")
             // Not needed for our use case
+			print("<<< Exiting encode(encoder=\(encoder))")
+					print("Throwing invalidValue from encode(encoder=\(encoder))")
             throw EncodingError.invalidValue(
                 value,
                 EncodingError.Context(
@@ -737,8 +815,11 @@
         public func createLibrary(name: String, path: String? = nil) async throws
             -> LibraryCreateOutput
         {
+			print(">>> Entering createLibrary(name=\(name),path=\(path))")
             let input = LibraryCreateInput(name: name, path: path)
 
+			print("createLibrary(name=\(name),path=\(path)): input → \(input)")
+			print("<<< Exiting createLibrary(name=\(name),path=\(path))")
             return try await execute(
                 input,
                 method: "action:libraries.create.input",
@@ -782,12 +863,15 @@
 
         /// Get list of jobs using generated types
         public func getJobs(status: JobStatus? = nil) async throws -> JobListOutput {
+			print(">>> Entering getJobs(status=\(status))")
             struct JobListQuery: Codable {
                 let status: String?
             }
 
             let query = JobListQuery(status: nil)  // TODO: Convert JobStatus to string
+			print("getJobs(status=\(status)): query → \(query)")
 
+			print("<<< Exiting getJobs(status=\(status))")
             return try await execute(
                 query,
                 method: "query:jobs.list",
@@ -800,26 +884,42 @@
         /// - Returns: List of jobs for the current library
         /// - Throws: SpacedriveError if no library is active or operation fails
         public func getCurrentLibraryJobs(status: JobStatus? = nil) async throws -> JobListOutput {
+			print(">>> Entering getCurrentLibraryJobs(status=\(status))")
             let libraryId = try getCurrentLibraryIdOrThrow()
 
+			print("getCurrentLibraryJobs(status=\(status)): libraryId → \(libraryId)")
             struct JobListQuery: Codable {
                 let status: String?
             }
 
             let query = JobListQuery(status: nil)  // TODO: Convert JobStatus to string
+			print("getCurrentLibraryJobs(status=\(status)): query → \(query)")
 
+			print("<<< Exiting getCurrentLibraryJobs(status=\(status))")
             return try await execute(
                 query,
                 method: "query:jobs.list",
                 responseType: JobListOutput.self,
                 libraryId: libraryId
             )
+			print(">>> Entering query(query=\(query))")
+			print("query(query=\(query)): wireMethod → \(wireMethod)")
+			print("query(query=\(query)): queryData → \(queryData)")
+			print("query(query=\(query)): response → \(response)")
+			print("query(query=\(query)): data → \(data)")
+			print("query(query=\(query)): result → \(result)")
+			print("Throwing daemonError from query(query=\(query))")
+			print("Throwing invalidResponse from query(query=\(query))")
+			print("<<< Exiting query(query=\(query))")
         }
 
         /// Get the current library status
         /// - Returns: A string describing the current library state
         public func getCurrentLibraryStatus() -> String {
+			print(">>> Entering getCurrentLibraryStatus()")
             guard let libraryId = getCurrentLibraryId() else {
+				print("getCurrentLibraryStatus(): libraryId → \(libraryId)")
+			print("<<< Exiting getCurrentLibraryStatus()")
                 return "No library is currently active"
             }
             return "Library '\(libraryId)' is currently active"
@@ -828,6 +928,7 @@
         /// Check if a library is currently active
         /// - Returns: True if a library is active, false otherwise
         public func hasActiveLibrary() -> Bool {
+			print(">>> Entering hasActiveLibrary()")
             return getCurrentLibraryId() != nil
         }
 
@@ -854,24 +955,30 @@
                 let result = try JSONDecoder().decode(T.self, from: data)
                 return result
             case .error(let error):
+				print("Throwing daemonError from query(query=\(query))")
                 throw SpacedriveError.daemonError("Query failed: \(error)")
             default:
+				print("Throwing invalidResponse from query(query=\(query))")
                 throw SpacedriveError.invalidResponse("Unexpected response to query")
             }
         }
 
         /// Execute a FileByPathQuery and return the File result
         public func queryFileByPath(_ query: FileByPathQuery) async throws -> File? {
+			print(">>> Entering queryFileByPath(query=\(query))")
             let wireMethod = "query:files.by_path"
 
+			print("queryFileByPath(query=\(query)): wireMethod → \(wireMethod)")
             // Encode the query to JSON
             let queryData = try JSONEncoder().encode(query)
             let queryDict =
                 try JSONSerialization.jsonObject(with: queryData) as? [String: Any] ?? [:]
+			print("queryFileByPath(query=\(query)): queryData → \(queryData)")
 
             let response = try await sendRequest(
                 .query(method: wireMethod, libraryId: getCurrentLibraryId(), payload: queryDict))
 
+				print("queryFileByPath(query=\(query)): response → \(response)")
             switch response {
             case .jsonOk(let jsonData):
                 print("Decoding File from JSON data: \(jsonData.value)")
@@ -880,6 +987,7 @@
                         withJSONObject: jsonData.value)
                     let result = try JSONDecoder().decode(File.self, from: jsonResponseData)
                     print("Successfully decoded File: \(result.name)")
+					print("queryFileByPath(query=\(query)): result → \(result)")
                     return result
                 } catch {
                     print("Failed to decode File: \(error)")
@@ -887,18 +995,23 @@
                     throw SpacedriveError.invalidResponse("Failed to decode File: \(error)")
                 }
             case .error(let error):
+				print("Throwing daemonError from queryFileByPath(query=\(query))")
                 throw SpacedriveError.daemonError("Query failed: \(error)")
             default:
+				print("Throwing invalidResponse from queryFileByPath(query=\(query))")
+			print("<<< Exiting queryFileByPath(query=\(query))")
                 throw SpacedriveError.invalidResponse("Unexpected response to query")
             }
         }
 
         /// Ping the daemon to test connectivity
         public func ping() async throws {
+			print(">>> Entering ping()")
             print("Sending ping request...")
             let response = try await sendRequest(.ping)
             print("Received ping response: \(response)")
             switch response {
+			print("ping(): response → \(response)")
             case .pong:
                 print("Ping successful!")
                 return
@@ -907,6 +1020,7 @@
                 throw SpacedriveError.daemonError("Ping failed: \(error)")
             case .jsonOk, .event, .subscribed, .unsubscribed:
                 print("Ping received unexpected response")
+			print("<<< Exiting ping()")
                 throw SpacedriveError.invalidResponse("Unexpected response to ping")
             }
         }

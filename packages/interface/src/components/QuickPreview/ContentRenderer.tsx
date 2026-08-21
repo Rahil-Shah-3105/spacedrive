@@ -47,9 +47,12 @@ interface ContentRendererProps {
 }
 
 function ImageRenderer({ file, onZoomChange }: ContentRendererProps) {
+	logger.debug(`>>> Entering ImageRenderer(file=${file},onZoomChange=${onZoomChange})`);
 	const platform = usePlatform();
 	const { buildSidecarUrl } = useServer();
+	logger.debug(`ImageRenderer(file=${file},onZoomChange=${onZoomChange}): platform → ${platform}`);
 	const containerRef = useRef<HTMLDivElement>(null);
+	logger.debug(`ImageRenderer(file=${file},onZoomChange=${onZoomChange}): containerRef → ${containerRef}`);
 	const [originalLoaded, setOriginalLoaded] = useState(false);
 	const [originalUrl, setOriginalUrl] = useState<string | null>(null);
 	const [shouldLoadOriginal, setShouldLoadOriginal] = useState(false);
@@ -142,6 +145,7 @@ function ImageRenderer({ file, onZoomChange }: ContentRendererProps) {
 
 	// Get highest resolution thumbnail first
 	const getHighestResThumbnail = () => {
+		logger.debug('>>> Entering getHighestResThumbnail()');
 		const thumbnails =
 			file.sidecars?.filter((s) => s.kind === "thumb") || [];
 		if (thumbnails.length === 0) return null;
@@ -153,12 +157,14 @@ function ImageRenderer({ file, onZoomChange }: ContentRendererProps) {
 			const bSize = parseInt(
 				b.variant.split("x")[0]?.replace(/\D/g, "") || "0",
 			);
+		logger.debug(`getHighestResThumbnail(): highest → ${highest}`);
 			return bSize - aSize;
 		})[0];
 
 		const contentUuid = file.content_identity?.uuid;
 		if (!contentUuid) return null;
 
+		logger.debug('<<< Exiting getHighestResThumbnail()');
 		return buildSidecarUrl(
 			contentUuid,
 			highest.kind,
@@ -168,9 +174,11 @@ function ImageRenderer({ file, onZoomChange }: ContentRendererProps) {
 	};
 
 	const thumbnailUrl = getHighestResThumbnail();
+	logger.debug(`ImageRenderer(file=${file},onZoomChange=${onZoomChange}): thumbnailUrl → ${thumbnailUrl}`);
 
 	// Stable callback to prevent re-renders that would reinitialize MeshViewer
 	const handleSplatLoaded = useCallback(() => {
+		logger.debug(`ImageRenderer: handleSplatLoaded → ${handleSplatLoaded}`);
 		console.log(
 			"[ImageRenderer] Splat is fully visible, hiding image overlay",
 		);
@@ -306,6 +314,7 @@ function ImageRenderer({ file, onZoomChange }: ContentRendererProps) {
 	}
 
 	// Render image view with zoom/pan
+	logger.debug(`<<< Exiting ImageRenderer(file=${file},onZoomChange=${onZoomChange})`);
 	return (
 		<div
 			ref={containerRef}
@@ -476,8 +485,10 @@ function VideoRenderer({
 }
 
 function AudioRenderer({ file }: ContentRendererProps) {
+	logger.debug(`>>> Entering AudioRenderer(file=${file})`);
 	const platform = usePlatform();
 	const [audioUrl, setAudioUrl] = useState<string | null>(null);
+	logger.debug(`AudioRenderer(file=${file}): platform → ${platform}`);
 	const [shouldLoadAudio, setShouldLoadAudio] = useState(false);
 
 	// Get a stable identifier for the audio file itself
@@ -519,6 +530,7 @@ function AudioRenderer({ file }: ContentRendererProps) {
 	}, [shouldLoadAudio, audioFileId, file.sd_path, platform]);
 
 	if (!audioUrl) {
+	logger.debug(`<<< Exiting AudioRenderer(file=${file})`);
 		return (
 			<div className="w-full h-full flex items-center justify-center">
 				<div className="text-center">
@@ -535,6 +547,8 @@ function AudioRenderer({ file }: ContentRendererProps) {
 }
 
 function DocumentRenderer({ file }: ContentRendererProps) {
+	logger.debug(`>>> Entering DocumentRenderer(file=${file})`);
+	logger.debug(`<<< Exiting DocumentRenderer(file=${file})`);
 	return (
 		<div className="w-full h-full flex items-center justify-center">
 			<div className="text-center">
@@ -554,8 +568,10 @@ function DocumentRenderer({ file }: ContentRendererProps) {
 }
 
 function TextRenderer({ file }: ContentRendererProps) {
+	logger.debug(`>>> Entering TextRenderer(file=${file})`);
 	const platform = usePlatform();
 	const [textUrl, setTextUrl] = useState<string | null>(null);
+	logger.debug(`TextRenderer(file=${file}): platform → ${platform}`);
 	const [shouldLoadText, setShouldLoadText] = useState(false);
 
 	const textFileId = file.content_identity?.uuid || file.id;
@@ -595,8 +611,10 @@ function TextRenderer({ file }: ContentRendererProps) {
 	}, [shouldLoadText, textFileId, file.sd_path, platform]);
 
 	const extension = file.name.split(".").pop()?.toLowerCase();
+	logger.debug(`TextRenderer(file=${file}): extension → ${extension}`);
 
 	if (!textUrl) {
+	logger.debug(`<<< Exiting TextRenderer(file=${file})`);
 		return (
 			<div className="w-full h-full flex items-center justify-center">
 				<div className="text-center">
@@ -623,6 +641,8 @@ function TextRenderer({ file }: ContentRendererProps) {
 }
 
 function DefaultRenderer({ file }: ContentRendererProps) {
+	logger.debug(`>>> Entering DefaultRenderer(file=${file})`);
+	logger.debug(`<<< Exiting DefaultRenderer(file=${file})`);
 	return (
 		<div className="w-full h-full flex items-center justify-center">
 			<div className="text-center">

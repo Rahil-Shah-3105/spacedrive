@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLibraryQuery, useSpacedriveClient } from '../../../contexts/SpacedriveContext';
 import type { SyncPeerActivity, SyncActivity, SyncState } from '../types';
+const logger = console;
 
 interface SyncMonitorState {
 	currentState: SyncState;
@@ -11,6 +12,7 @@ interface SyncMonitorState {
 }
 
 export function useSyncMonitor() {
+	logger.debug('>>> Entering useSyncMonitor()');
 	const [state, setState] = useState<SyncMonitorState>({
 		currentState: 'Uninitialized',
 		peers: [],
@@ -26,11 +28,14 @@ export function useSyncMonitor() {
 		input: {},
 	});
 
+	logger.debug(`useSyncMonitor(): client → ${client}`);
 	const refetchRef = useRef(refetch);
+	logger.debug(`useSyncMonitor: refetchRef → ${refetchRef}`);
 	useEffect(() => {
 		refetchRef.current = refetch;
 	}, [refetch]);
 
+	logger.debug(`useSyncMonitor(): refetchRef.current → ${refetchRef.current}`);
 	useEffect(() => {
 		if (data) {
 			const stateValue = data.currentState;
@@ -76,6 +81,7 @@ export function useSyncMonitor() {
 		let isCancelled = false;
 
 		const handleEvent = (event: any) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			if ('SyncStateChanged' in event) {
 				const { newState } = event.SyncStateChanged;
 				setState((prev) => ({ ...prev, currentState: newState }));
@@ -85,6 +91,7 @@ export function useSyncMonitor() {
 
 				let eventType: SyncActivity['eventType'] = 'broadcast';
 				let description = 'Activity';
+				logger.debug(`handleEvent(event=${event}): description → ${description}`);
 
 				if ('BroadcastSent' in activityType) {
 					eventType = 'broadcast';
@@ -141,6 +148,7 @@ export function useSyncMonitor() {
 					],
 				}));
 			} else if ('SyncError' in event) {
+				logger.debug(`<<< Exiting handleEvent(event=${event})`);
 				const { message } = event.SyncError;
 				setState((prev) => ({
 					...prev,
@@ -182,5 +190,6 @@ export function useSyncMonitor() {
 		};
 	}, [client]);
 
+	logger.debug('<<< Exiting useSyncMonitor()');
 	return state;
 }

@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {JobListItem, GenericProgress} from '../generated/types';
+const logger = console;
 import {useLibraryMutation} from './useMutation';
 import {useLibraryQuery} from './useQuery';
 import {useSpacedriveClient} from './useClient';
@@ -74,6 +75,7 @@ export interface UseJobsReturn {
  * Handles job list queries, event subscriptions, and speed history tracking.
  */
 export function useJobs(options: UseJobsOptions = {}): UseJobsReturn {
+	logger.debug(`>>> Entering useJobs(options=${options})`);
 	const {onJobCompleted, onJobFailed, onJobCancelled} = options;
 	const [jobs, setJobs] = useState<ExtendedJobListItem[]>([]);
 	const client = useSpacedriveClient();
@@ -119,6 +121,7 @@ export function useJobs(options: UseJobsOptions = {}): UseJobsReturn {
 		let isCancelled = false;
 
 		const handleEvent = (event: any) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			if ('JobStarted' in event) {
 				refetchRef.current();
 			} else if (
@@ -251,6 +254,7 @@ export function useJobs(options: UseJobsOptions = {}): UseJobsReturn {
 		} catch (error) {
 			console.error('Failed to pause job:', error);
 		}
+		logger.debug(`<<< Exiting pause(jobId=${jobId})`);
 	};
 
 	const resume = async (jobId: string) => {
@@ -262,6 +266,7 @@ export function useJobs(options: UseJobsOptions = {}): UseJobsReturn {
 		} catch (error) {
 			console.error('Failed to resume job:', error);
 		}
+		logger.debug(`<<< Exiting resume(jobId=${jobId})`);
 	};
 
 	const cancel = async (jobId: string) => {
@@ -273,6 +278,7 @@ export function useJobs(options: UseJobsOptions = {}): UseJobsReturn {
 		} catch (error) {
 			console.error('Failed to cancel job:', error);
 		}
+		logger.debug(`<<< Exiting cancel(jobId=${jobId})`);
 	};
 
 	const runningCount = jobs.filter((j) => j.status === 'running').length;
@@ -280,6 +286,7 @@ export function useJobs(options: UseJobsOptions = {}): UseJobsReturn {
 
 	// Helper to get speed history for a job (memoized to prevent re-creation)
 	const getSpeedHistory = useCallback((jobId: string): SpeedSample[] => {
+	logger.debug(`<<< Exiting useJobs(options=${options})`);
 		return speedHistoryRef.current.get(jobId) || [];
 	}, []);
 

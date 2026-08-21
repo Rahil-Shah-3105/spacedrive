@@ -1,9 +1,12 @@
+const logger = console;
 import { useEffect, createContext, useContext } from "react";
 import { useTopBar, TopBarPriority } from "./Context";
 
 const PositionContext = createContext<"left" | "center" | "right">("left");
 
 export function useTopBarPosition() {
+	logger.debug('>>> Entering useTopBarPosition()');
+	logger.debug('<<< Exiting useTopBarPosition()');
 	return useContext(PositionContext);
 }
 

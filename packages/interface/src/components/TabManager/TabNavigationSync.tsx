@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTabManager } from "./useTabManager";
@@ -77,15 +78,18 @@ function deriveTitleFromPath(pathname: string, search: string): string | null {
  * 3. Navigates to the saved location when switching to a different tab
  */
 export function TabNavigationSync() {
+	logger.debug('>>> Entering TabNavigationSync()');
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { activeTabId, tabs, updateTabPath, updateTabTitle } = useTabManager();
 
 	const activeTab = tabs.find((t) => t.id === activeTabId);
+	logger.debug(`TabNavigationSync(): activeTab → ${activeTab}`);
 	const currentPath = location.pathname + location.search;
 
 	// Track previous activeTabId to detect tab switches
 	const prevActiveTabIdRef = useRef(activeTabId);
+	logger.debug(`TabNavigationSync: prevActiveTabIdRef → ${prevActiveTabIdRef}`);
 
 	// Save current location and update title for active tab (only for in-tab navigation)
 	useEffect(() => {
@@ -106,6 +110,7 @@ export function TabNavigationSync() {
 		}
 	}, [currentPath, activeTab, activeTabId, updateTabPath, updateTabTitle, location.pathname, location.search]);
 
+	logger.debug(`TabNavigationSync(): prevActiveTabIdRef.current → ${prevActiveTabIdRef.current}`);
 	// Navigate to saved location when switching tabs
 	useEffect(() => {
 		if (activeTab && currentPath !== activeTab.savedPath) {
@@ -114,5 +119,6 @@ export function TabNavigationSync() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [activeTabId]);
 
+	logger.debug('<<< Exiting TabNavigationSync()');
 	return null;
 }

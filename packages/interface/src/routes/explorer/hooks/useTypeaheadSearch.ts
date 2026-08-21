@@ -1,5 +1,6 @@
 import { useRef, useCallback } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 
 interface UseTypeaheadSearchProps {
 	files: File[];
@@ -12,10 +13,14 @@ interface UseTypeaheadSearchProps {
  * Allows quick navigation by typing file names
  */
 export function useTypeaheadSearch({ files, onMatch, enabled = true }: UseTypeaheadSearchProps) {
+	logger.debug(`>>> Entering useTypeaheadSearch(files=${files},onMatch=${onMatch},enabled=${enabled})`);
 	const searchStringRef = useRef("");
 	const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	logger.debug(`useTypeaheadSearch: searchStringRef → ${searchStringRef}`);
+	logger.debug(`useTypeaheadSearch(files=${files},onMatch=${onMatch},enabled=${enabled}): searchTimeoutRef → ${searchTimeoutRef}`);
 
 	const handleKey = useCallback((e: KeyboardEvent) => {
+		logger.debug(`useTypeaheadSearch: handleKey → ${handleKey}`);
 		if (!enabled) return false;
 
 		// Only handle single character keys (typeahead)
@@ -65,15 +70,18 @@ export function useTypeaheadSearch({ files, onMatch, enabled = true }: UseTypeah
 			return true; // Handled
 		}
 
+	logger.debug(`useTypeaheadSearch(files=${files},onMatch=${onMatch},enabled=${enabled}): searchStringRef.current → ${searchStringRef.current}`);
 		return false; // Not handled
 	}, [files, onMatch, enabled]);
 
 	// Cleanup timeout on unmount
 	const cleanup = useCallback(() => {
+		logger.debug(`useTypeaheadSearch: cleanup → ${cleanup}`);
 		if (searchTimeoutRef.current) {
 			clearTimeout(searchTimeoutRef.current);
 		}
 	}, []);
 
+	logger.debug(`<<< Exiting useTypeaheadSearch(files=${files},onMatch=${onMatch},enabled=${enabled})`);
 	return { handleKey, cleanup };
 }

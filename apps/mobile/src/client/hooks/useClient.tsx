@@ -9,6 +9,7 @@ import type { Event } from "@sd/ts-client/src/generated/types";
 import { SpacedriveClient } from "../SpacedriveClient";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+const logger = console;
 import { SDMobileCore } from "sd-mobile-core";
 import { usePreferencesStore } from "../../stores/preferences";
 import { useSidebarStore } from "../../stores/sidebar";
@@ -42,6 +43,7 @@ export function SpacedriveProvider({
     let unsubscribeLogs: (() => void) | null = null;
 
     async function init() {
+	logger.debug('>>> Entering init()');
       try {
         await client.initialize(deviceName ?? "Spacedrive Mobile");
 
@@ -163,6 +165,7 @@ export function SpacedriveProvider({
         if (mounted) {
           setError(e instanceof Error ? e.message : "Failed to initialize");
         }
+		logger.debug('<<< Exiting init()');
         return null;
       }
     }

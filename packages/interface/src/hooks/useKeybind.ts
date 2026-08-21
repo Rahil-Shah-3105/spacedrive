@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { usePlatform } from '../contexts/PlatformContext';
 import type { KeybindId } from '../util/keybinds/registry';
+const logger = console;
 import { getKeybind } from '../util/keybinds/registry';
 import { getComboForPlatform, getCurrentPlatform, toTauriAccelerator } from '../util/keybinds/platform';
 import { getWebListener } from '../util/keybinds/listener';
@@ -58,7 +59,9 @@ export function useKeybind(
 		const combo = getComboForPlatform(keybind.combo, currentPlatform);
 
 		const wrappedHandler = async () => {
+			logger.debug('>>> Entering wrappedHandler()');
 			await handlerRef.current();
+			logger.debug('<<< Exiting wrappedHandler()');
 		};
 
 		// Always use web listener for consistent behavior across platforms

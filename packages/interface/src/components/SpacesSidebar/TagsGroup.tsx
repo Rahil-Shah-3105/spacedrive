@@ -1,6 +1,7 @@
 import {CaretRight, Plus, Tag as TagIcon, Trash} from '@phosphor-icons/react';
 import type {Tag} from '@sd/ts-client';
 import clsx from 'clsx';
+const logger = console;
 import {useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {usePlatform} from '../../contexts/PlatformContext';
@@ -26,6 +27,7 @@ interface TagItemProps {
 }
 
 function TagItem({tag, depth = 0}: TagItemProps) {
+	logger.debug(`>>> Entering TagItem(tag=${tag},depth=${depth})`);
 	const navigate = useNavigate();
 	const location = useLocation();
 	const platform = usePlatform();
@@ -41,8 +43,10 @@ function TagItem({tag, depth = 0}: TagItemProps) {
 	const isActive = location.pathname === `/tag/${tag.id}`;
 
 	const handleClick = () => {
+		logger.debug('>>> Entering handleClick()');
 		loadPreferencesForSpaceItem(`tag:${tag.id}`);
 		navigate(`/tag/${tag.id}`);
+		logger.debug('<<< Exiting handleClick()');
 	};
 
 	const contextMenu = useContextMenu({
@@ -70,7 +74,9 @@ function TagItem({tag, depth = 0}: TagItemProps) {
 			}
 		]
 	});
+	const startTime: number = Date.now();
 
+	logger.debug(`<<< Exiting TagItem(tag=${tag},depth=${depth})`);
 	return (
 		<div>
 			<button
@@ -155,6 +161,7 @@ export function TagsGroup({
 	});
 
 	const handleCreateTag = async () => {
+		logger.debug('>>> Entering handleCreateTag()');
 		if (!newTagName.trim()) return;
 
 		try {
@@ -178,6 +185,7 @@ export function TagsGroup({
 				apply_to: null
 			});
 
+			logger.debug(`handleCreateTag(): result → ${result}`);
 			if (result?.tag_id) {
 				loadPreferencesForSpaceItem(`tag:${result.tag_id}`);
 				navigate(`/tag/${result.tag_id}`);
@@ -187,6 +195,7 @@ export function TagsGroup({
 			setIsCreating(false);
 		} catch (err) {
 			console.error('Failed to create tag:', err);
+			logger.debug('<<< Exiting handleCreateTag()');
 		}
 	};
 

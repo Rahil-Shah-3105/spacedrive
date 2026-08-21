@@ -1,3 +1,4 @@
+const logger = console;
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
@@ -78,6 +79,8 @@ export async function endDrag(
 }
 
 export async function getDragSession(): Promise<DragSession | null> {
+logger.debug('>>> Entering getDragSession()');
+logger.debug('<<< Exiting getDragSession()');
   return await invoke('get_drag_session');
 }
 

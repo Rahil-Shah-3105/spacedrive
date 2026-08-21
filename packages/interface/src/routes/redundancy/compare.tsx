@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowsLeftRight, ShieldCheck } from "@phosphor-icons/react";
 import { CircleButton } from "@spacedrive/primitives";
 import type { SearchFilters } from "@sd/ts-client";
+const logger = console;
 import { TopBarPortal, TopBarItem } from "../../TopBar";
 import { useLibraryQuery } from "../../contexts/SpacedriveContext";
 import { ExplorerView, useExplorer } from "../explorer";
@@ -43,6 +44,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function CompareVolumes() {
+	logger.debug('>>> Entering CompareVolumes()');
 	const navigate = useNavigate();
 	const [volumeA, setVolumeA] = useState<string | null>(null);
 	const [volumeB, setVolumeB] = useState<string | null>(null);
@@ -90,6 +92,7 @@ export function CompareVolumes() {
 		}
 	}, [hasBoth, mode, volumeA, volumeB]);
 
+	logger.debug(`CompareVolumes(): filters → ${filters}`);
 	const label = useMemo(() => {
 		if (!hasBoth) return "Compare Volumes";
 		switch (mode) {
@@ -102,6 +105,7 @@ export function CompareVolumes() {
 		}
 	}, [hasBoth, mode, volumeAName, volumeBName]);
 
+	logger.debug(`CompareVolumes(): label → ${label}`);
 	// Sync filtered mode whenever selection changes (only when both selected)
 	useEffect(() => {
 		if (filters) {
@@ -121,6 +125,7 @@ export function CompareVolumes() {
 		setSortBy("size");
 	}, [setSortBy]);
 
+	logger.debug(`CompareVolumes(): didSetSort.current → ${didSetSort.current}`);
 	// Exit filtered mode when leaving the route
 	useEffect(() => {
 		return () => exitFilteredMode();
@@ -141,6 +146,7 @@ export function CompareVolumes() {
 		[navigate, label],
 	);
 
+	logger.debug('<<< Exiting CompareVolumes()');
 	return (
 		<>
 			<TopBarPortal

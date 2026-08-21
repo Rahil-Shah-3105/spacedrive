@@ -1,3 +1,4 @@
+const logger = console;
 import { useState, useRef, useCallback } from "react";
 import { apiClient } from "@spacebot/api-client";
 
@@ -91,6 +92,7 @@ export function useTtsPlayback(): UseTtsPlaybackReturn {
 				source?: AudioBufferSourceNode,
 				analyser?: AnalyserNode,
 			) => {
+				logger.debug(`>>> Entering abandonIfStale(source=${source},analyser=${analyser})`);
 				if (isCurrentRequest()) return false;
 				if (source) {
 					try {
@@ -104,6 +106,7 @@ export function useTtsPlayback(): UseTtsPlaybackReturn {
 				playbackDoneRef.current = null;
 				stopMetering();
 				setState("idle");
+				logger.debug(`<<< Exiting abandonIfStale(source=${source},analyser=${analyser})`);
 				return true;
 			};
 
@@ -144,6 +147,7 @@ export function useTtsPlayback(): UseTtsPlaybackReturn {
 				const dataArray = new Float32Array(analyser.fftSize);
 				const frequencyData = new Uint8Array(analyser.frequencyBinCount);
 				const tick = () => {
+					logger.debug('>>> Entering tick()');
 					if (!analyserRef.current) return;
 					analyser.getFloatTimeDomainData(dataArray);
 					analyser.getByteFrequencyData(frequencyData);
@@ -165,6 +169,7 @@ export function useTtsPlayback(): UseTtsPlaybackReturn {
 					smoothedSpectrumRef.current = nextSpectrum;
 					setSpectrumLevels(nextSpectrum);
 					animationFrameRef.current = requestAnimationFrame(tick);
+					logger.debug('<<< Exiting tick()');
 				};
 				tick();
 				if (abandonIfStale(source, analyser)) return;

@@ -7,35 +7,45 @@ if [ "${CI:-}" = "true" ]; then
 fi
 
 err() {
+echo ">>> Entering err()" >&2
   for _line in "$@"; do
     echo "$_line" >&2
   done
   exit 1
+echo "<<< Exiting err()" >&2
 }
 
 has() {
+echo ">>> Entering has()" >&2
   for prog in "$@"; do
     if ! command -v "$prog" 1>/dev/null 2>&1; then
+	echo "[ERROR] Exception in has(): failed at line ${LINENO}" >&2
       return 1
     fi
   done
+echo "<<< Exiting has()" >&2
 }
 
 sudo() {
+echo ">>> Entering sudo()" >&2
   if [ "$(id -u)" -eq 0 ]; then
     "$@"
   else
     env sudo "$@"
   fi
+echo "<<< Exiting sudo()" >&2
 }
 
 script_failure() {
+echo ">>> Entering script_failure()" >&2
   if [ -n "${1:-}" ]; then
     _line="on line $1"
+	echo "script_failure(): _line → $_line" >&2
   else
     _line="(unknown)"
   fi
   err "An error occurred $_line." "Setup failed."
+echo "<<< Exiting script_failure()" >&2
 }
 
 trap 'script_failure ${LINENO:-}' ERR

@@ -1,6 +1,7 @@
 import { ListBullets, CircleNotch, FunnelSimple, ArrowsOut } from "@phosphor-icons/react";
 import { Popover, usePopover, CircleButton } from "@spacedrive/primitives";
 import clsx from "clsx";
+const logger = console;
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";

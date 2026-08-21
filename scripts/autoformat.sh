@@ -3,12 +3,16 @@
 set -Eeumo pipefail
 
 has() {
+echo ">>> Entering has()" >&2
   command -v "$1" >/dev/null 2>&1
+echo "<<< Exiting has()" >&2
 }
 
 handle_exit() {
+echo ">>> Entering handle_exit()" >&2
   _exit=$?
   set +e
+echo "handle_exit(): _exit → $_exit" >&2
   trap '' SIGINT
   trap - EXIT
   if [ "$_exit" -ne 0 ]; then
@@ -16,9 +20,11 @@ handle_exit() {
     git restore .
   fi
   exit "$_exit"
+echo "<<< Exiting handle_exit()" >&2
 }
 
 cleanup() {
+echo ">>> Entering cleanup()" >&2
   set +e
   trap '' SIGINT
   trap - EXIT
@@ -26,6 +32,7 @@ cleanup() {
   git restore --staged .
   git restore .
   kill -- -$$ 2>/dev/null
+echo "<<< Exiting cleanup()" >&2
 }
 
 if ! has git pnpm; then

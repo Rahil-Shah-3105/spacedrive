@@ -40,6 +40,7 @@ impl FFmpegMetadata {
 
 		#[cfg(feature = "ffmpeg")]
 		{
+			log::debug!("<<< Exiting from_path()");
 			sd_ffmpeg::probe(path)
 				.await
 				.map(Into::into)

@@ -4,15 +4,18 @@ import { useDragOperation } from "../hooks/useDragOperation";
 import { useDropZone } from "../hooks/useDropZone";
 import { useContextMenu } from "@sd/interface";
 import type { DragItem } from "../lib/drag";
+const logger = console;
 
 export function DragDemo() {
 	const [selectedFiles, setSelectedFiles] = useState<string[]>([
 		"/Users/example/Documents/report.pdf",
 		"/Users/example/Pictures/photo.jpg",
 	]);
+	logger.debug('>>> Entering DragDemo()');
 	const [selectedFile, setSelectedFile] = useState<string | null>(null);
 	const [draggingFile, setDraggingFile] = useState<string | null>(null);
 	const dragStartPos = useRef<{ x: number; y: number } | null>(null);
+	logger.debug(`DragDemo(): dragStartPos → ${dragStartPos}`);
 
 	// Context menu for files
 	const contextMenu = useContextMenu({
@@ -77,6 +80,7 @@ export function DragDemo() {
 	const { isHovered, dropZoneProps } = useDropZone({
 		onDrop: (items) => {
 			console.log("Files dropped:", items);
+			logger.debug(`DragDemo(): dragStartPos.current → ${dragStartPos.current}`);
 		},
 		onDragEnter: () => {
 			console.log("Drag entered drop zone");
@@ -87,13 +91,16 @@ export function DragDemo() {
 	});
 
 	const handleMouseDown = (file: string, e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleMouseDown(file=${file},e=${e})`);
 		setDraggingFile(file);
 		dragStartPos.current = { x: e.clientX, y: e.clientY };
+		logger.debug(`<<< Exiting handleMouseDown(file=${file},e=${e})`);
 	};
 
 	const handleMouseMove = async (e: React.MouseEvent) => {
 		if (!draggingFile || !dragStartPos.current || isDragging) return;
 
+		logger.debug(`>>> Entering handleMouseMove(e=${e})`);
 		const distance = Math.sqrt(
 			Math.pow(e.clientX - dragStartPos.current.x, 2) +
 				Math.pow(e.clientY - dragStartPos.current.y, 2),
@@ -119,15 +126,19 @@ export function DragDemo() {
 			} catch (error) {
 				console.error("Failed to start drag:", error);
 				setDraggingFile(null);
+				logger.debug(`<<< Exiting handleMouseMove(e=${e})`);
 			}
 		}
 	};
 
 	const handleMouseUp = () => {
+		logger.debug('>>> Entering handleMouseUp()');
 		setDraggingFile(null);
 		dragStartPos.current = null;
+		logger.debug('<<< Exiting handleMouseUp()');
 	};
 
+	logger.debug('<<< Exiting DragDemo()');
 	return (
 		<div
 			className="p-8 space-y-6 bg-gray-900 text-white min-h-screen"

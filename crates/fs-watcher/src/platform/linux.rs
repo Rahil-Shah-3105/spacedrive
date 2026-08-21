@@ -109,12 +109,15 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_handler_creation() {
+		tracing::debug!(">>> Entering test_handler_creation()");
 		let handler = LinuxHandler::new();
+		tracing::debug!("<<< Exiting test_handler_creation()");
 		assert!(handler.pending_updates.read().await.is_empty());
 	}
 
 	#[tokio::test]
 	async fn test_create_event() {
+		tracing::debug!(">>> Entering test_create_event()");
 		let handler = LinuxHandler::new();
 		let event = RawNotifyEvent {
 			kind: RawEventKind::Create,
@@ -124,11 +127,13 @@ mod tests {
 
 		let events = handler.process(event).await.unwrap();
 		assert_eq!(events.len(), 1);
+		tracing::debug!("<<< Exiting test_create_event()");
 		assert!(events[0].kind.is_create());
 	}
 
 	#[tokio::test]
 	async fn test_remove_event() {
+		tracing::debug!(">>> Entering test_remove_event()");
 		let handler = LinuxHandler::new();
 		let event = RawNotifyEvent {
 			kind: RawEventKind::Remove,
@@ -138,11 +143,13 @@ mod tests {
 
 		let events = handler.process(event).await.unwrap();
 		assert_eq!(events.len(), 1);
+		tracing::debug!("<<< Exiting test_remove_event()");
 		assert!(events[0].kind.is_remove());
 	}
 
 	#[tokio::test]
 	async fn test_rename_event() {
+		tracing::debug!(">>> Entering test_rename_event()");
 		let handler = LinuxHandler::new();
 		let event = RawNotifyEvent {
 			kind: RawEventKind::Rename,
@@ -155,6 +162,7 @@ mod tests {
 
 		let events = handler.process(event).await.unwrap();
 		assert_eq!(events.len(), 1);
+		tracing::debug!("<<< Exiting test_rename_event()");
 		assert!(events[0].kind.is_rename());
 	}
 }

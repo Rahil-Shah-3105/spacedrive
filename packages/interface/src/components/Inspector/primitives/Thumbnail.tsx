@@ -1,4 +1,5 @@
 import clsx from "clsx";
+const logger = console;
 import { File, FileText, Image, FilmStrip, MusicNote, FileCode } from "@phosphor-icons/react";
 
 interface ThumbnailProps {
@@ -10,6 +11,7 @@ interface ThumbnailProps {
 }
 
 const iconForKind = (kind?: string) => {
+logger.debug(`>>> Entering iconForKind(kind=${kind})`);
   if (!kind) return File;
   const k = kind.toLowerCase();
   if (k.includes("image") || ["jpg", "png", "gif", "svg"].includes(k))
@@ -18,6 +20,7 @@ const iconForKind = (kind?: string) => {
   if (k.includes("audio") || ["mp3", "wav", "flac"].includes(k)) return MusicNote;
   if (["js", "ts", "tsx", "jsx", "py", "rs"].includes(k)) return FileCode;
   if (["pdf", "txt", "md"].includes(k)) return FileText;
+logger.debug(`<<< Exiting iconForKind(kind=${kind})`);
   return File;
 };
 

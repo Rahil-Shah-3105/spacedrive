@@ -1,3 +1,4 @@
+const logger = console;
 import { FolderPlus, Copy } from "@phosphor-icons/react";
 import { useContextMenu } from "../../../hooks/useContextMenu";
 import { useLibraryMutation } from "../../../contexts/SpacedriveContext";
@@ -6,11 +7,16 @@ import { useClipboard } from "../../../hooks/useClipboard";
 import { useFileOperationDialog } from "../../../components/modals/FileOperationModal";
 
 export function useEmptySpaceContextMenu() {
+	logger.debug('>>> Entering useEmptySpaceContextMenu()');
 	const { currentPath } = useExplorer();
 	const createFolder = useLibraryMutation("files.createFolder");
+	logger.debug(`useEmptySpaceContextMenu(): createFolder → ${createFolder}`);
 	const clipboard = useClipboard();
+	logger.debug(`useEmptySpaceContextMenu(): clipboard → ${clipboard}`);
 	const openFileOperation = useFileOperationDialog();
 
+	logger.debug(`useEmptySpaceContextMenu(): openFileOperation → ${openFileOperation}`);
+	logger.debug('<<< Exiting useEmptySpaceContextMenu()');
 	return useContextMenu({
 		items: [
 			{

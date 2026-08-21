@@ -17,6 +17,7 @@ import {
 } from "@spacedrive/primitives";
 import { queryClient } from "@sd/ts-client/hooks";
 import type { Event } from "@sd/ts-client";
+const logger = console;
 import { useCoreMutation, useSpacedriveClient } from "../../contexts/SpacedriveContext";
 import { usePlatform } from "../../contexts/PlatformContext";
 
@@ -53,18 +54,25 @@ export function useCreateLibraryDialog(
 }
 
 function CreateLibraryDialog(props: CreateLibraryDialogProps) {
+	logger.debug(`>>> Entering CreateLibraryDialog(props=${props})`);
 	const dialog = useDialog(props);
 	const client = useSpacedriveClient();
+	logger.debug(`CreateLibraryDialog(props=${props}): dialog → ${dialog}`);
+	logger.debug(`CreateLibraryDialog(props=${props}): client → ${client}`);
 	const platform = usePlatform();
 
+	logger.debug(`CreateLibraryDialog(props=${props}): platform → ${platform}`);
 	const [step, setStep] = useState<DialogStep>("form");
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
 	const createLibrary = useCoreMutation("libraries.create");
+	logger.debug(`CreateLibraryDialog(props=${props}): createLibrary → ${createLibrary}`);
 
 	// Track unsubscribe function and pending library ID in refs
 	const unsubscribeRef = useRef<(() => void) | null>(null);
+	logger.debug(`CreateLibraryDialog(props=${props}): unsubscribeRef → ${unsubscribeRef}`);
 	const pendingLibraryIdRef = useRef<string | null>(null);
+	logger.debug(`CreateLibraryDialog(props=${props}): pendingLibraryIdRef → ${pendingLibraryIdRef}`);
 	// Buffer to store events received before we know the library ID
 	const receivedEventsRef = useRef<Array<{ id: string; name: string; path: string }>>([]);
 
@@ -75,8 +83,10 @@ function CreateLibraryDialog(props: CreateLibraryDialogProps) {
 		},
 	});
 
+	logger.debug(`CreateLibraryDialog(props=${props}): receivedEventsRef → ${receivedEventsRef}`);
 	// Clean up subscription on unmount
 	useEffect(() => {
+		logger.debug(`CreateLibraryDialog(props=${props}): form → ${form}`);
 		return () => {
 			if (unsubscribeRef.current) {
 				unsubscribeRef.current();
@@ -85,7 +95,9 @@ function CreateLibraryDialog(props: CreateLibraryDialogProps) {
 		};
 	}, []);
 
+	logger.debug(`CreateLibraryDialog(props=${props}): unsubscribeRef.current → ${unsubscribeRef.current}`);
 	const handleBrowse = async () => {
+		logger.debug('>>> Entering handleBrowse()');
 		if (!platform.openDirectoryPickerDialog) {
 			console.error("Directory picker not available on this platform");
 			return;
@@ -99,6 +111,7 @@ function CreateLibraryDialog(props: CreateLibraryDialogProps) {
 		if (selected && typeof selected === "string") {
 			form.setValue("path", selected);
 		}
+		logger.debug('<<< Exiting handleBrowse()');
 	};
 
 	const onSubmit = form.handleSubmit(async (data) => {
@@ -199,12 +212,15 @@ function CreateLibraryDialog(props: CreateLibraryDialogProps) {
 			if (unsubscribeRef.current) {
 				unsubscribeRef.current();
 				unsubscribeRef.current = null;
+				logger.debug(`CreateLibraryDialog(props=${props}): pendingLibraryIdRef.current → ${pendingLibraryIdRef.current}`);
 			}
 		}
 	});
 
+	logger.debug(`CreateLibraryDialog(props=${props}): onSubmit → ${onSubmit}`);
 	// Creating state
 	if (step === "creating") {
+		logger.debug(`CreateLibraryDialog(props=${props}): receivedEventsRef.current → ${receivedEventsRef.current}`);
 		return (
 			<Dialog
 				dialog={dialog}
@@ -356,4 +372,5 @@ function CreateLibraryDialog(props: CreateLibraryDialogProps) {
 			</div>
 		</Dialog>
 	);
+	logger.debug(`<<< Exiting CreateLibraryDialog(props=${props})`);
 }

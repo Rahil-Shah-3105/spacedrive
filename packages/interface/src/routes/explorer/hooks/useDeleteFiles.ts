@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useLibraryMutation } from "../../../contexts/SpacedriveContext";
 
 /**
@@ -7,11 +8,14 @@ import { useLibraryMutation } from "../../../contexts/SpacedriveContext";
  * Used by both useExplorerKeyboard (DEL key) and useFileContextMenu.
  */
 export function useDeleteFiles() {
+	logger.debug('>>> Entering useDeleteFiles()');
 	const mutation = useLibraryMutation("files.delete");
 
 	const deleteFiles = useCallback(
 		async (files: File[], permanent: boolean) => {
 			if (files.length === 0) return false;
+			logger.debug(`useDeleteFiles(): mutation → ${mutation}`);
+			logger.debug(`useDeleteFiles: deleteFiles → ${deleteFiles}`);
 			if (files.some((f) => !f.sd_path)) return false;
 			if (mutation.isPending) return false;
 
@@ -40,5 +44,6 @@ export function useDeleteFiles() {
 		[mutation],
 	);
 
+	logger.debug('<<< Exiting useDeleteFiles()');
 	return { deleteFiles, isPending: mutation.isPending };
 }

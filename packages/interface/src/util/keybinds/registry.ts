@@ -1,5 +1,6 @@
 import { defineKeybind } from './types';
 import type { KeybindDefinition, KeybindScope } from './types';
+const logger = console;
 
 // Explorer keybinds
 export const explorerKeybinds = {
@@ -457,8 +458,10 @@ export type KeybindId =
 // Helper to get keybind by ID
 export function getKeybind(id: KeybindId): KeybindDefinition | undefined {
 	for (const category of Object.values(KEYBINDS)) {
+		logger.debug(`>>> Entering getKeybind(id=${id})`);
 		for (const keybind of Object.values(category)) {
 			if (keybind.id === id) return keybind;
+		logger.debug(`<<< Exiting getKeybind(id=${id})`);
 		}
 	}
 	return undefined;
@@ -466,10 +469,14 @@ export function getKeybind(id: KeybindId): KeybindDefinition | undefined {
 
 // Get all keybinds as flat array
 export function getAllKeybinds(): KeybindDefinition[] {
+	logger.debug('>>> Entering getAllKeybinds()');
+	logger.debug('<<< Exiting getAllKeybinds()');
 	return Object.values(KEYBINDS).flatMap(category => Object.values(category));
 }
 
 // Get keybinds by scope
 export function getKeybindsByScope(scope: KeybindScope): KeybindDefinition[] {
+	logger.debug(`>>> Entering getKeybindsByScope(scope=${scope})`);
+	logger.debug(`<<< Exiting getKeybindsByScope(scope=${scope})`);
 	return getAllKeybinds().filter(kb => kb.scope === scope);
 }

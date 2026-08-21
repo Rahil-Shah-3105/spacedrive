@@ -31,6 +31,7 @@ import {
 	useSyncPreferencesStore,
 } from "@sd/ts-client";
 import type { Event as CoreEvent } from "@sd/ts-client";
+const logger = console;
 import { useEffect, useState } from "react";
 import { DragOverlay } from "./routes/DragOverlay";
 import { ContextMenuWindow } from "./routes/ContextMenuWindow";
@@ -41,8 +42,10 @@ import { initializeContextMenuHandler } from "./contextMenu";
 import { initializeKeybindGlobal } from "./keybinds";
 
 function getInitialRoute() {
+	logger.debug('>>> Entering getInitialRoute()');
 	const label = getCurrentWebviewWindow().label;
 
+	logger.debug(`getInitialRoute(): label → ${label}`);
 	if (label === "floating-controls") return "/floating-controls";
 	if (label.startsWith("drag-overlay")) return "/drag-overlay";
 	if (label.startsWith("context-menu")) return "/contextmenu";
@@ -55,10 +58,12 @@ function getInitialRoute() {
 	if (label.startsWith("spacebot")) return "/spacebot";
 	if (label.startsWith("voice-overlay")) return "/voice-overlay";
 
+	logger.debug('<<< Exiting getInitialRoute()');
 	return "/";
 }
 
 function App() {
+	logger.debug('>>> Entering App()');
 	const [client, setClient] = useState<SpacedriveClient | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [route, setRoute] = useState<string>(getInitialRoute);
@@ -87,9 +92,11 @@ function App() {
 		// Prevent default browser context menu globally (except in context menu windows)
 		if (!label.startsWith("context-menu")) {
 			const preventContextMenu = (e: Event) => {
+				logger.debug(`>>> Entering preventContextMenu(e=${e})`);
 				// Default behavior: prevent browser context menu
 				// React's onContextMenu handlers can override this with their own preventDefault
 				e.preventDefault();
+				logger.debug(`<<< Exiting preventContextMenu(e=${e})`);
 			};
 			document.addEventListener("contextmenu", preventContextMenu, {
 				capture: false,
@@ -192,6 +199,7 @@ function App() {
 		};
 	}, []);
 
+	logger.error('Exception in App():', (err as Error).message, err);
 	// Routes that don't need the client
 	if (route === "/floating-controls") {
 		return <FloatingControls />;
@@ -359,6 +367,7 @@ function App() {
 	}
 
 	if (route === "/voice-overlay") {
+	logger.debug('<<< Exiting App()');
 		return (
 			<PlatformProvider platform={platform}>
 				<VoiceOverlay />

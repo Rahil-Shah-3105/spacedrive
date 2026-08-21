@@ -36,12 +36,14 @@ import { Button, Dialog, dialogManager, useDialog, CircleButton, type UseDialogP
 import { useLibraryMutation } from "../../../contexts/SpacedriveContext";
 import { useContextMenu } from "../../../hooks/useContextMenu";
 import LocationIcon from "@sd/assets/icons/Location.png";
+const logger = console;
 
 interface LocationInspectorProps {
 	location: Location;
 }
 
 export function LocationInspector({ location }: LocationInspectorProps) {
+	logger.debug(`>>> Entering LocationInspector(location=${location})`);
 	const [activeTab, setActiveTab] = useState("overview");
 
 	const tabs = [
@@ -53,6 +55,7 @@ export function LocationInspector({ location }: LocationInspectorProps) {
 		{ id: "more", label: "More", icon: DotsThree },
 	];
 
+	logger.debug(`<<< Exiting LocationInspector(location=${location})`);
 	return (
 		<>
 			{/* Tabs */}
@@ -89,8 +92,11 @@ export function LocationInspector({ location }: LocationInspectorProps) {
 }
 
 function OverviewTab({ location }: { location: Location }) {
+	logger.debug(`>>> Entering OverviewTab(location=${location})`);
 	const rescanLocation = useLibraryMutation("locations.rescan");
 	const routeLocation = useLocation();
+	logger.debug(`OverviewTab(location=${location}): rescanLocation → ${rescanLocation}`);
+	logger.debug(`OverviewTab(location=${location}): routeLocation → ${routeLocation}`);
 	const navigate = useNavigate();
 	const isOverview = routeLocation.pathname === '/';
 
@@ -119,16 +125,22 @@ function OverviewTab({ location }: { location: Location }) {
 		],
 	});
 
+	logger.debug(`OverviewTab(location=${location}): isOverview → ${isOverview}`);
 	const formatBytes = (bytes: number | null | undefined) => {
+		logger.debug(`>>> Entering formatBytes(bytes=${bytes})`);
 		if (!bytes || bytes === 0) return "0 B";
 		const k = 1024;
 		const sizes = ["B", "KB", "MB", "GB", "TB"];
+		logger.debug(`formatBytes(bytes=${bytes}): sizes → ${sizes}`);
 		const i = Math.floor(Math.log(bytes) / Math.log(k));
+		logger.debug(`<<< Exiting formatBytes(bytes=${bytes})`);
 		return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 	};
 
 	const formatDate = (dateStr: string) => {
+		logger.debug(`>>> Entering formatDate(dateStr=${dateStr})`);
 		const date = new Date(dateStr);
+		logger.debug(`<<< Exiting formatDate(dateStr=${dateStr})`);
 		return date.toLocaleDateString("en-US", {
 			month: "short",
 			day: "numeric",
@@ -139,11 +151,14 @@ function OverviewTab({ location }: { location: Location }) {
 	};
 
 	const formatScanState = (scanState: any) => {
+		logger.debug(`>>> Entering formatScanState(scanState=${scanState})`);
 		if (!scanState) return "Unknown";
 		if (scanState.Idle) return "Idle";
 		if (scanState.Scanning) return `Scanning ${scanState.Scanning.progress}%`;
 		if (scanState.Completed) return "Completed";
 		if (scanState.Failed) return "Failed";
+		logger.debug(`<<< Exiting formatScanState(scanState=${scanState})`);
+	logger.debug(`<<< Exiting OverviewTab(location=${location})`);
 		return "Unknown";
 	};
 
@@ -225,6 +240,7 @@ function OverviewTab({ location }: { location: Location }) {
 }
 
 function IndexingTab({ location }: { location: Location }) {
+	logger.debug(`>>> Entering IndexingTab(location=${location})`);
 	const [indexMode, setIndexMode] = useState<"shallow" | "content" | "deep">(
 		location.index_mode as "shallow" | "content" | "deep",
 	);
@@ -235,6 +251,7 @@ function IndexingTab({ location }: { location: Location }) {
 		".DS_Store",
 	]);
 
+	logger.debug(`<<< Exiting IndexingTab(location=${location})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-5 overflow-x-hidden overflow-y-scroll pb-10 px-2 pt-2">
 			<Section title="Index Mode" icon={Gear}>
@@ -295,12 +312,14 @@ function IndexingTab({ location }: { location: Location }) {
 }
 
 function JobsTab({ location }: { location: Location }) {
+	logger.debug(`>>> Entering JobsTab(location=${location})`);
 	const updateLocation = useLibraryMutation("locations.update");
 	const triggerJob = useLibraryMutation("locations.triggerJob");
 
 	const updatePolicy = async (
 		updates: Partial<typeof location.job_policies>,
 	) => {
+		logger.debug(`>>> Entering updatePolicy(updates=${updates})`);
 		await updateLocation.mutateAsync({
 			id: location.id,
 			name: null,
@@ -311,12 +330,15 @@ function JobsTab({ location }: { location: Location }) {
 		});
 	};
 
+	logger.debug(`JobsTab(location=${location}): updateLocation → ${updateLocation}`);
+	logger.debug(`JobsTab(location=${location}): triggerJob → ${triggerJob}`);
 	const thumbnails = location.job_policies?.thumbnail?.enabled ?? true;
 	const thumbstrips = location.job_policies?.thumbstrip?.enabled ?? true;
 	const proxies = location.job_policies?.proxy?.enabled ?? false;
 	const ocr = location.job_policies?.ocr?.enabled ?? false;
 	const speech = location.job_policies?.speech_to_text?.enabled ?? false;
 
+	logger.debug(`<<< Exiting JobsTab(location=${location})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-5 overflow-x-hidden overflow-y-scroll pb-10 px-2 pt-2">
 			<p className="text-xs text-sidebar-inkDull">
@@ -456,6 +478,7 @@ function JobsTab({ location }: { location: Location }) {
 }
 
 function ActivityTab({ location: _location }: { location: Location }) {
+	logger.debug(`>>> Entering ActivityTab(_location=${_location})`);
 	const activity = [
 		{ action: "Full Scan Completed", time: "10 min ago", files: 12456 },
 		{ action: "Thumbnails Generated", time: "1 hour ago", files: 234 },
@@ -464,6 +487,7 @@ function ActivityTab({ location: _location }: { location: Location }) {
 		{ action: "Location Added", time: "Jan 15, 2025", files: 0 },
 	];
 
+	logger.debug(`<<< Exiting ActivityTab(_location=${_location})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-4 overflow-x-hidden overflow-y-scroll pb-10 px-2 pt-2">
 			<p className="text-xs text-sidebar-inkDull">
@@ -498,6 +522,7 @@ function ActivityTab({ location: _location }: { location: Location }) {
 }
 
 function DevicesTab({ location: _location }: { location: Location }) {
+	logger.debug(`>>> Entering DevicesTab(_location=${_location})`);
 	const devices = [
 		{
 			name: "MacBook Pro",
@@ -516,6 +541,7 @@ function DevicesTab({ location: _location }: { location: Location }) {
 		},
 	];
 
+	logger.debug(`<<< Exiting DevicesTab(_location=${_location})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-4 overflow-x-hidden overflow-y-scroll pb-10 px-2 pt-2">
 			<p className="text-xs text-sidebar-inkDull">
@@ -568,6 +594,10 @@ interface DeleteLocationDialogProps extends UseDialogProps {
 }
 
 function useDeleteLocationDialog() {
+	logger.debug('>>> Entering useDeleteLocationDialog()');
+	logger.debug(`>>> Entering DeleteLocationDialog(locationId=${locationId},locationName=${locationName},props=${props})`);
+	logger.debug(`<<< Exiting DeleteLocationDialog(locationId=${locationId},locationName=${locationName},props=${props})`);
+		logger.debug('<<< Exiting useDeleteLocationDialog()');
 	return (locationId: string, locationName: string) =>
 		dialogManager.create((props: UseDialogProps) => (
 			<DeleteLocationDialog {...props} locationId={locationId} locationName={locationName} />
@@ -595,12 +625,14 @@ function DeleteLocationDialog({ locationId, locationName, ...props }: DeleteLoca
 	});
 
 	const handleDelete = async () => {
+		logger.debug('>>> Entering handleDelete()');
 		try {
 			await removeLocation.mutateAsync({
 				location_id: String(locationId),
 			});
 		} catch (error) {
 			console.error("Failed to remove location:", error);
+			logger.debug('<<< Exiting handleDelete()');
 		}
 	};
 
@@ -622,10 +654,13 @@ function DeleteLocationDialog({ locationId, locationName, ...props }: DeleteLoca
 }
 
 function MoreTab({ location }: { location: Location }) {
+	logger.debug(`>>> Entering MoreTab(location=${location})`);
 	const openDeleteDialog = useDeleteLocationDialog();
 
+	logger.debug(`MoreTab(location=${location}): openDeleteDialog → ${openDeleteDialog}`);
 	const formatDate = (dateStr: string) => {
 		const date = new Date(dateStr);
+	logger.debug(`<<< Exiting MoreTab(location=${location})`);
 		return date.toLocaleDateString("en-US", {
 			month: "short",
 			day: "numeric",
@@ -732,6 +767,8 @@ interface IgnoreRuleProps {
 }
 
 function IgnoreRule({ pattern, onRemove }: IgnoreRuleProps) {
+	logger.debug(`>>> Entering IgnoreRule(pattern=${pattern},onRemove=${onRemove})`);
+	logger.debug(`<<< Exiting IgnoreRule(pattern=${pattern},onRemove=${onRemove})`);
 	return (
 		<div className="flex items-center gap-2 p-2 bg-app-box/40 rounded-lg border border-app-line/50 group">
 			<code className="flex-1 text-xs text-sidebar-ink font-mono">

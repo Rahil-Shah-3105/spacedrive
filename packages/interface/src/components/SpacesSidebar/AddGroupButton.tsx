@@ -1,3 +1,4 @@
+const logger = console;
 import { Plus } from '@phosphor-icons/react';
 import { useAddGroupDialog } from './AddGroupModal';
 
@@ -6,8 +7,10 @@ interface AddGroupButtonProps {
 }
 
 export function AddGroupButton({ spaceId }: AddGroupButtonProps) {
+	logger.debug(`>>> Entering AddGroupButton(spaceId=${spaceId})`);
 	const addGroupDialog = useAddGroupDialog;
 
+	logger.debug(`<<< Exiting AddGroupButton(spaceId=${spaceId})`);
 	return (
 		<button
 			onClick={() => addGroupDialog(spaceId)}

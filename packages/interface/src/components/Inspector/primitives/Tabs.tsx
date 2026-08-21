@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import type { Icon } from "@phosphor-icons/react";
+const logger = console;
 import { useState } from "react";
 
 interface Tab {

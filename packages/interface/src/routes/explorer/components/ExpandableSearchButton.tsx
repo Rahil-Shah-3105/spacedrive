@@ -1,3 +1,4 @@
+const logger = console;
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MagnifyingGlass } from "@phosphor-icons/react";
@@ -30,6 +31,7 @@ export function ExpandableSearchButton({
 	// Collapse when clicking outside
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
+			logger.debug(`>>> Entering handleClickOutside(event=${event})`);
 			if (
 				containerRef.current &&
 				!containerRef.current.contains(event.target as Node) &&
@@ -37,6 +39,7 @@ export function ExpandableSearchButton({
 				!value
 			) {
 				setIsExpanded(false);
+				logger.debug(`<<< Exiting handleClickOutside(event=${event})`);
 			}
 		};
 
@@ -50,13 +53,17 @@ export function ExpandableSearchButton({
 
 	// Handle button click
 	const handleButtonClick = () => {
+		logger.debug('>>> Entering handleButtonClick()');
 		setIsExpanded(true);
+		logger.debug('<<< Exiting handleButtonClick()');
 	};
 
 	// Focus input after animation completes
 	const handleAnimationComplete = () => {
+		logger.debug('>>> Entering handleAnimationComplete()');
 		if (isExpanded && inputRef.current) {
 			inputRef.current.focus();
+			logger.debug('<<< Exiting handleAnimationComplete()');
 		}
 	};
 

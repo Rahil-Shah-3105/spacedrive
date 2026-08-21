@@ -22,10 +22,12 @@ pub fn model_impl(_args: TokenStream, input: TokenStream) -> TokenStream {
 			const MODEL_TYPE: &'static str = stringify!(#name);
 
 			fn uuid(&self) -> ::spacedrive_sdk::types::Uuid {
+				log::debug!(">>> Entering uuid()");
 				self.#uuid_field
 			}
 
 			fn search_text(&self) -> String {
+				log::debug!(">>> Entering search_text()");
 				String::new()
 			}
 		}

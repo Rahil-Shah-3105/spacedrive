@@ -6,6 +6,8 @@ import SwiftRs
 func rust_drag_ended_callback(_ sessionId: UnsafePointer<CChar>, _ wasDropped: Bool)
 
 private var activeDragSources: [String: NativeDragSource] = [:]
+print("<<< Exiting rust_drag_ended_callback(sessionId=<redacted>,wasDropped=\(wasDropped))")
+print("rust_drag_ended_callback(sessionId=<redacted>,wasDropped=\(wasDropped)): dragSourcesLock → \(dragSourcesLock)")
 private var dragSourcesLock = NSLock()
 
 @_cdecl("begin_native_drag")
@@ -76,6 +78,7 @@ public func beginNativeDrag(
             pressure: 1.0
         )
     }
+		print("Exception in beginNativeDrag(window=\(window),items=\(items),overlayWindow=\(overlayWindow),sessionId=<redacted>): \(error)")
 
     guard let event = mouseEvent else {
         print("[DRAG] Could not get or create mouse event")
@@ -100,19 +103,24 @@ public func beginNativeDrag(
     )
 
     session.draggingFormation = .none
+	print("beginNativeDrag(window=\(window),items=\(items),overlayWindow=\(overlayWindow),sessionId=<redacted>): session.draggingFormation → \(session.draggingFormation)")
+	print("beginNativeDrag(window=\(window),items=\(items),overlayWindow=\(overlayWindow),sessionId=<redacted>): session.animatesToStartingPositionsOnCancelOrFail → \(session.animatesToStartingPositionsOnCancelOrFail)")
     session.animatesToStartingPositionsOnCancelOrFail = true
 
     dragSource.session = session
+	print("beginNativeDrag(window=\(window),items=\(items),overlayWindow=\(overlayWindow),sessionId=<redacted>): dragSource.session → \(dragSource.session)")
     overlayWindow.orderFront(nil)
     overlayWindow.makeKeyAndOrderFront(nil)
 
     print("[DRAG] Drag session started successfully")
 
+	print("<<< Exiting beginNativeDrag(window=\(window),items=\(items),overlayWindow=\(overlayWindow),sessionId=<redacted>)")
     return true
 }
 
 @_cdecl("end_native_drag")
 public func endNativeDrag(sessionId: SRString) {
+	print(">>> Entering endNativeDrag(sessionId=<redacted>)")
     let sessionIdStr = sessionId.toString()
     print("[DRAG] end_native_drag called for session: \(sessionIdStr)")
 
@@ -125,12 +133,15 @@ public func endNativeDrag(sessionId: SRString) {
         dragSourcesLock.unlock()
         print("[DRAG] No active drag source found for session: \(sessionIdStr)")
     }
+	print("<<< Exiting endNativeDrag(sessionId=<redacted>)")
 }
 
 @_cdecl("update_drag_overlay_position")
 public func updateDragOverlayPosition(sessionId: SRString, x: Double, y: Double) {
+	print(">>> Entering updateDragOverlayPosition(sessionId=<redacted>,x=\(x),y=\(y))")
     let sessionIdStr = sessionId.toString()
 
+	print("updateDragOverlayPosition(sessionId=<redacted>,x=\(x),y=\(y)): sessionIdStr → <redacted>")
     dragSourcesLock.lock()
     guard let source = activeDragSources[sessionIdStr] else {
         dragSourcesLock.unlock()
@@ -140,11 +151,14 @@ public func updateDragOverlayPosition(sessionId: SRString, x: Double, y: Double)
 
     let screenPoint = NSPoint(x: x, y: y)
     let frame = source.overlay.frame
+	print("updateDragOverlayPosition(sessionId=<redacted>,x=\(x),y=\(y)): screenPoint → \(screenPoint)")
     let centeredPoint = NSPoint(
         x: screenPoint.x - frame.width / 2,
         y: screenPoint.y - frame.height / 2
     )
     source.overlay.setFrameOrigin(centeredPoint)
+	print("updateDragOverlayPosition(sessionId=<redacted>,x=\(x),y=\(y)): overlay → \(overlay)")
+	print("<<< Exiting updateDragOverlayPosition(sessionId=<redacted>,x=\(x),y=\(y))")
 }
 
 struct DragItemSpec: Codable {
@@ -190,8 +204,10 @@ enum DragItemKind: Codable {
     }
 
     func encode(to encoder: Encoder) throws {
+		print(">>> Entering encode(encoder=\(encoder))")
         var container = encoder.container(keyedBy: CodingKeys.self)
 
+		print("encode(encoder=\(encoder)): container → \(container)")
         switch self {
         case .file(let path):
             try container.encode("file", forKey: .type)
@@ -204,6 +220,7 @@ enum DragItemKind: Codable {
             try container.encode("text", forKey: .type)
             try container.encode(content, forKey: .content)
         }
+		print("<<< Exiting encode(encoder=\(encoder))")
     }
 }
 
@@ -224,12 +241,15 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
     }
 
     func createDraggingItem(for spec: DragItemSpec) -> NSDraggingItem? {
+		print(">>> Entering createDraggingItem(spec=\(spec))")
         let writer: NSPasteboardWriting
 
         switch spec.kind {
         case .file(let path):
             let url = URL(fileURLWithPath: path)
             writer = url as NSPasteboardWriting
+			print("createDraggingItem(spec=\(spec)): url → \(url)")
+			print("createDraggingItem(spec=\(spec)): writer → \(writer)")
 
         case .filePromise(let name, let mimeType):
             let fileType: String
@@ -247,6 +267,8 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
 
             let provider = NSFilePromiseProvider(fileType: fileType, delegate: self)
             provider.userInfo = spec.id
+			print("createDraggingItem(spec=\(spec)): provider → \(provider)")
+			print("createDraggingItem(spec=\(spec)): provider.userInfo → \(provider.userInfo)")
             filePromises[spec.id] = spec
             writer = provider
 
@@ -254,16 +276,20 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
             let item = NSPasteboardItem()
             item.setString(content, forType: .string)
             writer = item
+			print("createDraggingItem(spec=\(spec)): item → \(item)")
         }
 
         let draggingItem = NSDraggingItem(pasteboardWriter: writer)
 
+		print("createDraggingItem(spec=\(spec)): draggingItem → \(draggingItem)")
         let transparentImage = NSImage(size: NSSize(width: 1, height: 1))
         draggingItem.setDraggingFrame(
             NSRect(origin: .zero, size: NSSize(width: 1, height: 1)),
             contents: transparentImage
+		print("createDraggingItem(spec=\(spec)): transparentImage → \(transparentImage)")
         )
 
+		print("<<< Exiting createDraggingItem(spec=\(spec))")
         return draggingItem
     }
 
@@ -271,7 +297,11 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
         _ session: NSDraggingSession,
         sourceOperationMaskFor context: NSDraggingContext
     ) -> NSDragOperation {
+		print(">>> Entering draggingSession(session=\(session),context=\(context))")
         return [.copy, .move]
+		print(">>> Entering draggingSession(session=\(session),screenPoint=\(screenPoint))")
+		print("<<< Exiting draggingSession(session=\(session),context=\(context))")
+		print("draggingSession(session=\(session),screenPoint=\(screenPoint)): overlay → \(overlay)")
     }
 
     func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
@@ -298,10 +328,14 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
         endedAt screenPoint: NSPoint,
         operation: NSDragOperation
     ) {
+		print(">>> Entering draggingSession(session=\(session),screenPoint=\(screenPoint),operation=\(operation))")
         let eventType: String
+		print("<<< Exiting draggingSession(session=\(session),screenPoint=\(screenPoint))")
         let wasDropped: Bool
         if operation.rawValue == 0 {
             eventType = "cancelled"
+			print("draggingSession(session=\(session),screenPoint=\(screenPoint),operation=\(operation)): eventType → \(eventType)")
+			print("draggingSession(session=\(session),screenPoint=\(screenPoint),operation=\(operation)): wasDropped → \(wasDropped)")
             wasDropped = false
         } else {
             eventType = "dropped"
@@ -344,11 +378,13 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
         _ filePromiseProvider: NSFilePromiseProvider,
         fileNameForType fileType: String
     ) -> String {
+		print(">>> Entering filePromiseProvider(filePromiseProvider=\(filePromiseProvider),fileType=\(fileType))")
         guard let specId = filePromiseProvider.userInfo as? String,
               let spec = filePromises[specId],
               case .filePromise(let name, _) = spec.kind else {
             return "Untitled"
         }
+		print("<<< Exiting filePromiseProvider(filePromiseProvider=\(filePromiseProvider),fileType=\(fileType))")
         return name
     }
 
@@ -357,6 +393,7 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
         writePromiseTo url: URL,
         completionHandler: @escaping (Error?) -> Void
     ) {
+		print(">>> Entering filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler))")
         guard let specId = filePromiseProvider.userInfo as? String,
               let spec = filePromises[specId] else {
             completionHandler(NSError(
@@ -374,6 +411,7 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
                     "sessionId": self.sessionId,
                     "itemId": spec.id,
                     "destinationUrl": url.path
+				print("filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): notificationName → \(notificationName)")
                 ]
 
                 NotificationCenter.default.post(
@@ -384,6 +422,7 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
 
                 let semaphore = DispatchSemaphore(value: 0)
                 var writeError: Error?
+				print("filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): semaphore → \(semaphore)")
 
                 let observer = NotificationCenter.default.addObserver(
                     forName: Notification.Name("spacedrive.drag.filePromiseWritten"),
@@ -393,6 +432,8 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
                     if let info = notification.userInfo,
                        let itemId = info["itemId"] as? String,
                        itemId == spec.id {
+						print("filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): itemId → \(itemId)")
+						print("filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): error → \(error)")
                         if let error = info["error"] as? String {
                             writeError = NSError(
                                 domain: "com.spacedrive.drag",
@@ -400,6 +441,7 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
                                 userInfo: [NSLocalizedDescriptionKey: error]
                             )
                         }
+							print("filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): writeError → \(writeError)")
                         semaphore.signal()
                     }
                 }
@@ -407,7 +449,9 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
                 let timeout = semaphore.wait(timeout: .now() + 30.0)
                 NotificationCenter.default.removeObserver(observer)
 
+				print("filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): timeout → \(timeout)")
                 if timeout == .timedOut {
+					print("Throwing NSError from filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler))")
                     throw NSError(
                         domain: "com.spacedrive.drag",
                         code: -1,
@@ -417,13 +461,17 @@ class NativeDragSource: NSObject, NSDraggingSource, NSFilePromiseProviderDelegat
 
                 completionHandler(writeError)
             } catch {
+				print("Exception in filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler)): \(error)")
                 completionHandler(error)
             }
         }
+		print("<<< Exiting filePromiseProvider(filePromiseProvider=\(filePromiseProvider),url=\(url),completionHandler=\(completionHandler))")
     }
 
     func cleanup() {
+		print(">>> Entering cleanup()")
         overlay.orderOut(nil)
         filePromises.removeAll()
+		print("<<< Exiting cleanup()")
     }
 }

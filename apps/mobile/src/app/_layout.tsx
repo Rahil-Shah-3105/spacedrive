@@ -5,14 +5,19 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SpacedriveProvider } from '../client';
 import { AppResetContext } from '../contexts';
 import '../global.css';
+const logger = console;
 
 export default function RootLayout() {
+logger.debug('>>> Entering RootLayout()');
   const [resetKey, setResetKey] = useState(0);
 
   const resetApp = () => {
+	logger.debug('>>> Entering resetApp()');
     setResetKey((prev) => prev + 1);
+	logger.debug('<<< Exiting resetApp()');
   };
 
+logger.debug('<<< Exiting RootLayout()');
   return (
     <GestureHandlerRootView style={{ flex: 1 }} className="bg-sidebar">
       <SafeAreaProvider>

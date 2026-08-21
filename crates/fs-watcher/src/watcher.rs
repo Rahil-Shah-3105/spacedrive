@@ -94,6 +94,7 @@ impl FsWatcherInner {
 		}
 
 		// Register with notify if we're running
+		let __log_start = std::time::Instant::now();
 		if self.is_running.load(Ordering::SeqCst) {
 			if let Some(watcher) = self.notify_watcher.write().await.as_mut() {
 				let mode = if config.recursive {
@@ -120,6 +121,7 @@ impl FsWatcherInner {
 		);
 
 		debug!("Started watching: {}", path.display());
+		tracing::info!("add_watch(path)={:?}: find query executed in {} ms", path, __log_start.elapsed().as_millis());
 		Ok(())
 	}
 
@@ -154,6 +156,7 @@ impl FsWatcherInner {
 			debug!("Stopped watching: {}", path.display());
 		}
 
+		tracing::info!("release_watch(path)={:?}: find query executed in {} ms", path, __log_start.elapsed().as_millis());
 		Ok(())
 	}
 }
@@ -269,6 +272,7 @@ impl FsWatcher {
 
 	/// Check if the watcher is running
 	pub fn is_running(&self) -> bool {
+		let __log_start = std::time::Instant::now();
 		self.inner.is_running.load(Ordering::SeqCst)
 	}
 
@@ -316,11 +320,13 @@ impl FsWatcher {
 
 	/// Get the number of events received
 	pub fn events_received(&self) -> u64 {
+		let __log_start = std::time::Instant::now();
 		self.inner.events_received.load(Ordering::Relaxed)
 	}
 
 	/// Get the number of events emitted
 	pub fn events_emitted(&self) -> u64 {
+		let __log_start = std::time::Instant::now();
 		self.inner.events_emitted.load(Ordering::Relaxed)
 	}
 
@@ -392,6 +398,7 @@ impl FsWatcher {
 									for event in events {
 										inner.events_emitted.fetch_add(1, Ordering::Relaxed);
 										if let Err(e) = inner.event_tx.send(event) {
+											tracing::error!("Exception in start_event_loop(): (unprintable)");
 											trace!("No event subscribers: {}", e);
 										}
 									}
@@ -424,6 +431,7 @@ impl FsWatcher {
 
 			info!("Event processing loop stopped");
 		});
+	tracing::info!("start_event_loop(): find query executed in {} ms", __log_start.elapsed().as_millis());
 	}
 }
 
@@ -441,23 +449,28 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_watcher_creation() {
+		tracing::debug!(">>> Entering test_watcher_creation()");
 		let watcher = FsWatcher::new(WatcherConfig::default());
+		tracing::debug!("<<< Exiting test_watcher_creation()");
 		assert!(!watcher.is_running());
 	}
 
 	#[tokio::test]
 	async fn test_watcher_start_stop() {
+		tracing::debug!(">>> Entering test_watcher_start_stop()");
 		let watcher = FsWatcher::new(WatcherConfig::default());
 
 		watcher.start().await.unwrap();
 		assert!(watcher.is_running());
 
 		watcher.stop().await.unwrap();
+		tracing::debug!("<<< Exiting test_watcher_start_stop()");
 		assert!(!watcher.is_running());
 	}
 
 	#[tokio::test]
 	async fn test_watch_path() {
+		tracing::debug!(">>> Entering test_watch_path()");
 		let watcher = FsWatcher::new(WatcherConfig::default());
 		watcher.start().await.unwrap();
 
@@ -472,11 +485,13 @@ mod tests {
 		assert_eq!(paths.len(), 1);
 		assert_eq!(paths[0], temp_dir.path());
 
+		tracing::debug!("<<< Exiting test_watch_path()");
 		watcher.stop().await.unwrap();
 	}
 
 	#[tokio::test]
 	async fn test_watch_handle_drops() {
+		tracing::debug!(">>> Entering test_watch_handle_drops()");
 		let watcher = FsWatcher::new(WatcherConfig::default());
 		watcher.start().await.unwrap();
 
@@ -498,11 +513,13 @@ mod tests {
 		let paths = watcher.watched_paths().await;
 		assert_eq!(paths.len(), 0);
 
+		tracing::debug!("<<< Exiting test_watch_handle_drops()");
 		watcher.stop().await.unwrap();
 	}
 
 	#[tokio::test]
 	async fn test_reference_counting() {
+		tracing::debug!(">>> Entering test_reference_counting()");
 		let watcher = FsWatcher::new(WatcherConfig::default());
 		watcher.start().await.unwrap();
 
@@ -536,11 +553,13 @@ mod tests {
 		let paths = watcher.watched_paths().await;
 		assert_eq!(paths.len(), 0);
 
+		tracing::debug!("<<< Exiting test_reference_counting()");
 		watcher.stop().await.unwrap();
 	}
 
 	#[tokio::test]
 	async fn test_file_deletion_events() {
+		tracing::debug!(">>> Entering test_file_deletion_events()");
 		let _ = tracing_subscriber::fmt()
 			.with_env_filter("sd_fs_watcher=debug")
 			.try_init();
@@ -659,11 +678,13 @@ mod tests {
 		watcher.stop().await.unwrap();
 
 		// Cleanup
+		tracing::debug!("<<< Exiting test_file_deletion_events()");
 		let _ = std::fs::remove_dir_all(&test_dir);
 	}
 
 	#[tokio::test]
 	async fn test_file_modify_then_delete() {
+		tracing::debug!(">>> Entering test_file_modify_then_delete()");
 		let _ = tracing_subscriber::fmt()
 			.with_env_filter("sd_fs_watcher=debug")
 			.try_init();
@@ -749,6 +770,7 @@ mod tests {
 							"Ignoring event: {:?} for {}",
 							event.kind,
 							event.path.display()
+						tracing::error!("Exception in test_file_modify_then_delete(): (unprintable)");
 						);
 					}
 					Err(_) => break,
@@ -770,6 +792,7 @@ mod tests {
 		watcher.stop().await.unwrap();
 
 		// Cleanup
+		tracing::debug!("<<< Exiting test_file_modify_then_delete()");
 		let _ = std::fs::remove_dir_all(&test_dir);
 	}
 }

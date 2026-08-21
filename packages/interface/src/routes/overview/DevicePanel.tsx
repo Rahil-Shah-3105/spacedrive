@@ -30,6 +30,7 @@ import {Tooltip, CircleButton} from '@spacedrive/primitives';
 import clsx from 'clsx';
 import {useEffect, useRef, useState} from 'react';
 import Masonry from 'react-masonry-css';
+const logger = console;
 import {JobCard} from '../../components/JobManager/components/JobCard';
 import {useJobsContext} from '../../components/JobManager/hooks/JobsContext';
 import {
@@ -76,6 +77,7 @@ interface DevicePanelProps {
 }
 
 export function DevicePanel({onLocationSelect}: DevicePanelProps = {}) {
+	logger.debug('>>> Entering DevicePanel()');
 	const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
 		null
 	);
@@ -209,6 +211,7 @@ export function DevicePanel({onLocationSelect}: DevicePanelProps = {}) {
 		1000: 1
 	};
 
+	logger.debug('<<< Exiting DevicePanel()');
 	return (
 		<div className="">
 			<Masonry
@@ -276,6 +279,7 @@ interface ConnectionBadgeProps {
 }
 
 function ConnectionBadge({method, online, current, icon: customIcon, color: customColor}: ConnectionBadgeProps) {
+	logger.debug(`>>> Entering ConnectionBadge(icon=${icon})`);
 	const configs: Record<string, ConnectionBadgeConfig> = {
 		LocalNetwork: {
 			label: 'Local',
@@ -307,9 +311,12 @@ function ConnectionBadge({method, online, current, icon: customIcon, color: cust
 
 	const state = current ? 'Current' : online ? method : 'Offline';
 	const config = configs[state];
+	logger.debug(`ConnectionBadge(icon=${icon}): config → ${config}`);
 	const Icon = customIcon || config?.icon || null;
 	const dotColor = customColor || config?.color || 'bg-ink-dull';
+	logger.debug(`ConnectionBadge(icon=${icon}): dotColor → ${dotColor}`);
 
+	logger.debug(`<<< Exiting ConnectionBadge(icon=${icon})`);
 	return (
 		<Tooltip label={config.description}>
 			<div className="flex items-center gap-1.5">
@@ -539,10 +546,12 @@ function LocationsScroller({
 	const [canScrollRight, setCanScrollRight] = useState(false);
 
 	const updateScrollState = () => {
+		logger.debug('>>> Entering updateScrollState()');
 		if (!scrollRef.current) return;
 		const {scrollLeft, scrollWidth, clientWidth} = scrollRef.current;
 		setCanScrollLeft(scrollLeft > 0);
 		setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 1);
+		logger.debug('<<< Exiting updateScrollState()');
 	};
 
 	useEffect(() => {
@@ -552,12 +561,14 @@ function LocationsScroller({
 	}, [locations]);
 
 	const scroll = (direction: 'left' | 'right') => {
+		logger.debug(`>>> Entering scroll(direction=${direction})`);
 		if (!scrollRef.current) return;
 		const scrollAmount = 200;
 		scrollRef.current.scrollBy({
 			left: direction === 'left' ? -scrollAmount : scrollAmount,
 			behavior: 'smooth'
 		});
+		logger.debug(`<<< Exiting scroll(direction=${direction})`);
 	};
 
 	return (

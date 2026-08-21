@@ -1,6 +1,7 @@
 import { useRef, useEffect, type ReactNode } from "react";
 import Selecto from "react-selecto";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useSelection } from "../../SelectionContext";
 import { SELECTABLE_DATA_ATTRIBUTE } from "../../components/DragSelect/utils";
 
@@ -13,17 +14,25 @@ interface DragSelectProps {
 const CHROME_REGEX = /Chrome/;
 
 export function DragSelect({ children, files, scrollRef }: DragSelectProps) {
+	logger.debug(`>>> Entering DragSelect(children=${children},files=${files},scrollRef=${scrollRef})`);
 	const selectoRef = useRef<Selecto>(null);
 	const { setSelectedFiles, selectedFiles } = useSelection();
+	logger.debug(`DragSelect(children=${children},files=${files},scrollRef=${scrollRef}): selectoRef → ${selectoRef}`);
 	const isDragSelecting = useRef(false);
+	logger.debug(`DragSelect: isDragSelecting → ${isDragSelecting}`);
 
 	const isChrome = CHROME_REGEX.test(navigator.userAgent);
+	logger.debug(`DragSelect(children=${children},files=${files},scrollRef=${scrollRef}): isChrome → ${isChrome}`);
 	const isWindows = navigator.platform.toLowerCase().includes("win");
+	logger.debug(`DragSelect(children=${children},files=${files},scrollRef=${scrollRef}): isWindows → ${isWindows}`);
 
 	// Get file from element
 	const getFileFromElement = (element: Element): File | null => {
+		logger.debug(`>>> Entering getFileFromElement(element=${element})`);
 		const fileId = element.getAttribute("data-file-id");
 		if (!fileId) return null;
+		logger.debug(`getFileFromElement(element=${element}): fileId → ${fileId}`);
+		logger.debug(`<<< Exiting getFileFromElement(element=${element})`);
 		return files.find((f) => f.id === fileId) || null;
 	};
 
@@ -34,6 +43,7 @@ export function DragSelect({ children, files, scrollRef }: DragSelectProps) {
 				.map((el) => el.getAttribute("data-file-id"))
 				.filter((id): id is string => id !== null)
 		);
+		logger.debug(`getFilesFromElements(elements=${elements}): fileIds → ${fileIds}`);
 		return files.filter((file) => fileIds.has(file.id));
 	};
 

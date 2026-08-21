@@ -14,6 +14,7 @@ import {
 } from '@sd/ts-client';
 import {Button, CircleButton, Popover, usePopover} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {motion} from 'framer-motion';
 import {useEffect, useState} from 'react';
 import {useExplorer} from '../context';
@@ -109,8 +110,11 @@ function parsePathSegments(sdPath: SdPath): PathSegment[] {
 }
 
 function IndexIndicator({path}: {path: SdPath}) {
+	logger.debug(`>>> Entering IndexIndicator(path=${path})`);
 	const popover = usePopover();
 	const enableIndexing = useLibraryMutation('locations.enable_indexing');
+	logger.debug(`IndexIndicator(path=${path}): popover → ${popover}`);
+	logger.debug(`IndexIndicator(path=${path}): enableIndexing → ${enableIndexing}`);
 	const {clearSelection} = useSelection();
 	const {setInspectorVisible} = useExplorer();
 
@@ -122,6 +126,7 @@ function IndexIndicator({path}: {path: SdPath}) {
 	});
 
 	const locations = (locationsData as any)?.locations ?? [];
+	logger.debug(`IndexIndicator(path=${path}): locations → ${locations}`);
 
 	// Find location that contains this path
 	const matchingLocation = (() => {
@@ -154,6 +159,7 @@ function IndexIndicator({path}: {path: SdPath}) {
 		matchingLocation?.index_mode !== undefined &&
 		matchingLocation.index_mode !== 'none';
 
+	logger.debug(`<<< Exiting IndexIndicator(path=${path})`);
 	return (
 		<Popover.Root open={popover.open} onOpenChange={popover.setOpen}>
 			<Popover.Trigger asChild>
@@ -245,6 +251,7 @@ function IndexIndicator({path}: {path: SdPath}) {
 }
 
 export function PathBar({path, devices, onNavigate}: PathBarProps) {
+	logger.debug(`>>> Entering PathBar(path=${path},devices=${devices},onNavigate=${onNavigate})`);
 	const [isExpanded, setIsExpanded] = useState(false);
 	const [isShiftHeld, setIsShiftHeld] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
@@ -273,24 +280,31 @@ export function PathBar({path, devices, onNavigate}: PathBarProps) {
 	})();
 
 	const handleDeviceClick = () => {
+		logger.debug('>>> Entering handleDeviceClick()');
 		if (deviceInfo.device) {
 			navigateToView('device', deviceInfo.device.id);
+			logger.debug('<<< Exiting handleDeviceClick()');
 		}
 	};
 
 	const enterEditMode = (initialValue: string, asUri: boolean) => {
+		logger.debug(`>>> Entering enterEditMode(initialValue=${initialValue},asUri=${asUri})`);
 		setIsEditing(true);
 		setEditValue(initialValue);
 		setEditingAsUri(asUri);
+		logger.debug(`<<< Exiting enterEditMode(initialValue=${initialValue},asUri=${asUri})`);
 	};
 
 	const exitEditMode = () => {
+		logger.debug('>>> Entering exitEditMode()');
 		setIsEditing(false);
 		setEditValue('');
 		setEditingAsUri(false);
+		logger.debug('<<< Exiting exitEditMode()');
 	};
 
 	const handleContainerClick = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContainerClick(e=${e})`);
 		// Only enter edit mode if clicking the container itself, not buttons/segments
 		if (
 			e.target === e.currentTarget ||
@@ -303,22 +317,27 @@ export function PathBar({path, devices, onNavigate}: PathBarProps) {
 					? path.Physical.path
 					: uri;
 			enterEditMode(valueToEdit, isUriMode);
+			logger.debug(`<<< Exiting handleContainerClick(e=${e})`);
 		}
 	};
 
 	const handleEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+		logger.debug(`>>> Entering handleEditKeyDown(e=${e})`);
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			submitEdit();
 		} else if (e.key === 'Escape') {
 			e.preventDefault();
 			exitEditMode();
+			logger.debug(`<<< Exiting handleEditKeyDown(e=${e})`);
 		}
 	};
 
 	const submitEdit = () => {
+		logger.debug('>>> Entering submitEdit()');
 		const trimmed = editValue.trim();
 		if (!trimmed) {
+			logger.debug(`submitEdit(): trimmed → ${trimmed}`);
 			exitEditMode();
 			return;
 		}
@@ -327,6 +346,7 @@ export function PathBar({path, devices, onNavigate}: PathBarProps) {
 			if (editingAsUri) {
 				// Try to parse as SdPath JSON
 				const parsed = JSON.parse(trimmed) as SdPath;
+				logger.debug(`submitEdit(): parsed → ${parsed}`);
 				onNavigate(parsed);
 			} else {
 				// Parse as file path string
@@ -347,6 +367,7 @@ export function PathBar({path, devices, onNavigate}: PathBarProps) {
 		}
 
 		exitEditMode();
+		logger.debug('<<< Exiting submitEdit()');
 	};
 
 	useEffect(() => {
@@ -387,6 +408,7 @@ export function PathBar({path, devices, onNavigate}: PathBarProps) {
 				? uriWidth
 				: breadcrumbsWidth;
 
+	logger.debug(`<<< Exiting PathBar(path=${path},devices=${devices},onNavigate=${onNavigate})`);
 	return (
 		<div className="flex items-center gap-2">
 			<motion.div

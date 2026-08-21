@@ -133,6 +133,7 @@ pub async fn end_drag(
 		}
 
 		let overlay_label = format!("drag-overlay-{}", session_id);
+		tracing::debug!("end_drag(session_id=<redacted>): overlay_label → {}", overlay_label);
 		if let Some(overlay) = app.get_webview_window(&overlay_label) {
 			tracing::debug!("Closing overlay window: {}", overlay_label);
 			overlay.close().ok();
@@ -146,14 +147,18 @@ pub async fn end_drag(
 
 #[tauri::command]
 pub async fn get_drag_session(app: AppHandle) -> Result<Option<DragSession>, String> {
+	tracing::debug!(">>> Entering get_drag_session()");
 	let coordinator = app.state::<DragCoordinator>();
+	tracing::debug!("<<< Exiting get_drag_session()");
 	Ok(coordinator.current_session())
 }
 
 #[tauri::command]
 pub async fn force_clear_drag_state(app: AppHandle) -> Result<(), String> {
+	tracing::debug!(">>> Entering force_clear_drag_state()");
 	tracing::warn!("force_clear_drag_state called - this should only be used for debugging");
 	let coordinator = app.state::<DragCoordinator>();
 	coordinator.force_clear_state(&app);
+	tracing::debug!("<<< Exiting force_clear_drag_state()");
 	Ok(())
 }

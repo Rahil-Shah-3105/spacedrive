@@ -30,6 +30,7 @@ import type { SdPath } from "../generated/types";
 import invariant from "tiny-invariant";
 import * as v from "valibot";
 import type { Simplify } from "type-fest";
+const logger = console;
 
 // Types
 
@@ -108,7 +109,9 @@ export function useNormalizedQuery<I, O = any, TSelected = O>(
 	// Listen for library changes
 	useEffect(() => {
 		const handleLibraryChange = (newLibraryId: string) => {
+			logger.debug(`>>> Entering handleLibraryChange(newLibraryId=${newLibraryId})`);
 			setLibraryId(newLibraryId);
+			logger.debug(`<<< Exiting handleLibraryChange(newLibraryId=${newLibraryId})`);
 		};
 
 		client.on("library-changed", handleLibraryChange);
@@ -177,6 +180,7 @@ export function useNormalizedQuery<I, O = any, TSelected = O>(
 		const capturedQueryKey = queryKey;
 
 		const handleEvent = (event: Event) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			const isDebug = optionsRef.current.debug;
 			if (isDebug) {
 				console.log(`[useNormalizedQuery] RAW EVENT received:`, typeof event, event);
@@ -200,6 +204,7 @@ export function useNormalizedQuery<I, O = any, TSelected = O>(
 				queryClient,
 				optionsRef.current.debug, // Pass debug flag
 			);
+			logger.debug(`<<< Exiting handleEvent(event=${event})`);
 		};
 
 		if (options.debug) {

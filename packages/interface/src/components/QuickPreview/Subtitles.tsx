@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useServer } from "../../contexts/ServerContext";
 
 interface SubtitleCue {
@@ -163,6 +164,7 @@ export function Subtitles({
 		);
 
 		const updateSubtitle = () => {
+			logger.debug('>>> Entering updateSubtitle()');
 			const currentTime = videoElement.currentTime;
 			const activeCue = cues.find(
 				(cue) =>
@@ -171,6 +173,7 @@ export function Subtitles({
 
 			if (activeCue !== currentCue) {
 				setCurrentCue(activeCue || null);
+				logger.debug('<<< Exiting updateSubtitle()');
 			}
 		};
 

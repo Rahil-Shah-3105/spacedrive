@@ -7,6 +7,7 @@ import LocationIcon from '@sd/assets/icons/Location.png';
 import MobileIcon from '@sd/assets/icons/Mobile.png';
 import StorageIcon from '@sd/assets/icons/Storage.png';
 import TagsIcon from '@sd/assets/icons/Tags.png';
+const logger = console;
 import {CircleButton} from '@spacedrive/primitives';
 import {motion} from 'framer-motion';
 import {useEffect, useRef, useState} from 'react';
@@ -70,10 +71,12 @@ export function HeroStats({
 	const topsRank = getTOPSRank(topsValue);
 
 	const updateScrollState = () => {
+		logger.debug('>>> Entering updateScrollState()');
 		if (!scrollRef.current) return;
 		const {scrollLeft, scrollWidth, clientWidth} = scrollRef.current;
 		setCanScrollLeft(scrollLeft > 0);
 		setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 1);
+		logger.debug('<<< Exiting updateScrollState()');
 	};
 
 	useEffect(() => {
@@ -83,11 +86,13 @@ export function HeroStats({
 	}, []);
 
 	const scroll = (direction: 'left' | 'right') => {
+		logger.debug(`>>> Entering scroll(direction=${direction})`);
 		if (!scrollRef.current) return;
 		// Scroll 4 cards at a time (280px per card + 32px gap)
 		const cardWidth = 280;
 		const gap = 32;
 		const cardsPerPage = 4;
+		logger.debug(`<<< Exiting scroll(direction=${direction})`);
 		const scrollAmount = (cardWidth + gap) * cardsPerPage;
 		scrollRef.current.scrollBy({
 			left: direction === 'left' ? -scrollAmount : scrollAmount,

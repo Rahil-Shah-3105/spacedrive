@@ -12,6 +12,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import clsx from "clsx";
 import QRCode from "qrcode";
+const logger = console;
 import { useCoreMutation, useCoreQuery } from "../../contexts/SpacedriveContext";
 import { sounds } from "@sd/assets/sounds";
 
@@ -22,11 +23,13 @@ interface PairingModalProps {
 }
 
 export function PairingModal({ isOpen, onClose, mode: initialMode = "generate" }: PairingModalProps) {
+logger.debug(`>>> Entering PairingModal(isOpen=${isOpen},onClose=${onClose},initialMode=${initialMode})`);
   const [mode, setMode] = useState<"generate" | "join">(initialMode);
   const [joinCode, setJoinCode] = useState("");
   const [joinNodeId, setJoinNodeId] = useState("");
 
   const generatePairing = useCoreMutation("network.pair.generate");
+logger.debug(`PairingModal(isOpen=${isOpen},onClose=${onClose},initialMode=${initialMode}): generatePairing → ${generatePairing}`);
   const joinPairing = useCoreMutation("network.pair.join");
   const cancelPairing = useCoreMutation("network.pair.cancel");
 
@@ -35,8 +38,10 @@ export function PairingModal({ isOpen, onClose, mode: initialMode = "generate" }
     input: null,
   });
 
+logger.debug(`PairingModal(isOpen=${isOpen},onClose=${onClose},initialMode=${initialMode}): joinPairing → ${joinPairing}`);
   // Poll status when in active pairing
   useEffect(() => {
+	logger.debug(`PairingModal(isOpen=${isOpen},onClose=${onClose},initialMode=${initialMode}): cancelPairing → ${cancelPairing}`);
     if (!isOpen) return;
 
     const interval = setInterval(() => {
@@ -49,18 +54,23 @@ export function PairingModal({ isOpen, onClose, mode: initialMode = "generate" }
   const currentSession = pairingStatus?.sessions?.[0];
 
   const handleGenerate = () => {
+	logger.debug('>>> Entering handleGenerate()');
     generatePairing.mutate({});
+	logger.debug('<<< Exiting handleGenerate()');
   };
 
   const handleJoin = () => {
+	logger.debug('>>> Entering handleJoin()');
     if (!joinCode.trim()) return;
     joinPairing.mutate({
       code: joinCode,
       node_id: joinNodeId.trim() || null,
     });
+	logger.debug('<<< Exiting handleJoin()');
   };
 
   const handleCancel = () => {
+	logger.debug('>>> Entering handleCancel()');
     if (currentSession) {
       cancelPairing.mutate({ session_id: currentSession.id });
     }
@@ -68,21 +78,27 @@ export function PairingModal({ isOpen, onClose, mode: initialMode = "generate" }
     joinPairing.reset();
     setJoinCode("");
     setJoinNodeId("");
+	logger.debug('<<< Exiting handleCancel()');
   };
 
   const handleClose = () => {
+	logger.debug('>>> Entering handleClose()');
     handleCancel();
     onClose();
+	logger.debug('<<< Exiting handleClose()');
   };
 
   const copyCode = () => {
+	logger.debug('>>> Entering copyCode()');
     if (generatePairing.data?.code) {
       navigator.clipboard.writeText(generatePairing.data.code);
+	logger.debug('<<< Exiting copyCode()');
     }
   };
 
   // Check if pairing completed
   const isCompleted = currentSession?.state === "Completed" || joinPairing.isSuccess;
+logger.debug(`PairingModal(isOpen=${isOpen},onClose=${onClose},initialMode=${initialMode}): isCompleted → ${isCompleted}`);
 
   useEffect(() => {
     if (isCompleted) {
@@ -96,6 +112,7 @@ export function PairingModal({ isOpen, onClose, mode: initialMode = "generate" }
 
   if (!isOpen) return null;
 
+logger.debug(`<<< Exiting PairingModal(isOpen=${isOpen},onClose=${onClose},initialMode=${initialMode})`);
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-center justify-center">
@@ -218,8 +235,10 @@ function GenerateMode({
   const state = currentSession?.state;
 
   const copyQRJson = () => {
+	logger.debug('>>> Entering copyQRJson()');
     if (generatePairing.data?.qr_json) {
       navigator.clipboard.writeText(generatePairing.data.qr_json);
+	logger.debug('<<< Exiting copyQRJson()');
     }
   };
 
@@ -549,8 +568,10 @@ function JoinMode({
 
 // QR Code Canvas Component (avoids React version conflicts)
 function QRCodeCanvas({ data, size }: { data: string; size: number }) {
+logger.debug(`>>> Entering QRCodeCanvas(data=${data},size=${size})`);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+logger.debug(`QRCodeCanvas(data=${data},size=${size}): canvasRef → ${canvasRef}`);
   useEffect(() => {
     if (canvasRef.current && data) {
       QRCode.toCanvas(canvasRef.current, data, {
@@ -563,5 +584,6 @@ function QRCodeCanvas({ data, size }: { data: string; size: number }) {
     }
   }, [data, size]);
 
+logger.debug(`<<< Exiting QRCodeCanvas(data=${data},size=${size})`);
   return <canvas ref={canvasRef} />;
 }

@@ -1,3 +1,4 @@
+const logger = console;
 import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
 import { Overview } from "./routes/overview";
 import { ExplorerView } from "./routes/explorer";
@@ -26,6 +27,8 @@ import { ScheduleRoute } from "./Spacebot/routes/ScheduleRoute";
  * Spacebot wrapper component that provides the Spacebot context
  */
 function SpacebotRoutes() {
+	logger.debug('>>> Entering SpacebotRoutes()');
+	logger.debug('<<< Exiting SpacebotRoutes()');
 	return (
 		<SpacebotProvider>
 			<Outlet />

@@ -140,6 +140,8 @@ fn reveal_path(path: &Path) -> Result<(), std::io::Error> {
 		.arg(path)
 		.spawn()?
 		.wait()?;
+	tracing::debug!(">>> Entering reveal_path(path={:?})", path);
+	tracing::debug!("<<< Exiting reveal_path(path={:?})", path);
 	Ok(())
 }
 

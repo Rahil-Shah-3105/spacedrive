@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Sliders } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
 import clsx from "clsx";
+const logger = console;
 import { useExplorer } from "./context";
 import { CircleButton } from "@spacedrive/primitives";
 
@@ -201,6 +202,7 @@ export function ViewSettings({ className, totalFileCount }: ViewSettingsProps) {
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
+	logger.debug(`>>> Entering handleClickOutside(e=${e})`);
       if (
         panelRef.current &&
         buttonRef.current &&
@@ -208,6 +210,7 @@ export function ViewSettings({ className, totalFileCount }: ViewSettingsProps) {
         !buttonRef.current.contains(e.target as Node)
       ) {
         setIsOpen(false);
+		logger.debug(`<<< Exiting handleClickOutside(e=${e})`);
       }
     };
 

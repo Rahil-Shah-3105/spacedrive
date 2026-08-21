@@ -1,3 +1,4 @@
+const logger = console;
 import { useCallback, useEffect, useState } from 'react';
 
 export interface UpdateStatus {
@@ -29,14 +30,19 @@ type DownloadEvent =
 	| { event: 'Finished' };
 
 const isWindows = () => {
+	logger.debug('>>> Entering isWindows()');
+	logger.debug('<<< Exiting isWindows()');
 	return navigator.userAgent.includes('Windows');
 };
 
 const isTauri = () => {
+	logger.debug('>>> Entering isTauri()');
+	logger.debug('<<< Exiting isTauri()');
 	return '__TAURI_INTERNALS__' in window;
 };
 
 export function useAutoUpdater(checkOnMount = false) {
+	logger.debug(`>>> Entering useAutoUpdater(checkOnMount=${checkOnMount})`);
 	const [status, setStatus] = useState<UpdateStatus>({
 		checking: false,
 		available: false,
@@ -48,6 +54,7 @@ export function useAutoUpdater(checkOnMount = false) {
 	const [update, setUpdate] = useState<Update | null>(null);
 
 	const checkForUpdates = useCallback(async () => {
+		logger.debug(`useAutoUpdater: checkForUpdates → ${checkForUpdates}`);
 		if (!isTauri()) {
 			return;
 		}
@@ -90,14 +97,18 @@ export function useAutoUpdater(checkOnMount = false) {
 		}
 	}, []);
 
+	logger.error(`Exception in useAutoUpdater(checkOnMount=${checkOnMount}): ${(error as Error).message}`, error);
 	const downloadAndInstall = async () => {
+		logger.debug('>>> Entering downloadAndInstall()');
 		if (!update || !isTauri()) return;
 
 		try {
 			setStatus((prev) => ({ ...prev, downloading: true, error: undefined }));
 
 			let downloadedBytes = 0;
+			logger.debug(`downloadAndInstall(): downloadedBytes → ${downloadedBytes}`);
 			let totalBytes = 0;
+			logger.debug(`downloadAndInstall(): totalBytes → ${totalBytes}`);
 
 			await update.download((event) => {
 				switch (event.event) {
@@ -134,6 +145,7 @@ export function useAutoUpdater(checkOnMount = false) {
 				}
 			});
 		} catch (error) {
+			logger.debug('<<< Exiting downloadAndInstall()');
 			setStatus((prev) => ({
 				...prev,
 				downloading: false,
@@ -148,6 +160,7 @@ export function useAutoUpdater(checkOnMount = false) {
 	};
 
 	const restartAndInstall = async () => {
+		logger.debug('>>> Entering restartAndInstall()');
 		if (!update || !isTauri()) return;
 
 		try {
@@ -161,6 +174,7 @@ export function useAutoUpdater(checkOnMount = false) {
 				await relaunch();
 			}
 		} catch (error) {
+			logger.debug('<<< Exiting restartAndInstall()');
 			setStatus((prev) => ({
 				...prev,
 				installing: false,
@@ -175,6 +189,7 @@ export function useAutoUpdater(checkOnMount = false) {
 		}
 	}, [checkOnMount, checkForUpdates]);
 
+	logger.debug(`<<< Exiting useAutoUpdater(checkOnMount=${checkOnMount})`);
 	return {
 		status,
 		checkForUpdates,

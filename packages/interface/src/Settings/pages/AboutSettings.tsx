@@ -4,9 +4,12 @@ import Orb from "../../components/Orb";
 import { CircleButton } from "@spacedrive/primitives";
 import { GlobeHemisphereWest, GithubLogo, DiscordLogo } from "@phosphor-icons/react";
 import contributors from "../../contributors.json";
+const logger = console;
 
 export function AboutSettings() {
+logger.debug('>>> Entering AboutSettings()');
 
+logger.debug('<<< Exiting AboutSettings()');
   return (
     <div className="flex flex-col items-center justify-center min-h-[600px]">
       {/* Animated orb with ball */}

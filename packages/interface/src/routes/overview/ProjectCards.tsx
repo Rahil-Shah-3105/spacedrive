@@ -4,6 +4,7 @@ import FolderIcon from "@sd/assets/icons/Folder.png";
 import CodeIcon from "@sd/assets/icons/Code-20.png";
 import DocumentIcon from "@sd/assets/icons/Document.png";
 import ImageIcon from "@sd/assets/icons/Image.png";
+const logger = console;
 
 interface ProjectCardsProps {
 	locations: any[];
@@ -64,8 +65,11 @@ function mockSmartProjects(locations: any[]): SmartProject[] {
 }
 
 export function ProjectCards({ locations }: ProjectCardsProps) {
+	logger.debug(`>>> Entering ProjectCards(locations=${locations})`);
 	const projects = mockSmartProjects(locations);
 
+	logger.debug(`ProjectCards(locations=${locations}): projects → ${projects}`);
+	logger.debug(`<<< Exiting ProjectCards(locations=${locations})`);
 	return (
 		<div className="bg-app-box border border-app-line rounded-xl overflow-hidden">
 			<div className="px-6 py-4 border-b border-app-line flex items-center justify-between">
@@ -108,7 +112,9 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project, index }: ProjectCardProps) {
+logger.debug(`>>> Entering ProjectCard(project=${project},index=${index})`);
 
+	logger.debug(`<<< Exiting ProjectCard(project=${project},index=${index})`);
 	return (
 		<motion.button
 			initial={{ opacity: 0, y: 20 }}

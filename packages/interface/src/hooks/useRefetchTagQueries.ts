@@ -1,3 +1,4 @@
+const logger = console;
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -6,8 +7,11 @@ import { useQueryClient } from "@tanstack/react-query";
  * Used by FileInspector, useFileContextMenu, TagsGroup, TagSelector.
  */
 export function useRefetchTagQueries() {
+	logger.debug('>>> Entering useRefetchTagQueries()');
 	const queryClient = useQueryClient();
 
+	logger.debug(`useRefetchTagQueries(): queryClient → ${queryClient}`);
+	logger.debug('<<< Exiting useRefetchTagQueries()');
 	return useCallback(() => {
 		queryClient.refetchQueries({ queryKey: ["query:files.directory_listing"], exact: false, type: 'all' });
 		queryClient.refetchQueries({ queryKey: ["query:files.by_tag"], exact: false, type: 'all' });

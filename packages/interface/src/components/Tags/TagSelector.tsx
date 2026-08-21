@@ -2,6 +2,7 @@ import {MagnifyingGlass, Plus} from '@phosphor-icons/react';
 import type {Tag} from '@sd/ts-client';
 import {Popover, usePopover} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {useEffect, useState} from 'react';
 import {
 	useLibraryMutation,
@@ -115,6 +116,7 @@ export function TagSelector({
 	};
 
 	const handleCreateTag = async () => {
+		logger.debug('>>> Entering handleCreateTag()');
 		if (!query.trim()) return;
 
 		try {
@@ -143,6 +145,7 @@ export function TagSelector({
 						: null
 			});
 
+			logger.debug(`handleCreateTag(): color → ${color}`);
 			// Construct a Tag object from the result to pass to onSelect
 			// The full tag will be available in the cache shortly via resource events
 			const newTag: Tag = {
@@ -167,11 +170,13 @@ export function TagSelector({
 				created_by_device: result.tag_id // Placeholder
 			};
 
+			logger.debug(`handleCreateTag(): result → ${result}`);
 			onSelect(newTag);
 			setQuery('');
 			onClose?.();
 		} catch (err) {
 			console.error('Failed to create tag:', err);
+			logger.debug('<<< Exiting handleCreateTag()');
 		}
 	};
 

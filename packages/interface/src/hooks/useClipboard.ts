@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { SdPath } from "@sd/ts-client";
+const logger = console;
 
 export interface ClipboardState {
 	operation: "copy" | "cut" | null;
@@ -54,6 +55,7 @@ export const useClipboardStore = create<ClipboardStore>((set, get) => ({
  * Hook to access clipboard state and operations
  */
 export function useClipboard() {
+	logger.debug('>>> Entering useClipboard()');
 	const store = useClipboardStore();
 
 	return {
@@ -66,6 +68,7 @@ export function useClipboard() {
 
 		// Helper to copy files
 		copyFiles: (files: SdPath[], sourcePath: SdPath | null = null) => {
+			logger.debug(`useClipboard(): store → ${store}`);
 			store.setClipboard("copy", files, sourcePath);
 		},
 
@@ -74,4 +77,5 @@ export function useClipboard() {
 			store.setClipboard("cut", files, sourcePath);
 		},
 	};
+	logger.debug('<<< Exiting useClipboard()');
 }

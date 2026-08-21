@@ -20,6 +20,8 @@ pub fn confirm_or_abort(prompt: &str, assume_yes: bool) -> Result<()> {
 	use std::io::{self, Write};
 	let mut stderr = io::stderr();
 	writeln!(stderr, "{} [y/N]: ", prompt)?;
+	let __log_start = std::time::Instant::now();
+	log::info!("confirm_or_abort(prompt,assume_yes)={},{}: database query executed in {} ms", prompt, assume_yes, __log_start.elapsed().as_millis());
 	stderr.flush()?;
 
 	let mut input = String::new();
@@ -45,6 +47,7 @@ pub fn prompt_for_choice(request: ConfirmationRequest) -> Result<usize> {
 	loop {
 		print!("Please select an option (1-{}): ", request.choices.len());
 		io::stdout().flush()?;
+		log::info!("prompt_for_choice(): database query executed in {} ms", __log_start.elapsed().as_millis());
 
 		let mut input = String::new();
 		io::stdin().read_line(&mut input)?;
@@ -76,6 +79,7 @@ pub fn prompt_for_text(prompt: &str, optional: bool) -> Result<Option<String>> {
 			print!("{}: ", prompt);
 		}
 		io::stdout().flush()?;
+		log::info!("prompt_for_text(prompt,optional)={},{}: database query executed in {} ms", prompt, optional, __log_start.elapsed().as_millis());
 
 		let mut input = String::new();
 		io::stdin().read_line(&mut input)?;
@@ -107,6 +111,7 @@ pub fn prompt_for_list(message: &str, choices: &[String]) -> Result<usize> {
 	loop {
 		print!("Select (1-{}): ", choices.len());
 		io::stdout().flush()?;
+		log::info!("prompt_for_list(message,choices)={},{:?}: database query executed in {} ms", message, choices, __log_start.elapsed().as_millis());
 
 		let mut input = String::new();
 		io::stdin().read_line(&mut input)?;

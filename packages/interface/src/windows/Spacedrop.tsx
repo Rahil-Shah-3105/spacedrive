@@ -1,3 +1,4 @@
+const logger = console;
 import { motion } from 'framer-motion';
 import { X, ShareNetwork, Users } from '@phosphor-icons/react';
 import { useState, useMemo } from 'react';
@@ -16,6 +17,7 @@ interface SpacedropProps {
 }
 
 export function Spacedrop({ onClose, people = [] }: SpacedropProps) {
+	logger.debug(`>>> Entering Spacedrop(onClose=${onClose},people=${people})`);
 	const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
 	const [starSpeed, setStarSpeed] = useState(1);
 
@@ -32,12 +34,16 @@ export function Spacedrop({ onClose, people = [] }: SpacedropProps) {
 		[]
 	);
 
+	logger.debug(`Spacedrop: stars → ${stars}`);
 	const handlePersonSelect = (id: string) => {
+		logger.debug(`>>> Entering handlePersonSelect(id=${id})`);
 		setSelectedPerson(id);
 		setStarSpeed(3);
 		setTimeout(() => setStarSpeed(1), 2000);
+		logger.debug(`<<< Exiting handlePersonSelect(id=${id})`);
 	};
 
+	logger.debug(`<<< Exiting Spacedrop(onClose=${onClose},people=${people})`);
 	return (
 		<div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-app-line bg-black">
 			{/* Animated Stars Background */}

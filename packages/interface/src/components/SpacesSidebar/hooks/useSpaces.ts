@@ -3,8 +3,11 @@ import { useSpacedriveClient } from '../../../contexts/SpacedriveContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import type { Event } from '@sd/ts-client';
+const logger = console;
 
 export function useSpaces() {
+	logger.debug('>>> Entering useSpaces()');
+	logger.debug('<<< Exiting useSpaces()');
 	return useNormalizedQuery({
 		query: 'spaces.list',
 		input: null, // Unit struct serializes as null, not {}
@@ -13,8 +16,10 @@ export function useSpaces() {
 }
 
 export function useSpaceLayout(spaceId: string | null) {
+	logger.debug(`>>> Entering useSpaceLayout(spaceId=${spaceId})`);
 	const client = useSpacedriveClient();
 	const queryClient = useQueryClient();
+	logger.debug(`useSpaceLayout(spaceId=${spaceId}): client → ${client}`);
 	const libraryId = client.getCurrentLibraryId();
 
 	const query = useNormalizedQuery({
@@ -25,12 +30,15 @@ export function useSpaceLayout(spaceId: string | null) {
 		enabled: !!spaceId,
 	});
 
+	logger.debug(`useSpaceLayout(spaceId=${spaceId}): queryClient → ${queryClient}`);
 	// Subscribe to space_item deletions to update the layout
 	// (space_item sends its own ResourceDeleted events, separate from space_layout)
 	useEffect(() => {
+		logger.debug(`useSpaceLayout(spaceId=${spaceId}): libraryId → ${libraryId}`);
 		if (!spaceId || !libraryId) return;
 
 		const handleEvent = (event: Event) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			if (typeof event === 'string') return;
 
 			if ('ResourceDeleted' in event) {
@@ -41,6 +49,7 @@ export function useSpaceLayout(spaceId: string | null) {
 
 					// Remove the item from the layout cache
 					const queryKey = ['query:spaces.get_layout', libraryId, { space_id: spaceId }];
+					logger.debug(`handleEvent(event=${event}): queryKey → ${queryKey}`);
 					queryClient.setQueryData(queryKey, (oldData: any) => {
 						if (!oldData) return oldData;
 
@@ -49,6 +58,7 @@ export function useSpaceLayout(spaceId: string | null) {
 							(item: any) => item.id !== resource_id
 						) || [];
 
+						logger.debug(`<<< Exiting handleEvent(event=${event})`);
 						// Remove from groups
 						const updatedGroups = oldData.groups?.map((group: any) => ({
 							...group,
@@ -83,5 +93,6 @@ export function useSpaceLayout(spaceId: string | null) {
 		};
 	}, [client, queryClient, spaceId, libraryId]);
 
+	logger.debug(`<<< Exiting useSpaceLayout(spaceId=${spaceId})`);
 	return query;
 }

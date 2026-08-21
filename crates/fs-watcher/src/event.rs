@@ -209,6 +209,7 @@ mod tests {
 
 	#[test]
 	fn test_event_creation() {
+		log::debug!(">>> Entering test_event_creation()");
 		let path = PathBuf::from("/test/file.txt");
 
 		let event = FsEvent::create(path.clone());
@@ -220,11 +221,13 @@ mod tests {
 		assert!(event.kind.is_modify());
 
 		let event = FsEvent::remove(path.clone());
+		log::debug!("<<< Exiting test_event_creation()");
 		assert!(event.kind.is_remove());
 	}
 
 	#[test]
 	fn test_directory_flag() {
+		log::debug!(">>> Entering test_directory_flag()");
 		let path = PathBuf::from("/test/dir");
 
 		let event = FsEvent::create_dir(path.clone());
@@ -239,11 +242,13 @@ mod tests {
 
 		// Generic create has no flag
 		let event = FsEvent::create(path.clone());
+		log::debug!("<<< Exiting test_directory_flag()");
 		assert!(event.is_dir().is_none());
 	}
 
 	#[test]
 	fn test_rename_event() {
+		log::debug!(">>> Entering test_rename_event()");
 		let from = PathBuf::from("/test/old.txt");
 		let to = PathBuf::from("/test/new.txt");
 
@@ -259,6 +264,7 @@ mod tests {
 
 		// Test rename with directory flag
 		let event = FsEvent::rename_with_dir_flag(from.clone(), to.clone(), true);
+		log::debug!("<<< Exiting test_rename_event()");
 		assert_eq!(event.is_dir(), Some(true));
 	}
 }

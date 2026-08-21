@@ -1,3 +1,4 @@
+const logger = console;
 import {useJobs as useJobsCore, type UseJobsReturn} from '@sd/ts-client';
 // TODO: Add native notifications when jobs complete
 // import * as Notifications from 'expo-notifications';
@@ -10,6 +11,7 @@ import {useJobs as useJobsCore, type UseJobsReturn} from '@sd/ts-client';
 export function useJobs(): UseJobsReturn {
 	const jobs = useJobsCore({
 		onJobCompleted: (jobId, jobType) => {
+			logger.debug('>>> Entering useJobs()');
 			// TODO: Show native notification
 			// Notifications.scheduleNotificationAsync({
 			//   content: {
@@ -17,6 +19,7 @@ export function useJobs(): UseJobsReturn {
 			//     body: `${jobType} finished successfully`,
 			//   },
 			//   trigger: null,
+			logger.debug('<<< Exiting useJobs()');
 			// });
 		},
 		onJobFailed: (jobId) => {

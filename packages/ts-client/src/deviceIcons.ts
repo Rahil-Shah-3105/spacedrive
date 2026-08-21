@@ -8,6 +8,7 @@ import SilverBox from "@sd/assets/icons/SilverBox.png";
 import MiniSilverBox from "@sd/assets/icons/MiniSilverBox.png";
 import PC from "@sd/assets/icons/PC.png";
 import Server from "@sd/assets/icons/Server.png";
+const logger = console;
 
 export type DeviceIcon = string;
 
@@ -22,8 +23,10 @@ export type DeviceIcon = string;
 export function getDeviceIcon(device: LibraryDeviceInfo): DeviceIcon {
 	// Check hardware model first for specific Mac devices
 	if (device.hardware_model) {
+		logger.debug(`>>> Entering getDeviceIcon(device=${device})`);
 		const model = device.hardware_model.toLowerCase();
 
+		logger.debug(`getDeviceIcon(device=${device}): model → ${model}`);
 		// Mac Studio: Mac13,1 Mac13,2 (M1 Max/Ultra 2022), Mac14,13 Mac14,14 (M2 Max/Ultra 2023)
 		// Mac Pro: Mac14,8 (M2 Ultra 2023)
 		if (model.match(/mac1[34],(1|2|8|13|14)/)) {
@@ -70,6 +73,7 @@ export function getDeviceIcon(device: LibraryDeviceInfo): DeviceIcon {
 			model.includes("desktop") ||
 			model.includes("pc")
 		) {
+		logger.debug(`<<< Exiting getDeviceIcon(device=${device})`);
 			return PC;
 		}
 	}
@@ -80,6 +84,7 @@ export function getDeviceIcon(device: LibraryDeviceInfo): DeviceIcon {
 	switch (os) {
 		case "ios":
 			// iOS could be iPad or iPhone, default to tablet for safety
+			logger.debug(`getDeviceIcon(device=${device}): os → ${os}`);
 			return Tablet;
 
 		case "android":

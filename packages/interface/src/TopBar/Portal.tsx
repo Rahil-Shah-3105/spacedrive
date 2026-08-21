@@ -1,3 +1,4 @@
+const logger = console;
 import { PositionContext } from "./Item";
 
 interface TopBarPortalProps {
@@ -7,6 +8,8 @@ interface TopBarPortalProps {
 }
 
 export function TopBarPortal({ left, center, right }: TopBarPortalProps) {
+	logger.debug(`>>> Entering TopBarPortal(left=${left},center=${center},right=${right})`);
+	logger.debug(`<<< Exiting TopBarPortal(left=${left},center=${center},right=${right})`);
 	return (
 		<>
 			{left && (

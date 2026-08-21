@@ -10,6 +10,7 @@ import { useExplorer } from "../../context";
 import { useSelection } from "../../SelectionContext";
 import { useNormalizedQuery } from "../../../../contexts/SpacedriveContext";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { MediaViewItem } from "./MediaViewItem";
 import { DateHeader } from "./DateHeader";
 import { formatDate, getItemDate, normalizeDateToMidnight } from "./utils";
@@ -25,6 +26,7 @@ function isMediaFile(file: File): boolean {
 }
 
 export function MediaView() {
+	logger.debug('>>> Entering MediaView()');
 	const { currentPath, viewSettings, sortBy, setSortBy, setCurrentFiles, mode } =
 		useExplorer();
 	const {
@@ -54,6 +56,7 @@ export function MediaView() {
 
 	// ALL HOOKS MUST BE CALLED BEFORE ANY CONDITIONAL RETURNS
 	const parentRef = useRef<HTMLDivElement>(null);
+	logger.debug(`MediaView(): parentRef → ${parentRef}`);
 	const [containerWidth, setContainerWidth] = useState(0);
 	const [scrollOffset, setScrollOffset] = useState(0);
 
@@ -72,6 +75,7 @@ export function MediaView() {
 		let rafId: number | null = null;
 
 		const updateWidth = () => {
+			logger.debug('>>> Entering updateWidth()');
 			if (rafId) return; // Debounce with requestAnimationFrame
 
 			rafId = requestAnimationFrame(() => {
@@ -80,6 +84,7 @@ export function MediaView() {
 
 				if (newWidth > 0) {
 					setContainerWidth(newWidth);
+					logger.debug('<<< Exiting updateWidth()');
 				}
 			});
 		};
@@ -91,7 +96,9 @@ export function MediaView() {
 
 		// Window resize listener as fallback
 		const handleWindowResize = () => {
+			logger.debug('>>> Entering handleWindowResize()');
 			updateWidth();
+			logger.debug('<<< Exiting handleWindowResize()');
 		};
 
 		resizeObserver.observe(element);
@@ -114,7 +121,9 @@ export function MediaView() {
 		if (!element) return;
 
 		const handleScroll = () => {
+			logger.debug('>>> Entering handleScroll()');
 			setScrollOffset(element.scrollTop);
+			logger.debug('<<< Exiting handleScroll()');
 		};
 
 		element.addEventListener("scroll", handleScroll, { passive: true });
@@ -126,6 +135,7 @@ export function MediaView() {
 	// Get files from centralized hook (handles search mode automatically)
 	const { files: explorerFiles } = useExplorerFiles();
 	const isSearchMode = mode.type === "search";
+	logger.debug(`MediaView(): isSearchMode → ${isSearchMode}`);
 
 	// Query for all media files from current path with descendants (only when NOT in search mode)
 	const mediaQuery = useNormalizedQuery({
@@ -153,6 +163,7 @@ export function MediaView() {
 			return [...explorerFiles.filter(isMediaFile)].reverse();
 		}
 		// Normal mode: use media_listing query
+	logger.debug(`MediaView(): files → ${files}`);
 		return [...(mediaQuery.data?.files || [])].reverse();
 	}, [isSearchMode, explorerFiles, mediaQuery.data?.files]);
 
@@ -249,6 +260,7 @@ export function MediaView() {
 
 	// Calculate row count
 	const rowCount = Math.ceil(files.length / columns);
+	logger.debug(`MediaView(): rowCount → ${rowCount}`);
 
 	// Calculate overscan based on viewport height (3 pages worth for smoother scrolling)
 	const overscanCount = useMemo(() => {
@@ -257,6 +269,7 @@ export function MediaView() {
 		const rowHeight = actualItemSize + gapSize;
 		const rowsPerPage = Math.ceil(viewportHeight / rowHeight);
 		// 3 pages in each direction to reduce flickering
+	logger.debug(`MediaView(): overscanCount → ${overscanCount}`);
 		return Math.max(10, rowsPerPage * 3);
 	}, [actualItemSize, gapSize, containerWidth]);
 
@@ -283,6 +296,7 @@ export function MediaView() {
 	}, [rowCount, rowVirtualizer]);
 
 	const virtualRows = rowVirtualizer.getVirtualItems();
+	logger.debug(`MediaView(): virtualRows → ${virtualRows}`);
 
 	// Calculate date range for visible items
 	const dateRange = useMemo(() => {
@@ -357,6 +371,7 @@ export function MediaView() {
 			return formatDate({ from: firstDate, to: lastDate });
 		}
 
+	logger.debug(`MediaView(): dateRange → ${dateRange}`);
 		return undefined;
 	}, [files, virtualRows, columns, scrollOffset, parentRef]);
 
@@ -383,6 +398,7 @@ export function MediaView() {
 	}
 
 	if (files.length === 0) {
+	logger.debug('<<< Exiting MediaView()');
 		return (
 			<div className="flex flex-col items-center justify-center h-full text-ink-dull gap-2">
 				<div className="text-lg">No media files found</div>

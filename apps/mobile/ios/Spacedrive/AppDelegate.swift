@@ -13,11 +13,16 @@ public class AppDelegate: ExpoAppDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+	print(">>> Entering application(application=\(application),launchOptions=\(launchOptions))")
     let delegate = ReactNativeDelegate()
     let factory = ExpoReactNativeFactory(delegate: delegate)
     delegate.dependencyProvider = RCTAppDependencyProvider()
 
+	print("application(application=\(application),launchOptions=\(launchOptions)): factory → \(factory)")
+	print("application(application=\(application),launchOptions=\(launchOptions)): delegate → \(delegate)")
     reactNativeDelegate = delegate
+	print("application(application=\(application),launchOptions=\(launchOptions)): reactNativeDelegate → \(reactNativeDelegate)")
+	print("application(application=\(application),launchOptions=\(launchOptions)): reactNativeFactory → \(reactNativeFactory)")
     reactNativeFactory = factory
     bindReactNativeFactory(factory)
 
@@ -28,8 +33,11 @@ public class AppDelegate: ExpoAppDelegate {
       in: window,
       launchOptions: launchOptions)
 #endif
+	print("application(application=\(application),launchOptions=\(launchOptions)): window → \(window)")
 
+	print("<<< Exiting application(application=\(application),launchOptions=\(launchOptions))")
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+	print(">>> Entering application(app=\(app),url=\(url),options=\(options))")
   }
 
   // Linking API
@@ -45,6 +53,9 @@ public class AppDelegate: ExpoAppDelegate {
   public override func application(
     _ application: UIApplication,
     continue userActivity: NSUserActivity,
+	print(">>> Entering application(application=\(application),userActivity=\(userActivity),restorationHandler=\(restorationHandler))")
+	print("<<< Exiting application(application=\(application),userActivity=\(userActivity),restorationHandler=\(restorationHandler))")
+	print("application(application=\(application),userActivity=\(userActivity),restorationHandler=\(restorationHandler)): result → \(result)")
     restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
   ) -> Bool {
     let result = RCTLinkingManager.application(application, continue: userActivity, restorationHandler: restorationHandler)
@@ -56,12 +67,16 @@ class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {
   // Extension point for config-plugins
 
   override func sourceURL(for bridge: RCTBridge) -> URL? {
+	print(">>> Entering sourceURL(bridge=\(bridge))")
     // needed to return the correct URL for expo-dev-client.
     bridge.bundleURL ?? bundleURL()
+	print("<<< Exiting sourceURL(bridge=\(bridge))")
   }
 
   override func bundleURL() -> URL? {
+print(">>> Entering bundleURL()")
 #if DEBUG
+	print("<<< Exiting bundleURL()")
     return RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: ".expo/.virtual-metro-entry")
 #else
     return Bundle.main.url(forResource: "main", withExtension: "jsbundle")

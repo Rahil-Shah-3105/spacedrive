@@ -1,4 +1,5 @@
 import React from "react";
+const logger = console;
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { DrawerContentComponentProps } from "@react-navigation/drawer";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,8 +38,10 @@ function SidebarSection({
 }
 
 export function SidebarContent({ navigation }: DrawerContentComponentProps) {
+	logger.debug(`>>> Entering SidebarContent(navigation=${navigation})`);
 	const insets = useSafeAreaInsets();
 	const client = useSpacedriveClient();
+	logger.debug(`SidebarContent(navigation=${navigation}): insets → ${insets}`);
 	const {
 		currentLibraryId,
 		setCurrentLibrary: setStoreLibrary,
@@ -46,21 +49,27 @@ export function SidebarContent({ navigation }: DrawerContentComponentProps) {
 		toggleGroup,
 	} = useSidebarStore();
 
+	logger.debug(`SidebarContent(navigation=${navigation}): client → ${client}`);
 	// Fetch libraries
 	const { data: libraries } = useCoreQuery("libraries.list", { include_stats: false });
 
 	// Handler that syncs library ID to both store and client
 	const handleSelectLibrary = (libraryId: string) => {
+		logger.debug(`>>> Entering handleSelectLibrary(libraryId=${libraryId})`);
 		console.log("[SidebarContent] Selecting library:", libraryId);
 		setStoreLibrary(libraryId);
 		client.setCurrentLibrary(libraryId);
+		logger.debug(`<<< Exiting handleSelectLibrary(libraryId=${libraryId})`);
 	};
 
 	const navigateAndClose = (screen: string) => {
+		logger.debug(`>>> Entering navigateAndClose(screen=${screen})`);
 		navigation.navigate(screen);
 		navigation.closeDrawer();
+		logger.debug(`<<< Exiting navigateAndClose(screen=${screen})`);
 	};
 
+	logger.debug(`<<< Exiting SidebarContent(navigation=${navigation})`);
 	return (
 		<ScrollView
 			className="flex-1 bg-sidebar-box"

@@ -127,6 +127,7 @@ mod tests {
 	use chrono::Utc;
 
 	fn create_test_group(template_id: u64) -> LogGroup {
+		log::debug!(">>> Entering create_test_group(template_id={})", template_id);
 		LogGroup {
 			template_id,
 			count: 1,
@@ -140,6 +141,7 @@ mod tests {
 
 	#[test]
 	fn test_detect_simple_sequence() {
+		log::debug!(">>> Entering test_detect_simple_sequence()");
 		// Pattern: [1, 2] repeating 10 times
 		let mut groups = Vec::new();
 		for _ in 0..10 {
@@ -148,13 +150,16 @@ mod tests {
 		}
 
 		let sequences = detect_sequences(&groups);
+		log::debug!("test_detect_simple_sequence(): sequences → {:?}", sequences);
 		assert!(!sequences.is_empty());
 		assert_eq!(sequences[0].repetitions, 10);
+		log::debug!("<<< Exiting test_detect_simple_sequence()");
 		assert_eq!(sequences[0].template_sequence, vec![1, 2]);
 	}
 
 	#[test]
 	fn test_no_sequence_detected() {
+		log::debug!(">>> Entering test_no_sequence_detected()");
 		// No repeating pattern
 		let groups = vec![
 			create_test_group(1),
@@ -164,13 +169,18 @@ mod tests {
 		];
 
 		let sequences = detect_sequences(&groups);
+		log::debug!("test_no_sequence_detected(): sequences → {:?}", sequences);
+		log::debug!("<<< Exiting test_no_sequence_detected()");
 		assert!(sequences.is_empty()); // < 10 repetitions threshold
 	}
 
 	#[test]
 	fn test_compression_calculation() {
+		log::debug!(">>> Entering test_compression_calculation()");
 		let stats = calculate_compression(10000, 100, &[]);
 		assert_eq!(stats.final_count, 100);
+		log::debug!("test_compression_calculation(): stats → {:?}", stats);
+		log::debug!("<<< Exiting test_compression_calculation()");
 		assert_eq!(stats.compression_ratio, 0.99);
 	}
 }

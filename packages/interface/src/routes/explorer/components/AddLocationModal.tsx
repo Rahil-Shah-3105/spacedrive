@@ -141,25 +141,32 @@ function AddLocationDialog(props: {
 
   // Sync selected jobs with preset when mode changes
   const handleModeChange = (mode: IndexMode) => {
+	logger.debug(`>>> Entering handleModeChange(mode=${mode})`);
     form.setValue("mode", mode);
     // Update selected jobs based on preset
     const presetJobs = jobOptions.filter((j) => j.presets.includes(mode));
     setSelectedJobs(new Set(presetJobs.map((j) => j.id)));
+	logger.debug(`handleModeChange(mode=${mode}): presetJobs → ${presetJobs}`);
   };
 
   const handleSelectSuggested = (path: string, name: string) => {
+	logger.debug(`>>> Entering handleSelectSuggested(path=${path},name=${name})`);
     form.setValue("path", path);
     form.setValue("name", name);
     setStep("settings");
+	logger.debug(`<<< Exiting handleSelectSuggested(path=${path},name=${name})`);
   };
 
   const handleCancel = () => {
+	logger.debug('>>> Entering handleCancel()');
     form.setValue("path", "");
     form.setValue("name", "");
     setStep("picker");
+	logger.debug('<<< Exiting handleCancel()');
   };
 
   const handleBrowse = async () => {
+	logger.debug('>>> Entering handleBrowse()');
     if (!platform.openDirectoryPickerDialog) {
       console.error("Directory picker not available on this platform");
       return;
@@ -174,29 +181,37 @@ function AddLocationDialog(props: {
       form.setValue("path", selected);
       // Auto-populate name with folder name
       const folderName = selected.split("/").pop() || "";
+	logger.debug(`handleBrowse(): folderName → ${folderName}`);
       form.setValue("name", folderName);
       // Move to settings step
       setStep("settings");
     }
+	logger.debug('<<< Exiting handleBrowse()');
   };
 
   const handlePickerKeyDown = (e: React.KeyboardEvent) => {
+	logger.debug(`>>> Entering handlePickerKeyDown(e=${e})`);
     if (e.key === "Enter" && form.watch("path")) {
       e.preventDefault();
       const path = form.watch("path");
+	logger.debug(`handlePickerKeyDown(e=${e}): path → ${path}`);
       const folderName = path.split("/").pop() || "";
+	logger.debug(`handlePickerKeyDown(e=${e}): folderName → ${folderName}`);
       form.setValue("name", folderName);
       setStep("settings");
+	logger.debug(`<<< Exiting handlePickerKeyDown(e=${e})`);
     }
   };
 
   const toggleJob = (jobId: string) => {
+	logger.debug(`>>> Entering toggleJob(jobId=${jobId})`);
     setSelectedJobs((prev) => {
       const next = new Set(prev);
       if (next.has(jobId)) {
         next.delete(jobId);
       } else {
         next.add(jobId);
+		logger.debug(`<<< Exiting toggleJob(jobId=${jobId})`);
       }
       return next;
     });

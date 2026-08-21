@@ -30,6 +30,7 @@ import {getIcon} from '@sd/assets/util';
 import type {File, SdPath} from '@sd/ts-client';
 import {toast} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {LocationMap} from '../LocationMap';
 import {useState} from 'react';
 import {useJobsContext} from '../../../components/JobManager/hooks/JobsContext';
@@ -54,11 +55,13 @@ interface FileInspectorProps {
 }
 
 export function FileInspector({file}: FileInspectorProps) {
+	logger.debug(`>>> Entering FileInspector(file=${file})`);
 	const [activeTab, setActiveTab] = useState('overview');
 	const isDev = import.meta.env.DEV;
 
 	// Extract parent directory for pathScope to enable reactive sidecar updates
 	const getParentPath = (): SdPath | undefined => {
+		logger.debug('>>> Entering getParentPath()');
 		if (!file.sd_path) return undefined;
 
 		if ('Physical' in file.sd_path) {
@@ -77,6 +80,7 @@ export function FileInspector({file}: FileInspectorProps) {
 		if ('Cloud' in file.sd_path) {
 			const fullPath = file.sd_path.Cloud.path;
 			const lastSlash = fullPath.lastIndexOf('/');
+			logger.debug(`getParentPath(): lastSlash → ${lastSlash}`);
 			if (lastSlash === -1) return undefined;
 
 			return {
@@ -87,6 +91,7 @@ export function FileInspector({file}: FileInspectorProps) {
 			};
 		}
 
+		logger.debug('<<< Exiting getParentPath()');
 		return undefined;
 	};
 
@@ -115,6 +120,7 @@ export function FileInspector({file}: FileInspectorProps) {
 		{id: 'details', label: 'More', icon: DotsThree}
 	];
 
+	logger.debug(`<<< Exiting FileInspector(file=${file})`);
 	return (
 		<>
 			{/* Tabs */}
@@ -156,6 +162,7 @@ export function FileInspector({file}: FileInspectorProps) {
 
 // Quick Actions Component - Favorite, Share & Jobs buttons
 function FileQuickActions({file}: {file: File}) {
+	logger.debug(`>>> Entering FileQuickActions(file=${file})`);
 	const platform = usePlatform();
 	// Null in the pop-out inspector window, which has no explorer to overlay.
 	const explorer = useOptionalExplorer();
@@ -177,7 +184,9 @@ function FileQuickActions({file}: {file: File}) {
 
 	// Get physical path for sharing
 	const getPhysicalPath = (): string | null => {
+		logger.debug('>>> Entering getPhysicalPath()');
 		if (file.sd_path && 'Physical' in file.sd_path) {
+		logger.debug('<<< Exiting getPhysicalPath()');
 			return (file.sd_path as {Physical: {path: string}}).Physical.path;
 		}
 		return null;
@@ -187,11 +196,14 @@ function FileQuickActions({file}: {file: File}) {
 	const canShare = !!physicalPath && !!platform.shareFiles;
 
 	const handleFavorite = async () => {
+		logger.debug('>>> Entering handleFavorite()');
 		setIsFavorite(!isFavorite);
+		logger.debug('<<< Exiting handleFavorite()');
 		// TODO: Wire up to metadata.set_favorite mutation when available
 	};
 
 	const handleShare = async () => {
+		logger.debug('>>> Entering handleShare()');
 		if (!physicalPath || !platform.shareFiles) {
 			toast.error({
 				title: 'Cannot Share',
@@ -209,6 +221,7 @@ function FileQuickActions({file}: {file: File}) {
 				body: String(err)
 			});
 		}
+		logger.debug('<<< Exiting handleShare()');
 	};
 
 	// Jobs context menu
@@ -294,6 +307,7 @@ function FileQuickActions({file}: {file: File}) {
 		]
 	});
 
+	logger.debug(`<<< Exiting FileQuickActions(file=${file})`);
 	return (
 		<div className="flex items-center gap-1.5">
 			{/* Quick Preview Button — spacebar isn't available on touch devices */}
@@ -352,6 +366,7 @@ function FileQuickActions({file}: {file: File}) {
 
 // Media Metadata Card Component - iOS Photos style
 function MediaMetadataCard({file}: {file: File}) {
+	logger.debug(`>>> Entering MediaMetadataCard(file=${file})`);
 	const imageData = file.image_media_data;
 	const videoData = file.video_media_data;
 
@@ -359,8 +374,10 @@ function MediaMetadataCard({file}: {file: File}) {
 
 	// Format date/time like iOS: "Monday • Jan 19, 2026 • 08:00"
 	const formatMediaDate = (dateStr: string | null | undefined) => {
+		logger.debug(`>>> Entering formatMediaDate(dateStr=${dateStr})`);
 		if (!dateStr) return null;
 		const date = new Date(dateStr);
+		logger.debug(`formatMediaDate(dateStr=${dateStr}): date → ${date}`);
 		const weekday = date.toLocaleDateString('en-US', {weekday: 'long'});
 		const monthDay = date.toLocaleDateString('en-US', {
 			month: 'short',
@@ -378,6 +395,7 @@ function MediaMetadataCard({file}: {file: File}) {
 	// Calculate megapixels
 	const getMegapixels = (width: number, height: number) => {
 		const mp = (width * height) / 1000000;
+		logger.debug(`getMegapixels(width=${width},height=${height}): mp → ${mp}`);
 		return mp >= 1 ? `${mp.toFixed(1)} MP` : `${(mp * 1000).toFixed(0)} KP`;
 	};
 
@@ -385,6 +403,7 @@ function MediaMetadataCard({file}: {file: File}) {
 	const getFormat = () => {
 		const ext = file.extension?.toUpperCase();
 		if (!ext) return null;
+		logger.debug(`getFormat(): ext → ${ext}`);
 		// Map common extensions to display names
 		const formatMap: Record<string, string> = {
 			HEIC: 'HEIF',
@@ -432,6 +451,7 @@ function MediaMetadataCard({file}: {file: File}) {
 		if (imageData?.aperture) {
 			// Format aperture with ƒ symbol
 			const aperture = imageData.aperture.replace(/^f\/?/i, 'ƒ');
+			logger.debug(`getLensInfo(): aperture → ${aperture}`);
 			if (parts.length > 0) {
 				parts[parts.length - 1] += ` ${aperture}`;
 			} else {
@@ -479,6 +499,7 @@ function MediaMetadataCard({file}: {file: File}) {
 
 		if (imageData.aperture) {
 			const aperture = imageData.aperture.replace(/^f\/?/i, 'ƒ');
+			logger.debug(`getTechSpecs(): aperture → ${aperture}`);
 			specs.push({label: '', value: aperture});
 		}
 
@@ -501,11 +522,13 @@ function MediaMetadataCard({file}: {file: File}) {
 
 		if (videoData.fps_num && videoData.fps_den && videoData.fps_den !== 0) {
 			const fps = Math.round(videoData.fps_num / videoData.fps_den);
+			logger.debug(`getVideoInfo(): fps → ${fps}`);
 			parts.push(`${fps} fps`);
 		}
 
 		if (videoData.bit_rate) {
 			const mbps = (videoData.bit_rate / 1000000).toFixed(1);
+			logger.debug(`getVideoInfo(): mbps → ${mbps}`);
 			parts.push(`${mbps} Mbps`);
 		}
 
@@ -517,7 +540,9 @@ function MediaMetadataCard({file}: {file: File}) {
 		if (!videoData?.duration_seconds) return null;
 		const duration = videoData.duration_seconds;
 		const minutes = Math.floor(duration / 60);
+		logger.debug(`getDuration(): minutes → ${minutes}`);
 		const seconds = Math.floor(duration % 60);
+		logger.debug(`getDuration(): seconds → ${seconds}`);
 		return `${minutes}:${String(seconds).padStart(2, '0')}`;
 	};
 
@@ -534,6 +559,7 @@ function MediaMetadataCard({file}: {file: File}) {
 	const duration = getDuration();
 	const colorProfile = imageData?.color_profile;
 
+	logger.debug(`<<< Exiting MediaMetadataCard(file=${file})`);
 	return (
 		<div className="space-y-3">
 			{/* Date/Time Header */}
@@ -637,8 +663,11 @@ function MediaMetadataCard({file}: {file: File}) {
 }
 
 function OverviewTab({file}: {file: File}) {
+	logger.debug(`>>> Entering OverviewTab(file=${file})`);
 	const formatDate = (dateStr: string) => {
+		logger.debug(`>>> Entering formatDate(dateStr=${dateStr})`);
 		const date = new Date(dateStr);
+		logger.debug(`<<< Exiting formatDate(dateStr=${dateStr})`);
 		return date.toLocaleDateString('en-US', {
 			month: 'short',
 			day: 'numeric',
@@ -648,19 +677,27 @@ function OverviewTab({file}: {file: File}) {
 
 	// Tag mutations — refetch queries on success to update the UI
 	const refetchTagQueries = useRefetchTagQueries();
+	logger.debug(`OverviewTab(file=${file}): refetchTagQueries → ${refetchTagQueries}`);
 	const applyTag = useLibraryMutation('tags.apply', { onSuccess: refetchTagQueries });
+	logger.debug(`OverviewTab(file=${file}): applyTag → ${applyTag}`);
 	const unapplyTag = useLibraryMutation('tags.unapply', { onSuccess: refetchTagQueries });
+	logger.debug(`OverviewTab(file=${file}): unapplyTag → ${unapplyTag}`);
 
 	// AI Processing mutations
 	const extractText = useLibraryMutation('media.ocr.extract');
+	logger.debug(`OverviewTab(file=${file}): extractText → ${extractText}`);
 	const transcribeAudio = useLibraryMutation('media.speech.transcribe');
+	logger.debug(`OverviewTab(file=${file}): transcribeAudio → ${transcribeAudio}`);
 	const generateSplat = useLibraryMutation('media.splat.generate');
 	const regenerateThumbnail = useLibraryMutation(
 		'media.thumbnail.regenerate'
 	);
 	const generateThumbstrip = useLibraryMutation('media.thumbstrip.generate');
+	logger.debug(`OverviewTab(file=${file}): generateSplat → ${generateSplat}`);
+	logger.debug(`OverviewTab(file=${file}): generateThumbstrip → ${generateThumbstrip}`);
 	const generateProxy = useLibraryMutation('media.proxy.generate');
 
+	logger.debug(`OverviewTab(file=${file}): generateProxy → ${generateProxy}`);
 	// Job tracking for long-running operations
 	const {jobs} = useJobsContext();
 	const isSpeechJobRunning = jobs.some(
@@ -671,12 +708,16 @@ function OverviewTab({file}: {file: File}) {
 
 	// Check content kind for available actions
 	const isImage = getContentKind(file) === 'image';
+	logger.debug(`OverviewTab(file=${file}): isImage → ${isImage}`);
 	const isVideo = getContentKind(file) === 'video';
+	logger.debug(`OverviewTab(file=${file}): isVideo → ${isVideo}`);
 	const isAudio = getContentKind(file) === 'audio';
+	logger.debug(`OverviewTab(file=${file}): isAudio → ${isAudio}`);
 	const hasText = file?.content_identity?.text_content;
 	const isEphemeral = !file.content_identity;
 
 	const contentKind = getContentKind(file);
+	logger.debug(`OverviewTab(file=${file}): contentKind → ${contentKind}`);
 	const fileKind =
 		contentKind && contentKind !== 'unknown'
 			? contentKind
@@ -684,6 +725,7 @@ function OverviewTab({file}: {file: File}) {
 				? file.extension || 'File'
 				: file.kind;
 
+	logger.debug(`<<< Exiting OverviewTab(file=${file})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-5 overflow-x-hidden overflow-y-scroll pb-10">
 			{/* Thumbnail */}
@@ -1375,14 +1417,19 @@ function OverviewTab({file}: {file: File}) {
 }
 
 function SidecarsTab({file}: {file: File}) {
+	logger.debug(`>>> Entering SidecarsTab(file=${file})`);
 	const sidecars = file.sidecars || [];
 	const platform = usePlatform();
+	logger.debug(`SidecarsTab(file=${file}): platform → ${platform}`);
 	const {buildSidecarUrl, libraryId} = useServer();
 
 	// Helper to get sidecar URL
 	const getSidecarUrl = (sidecar: any) => {
+		logger.debug(`>>> Entering getSidecarUrl(sidecar=${sidecar})`);
 		if (!file.content_identity) return null;
 
+		logger.debug(`<<< Exiting getSidecarUrl(sidecar=${sidecar})`);
+	logger.debug(`<<< Exiting SidecarsTab(file=${file})`);
 		return buildSidecarUrl(
 			file.content_identity.uuid,
 			sidecar.kind,
@@ -1440,8 +1487,10 @@ function SidecarItem({
 
 	// Get appropriate Spacedrive icon based on sidecar format/kind
 	const getSidecarIcon = () => {
+		logger.debug('>>> Entering getSidecarIcon()');
 		const format = String(sidecar.format).toLowerCase();
 
+		logger.debug(`getSidecarIcon(): format → ${format}`);
 		// PLY files (3D mesh) use Mesh icon
 		if (format === 'ply') {
 			return getIcon('Mesh', true);
@@ -1454,6 +1503,7 @@ function SidecarItem({
 
 		// Thumbs/thumbstrips use Image icon
 		if (sidecar.kind === 'thumb' || sidecar.kind === 'thumbstrip') {
+		logger.debug('<<< Exiting getSidecarIcon()');
 			return getIcon('Image', true);
 		}
 
@@ -1514,9 +1564,11 @@ function SidecarItem({
 	});
 
 	const handleContextMenu = async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContextMenu(e=${e})`);
 		e.preventDefault();
 		e.stopPropagation();
 		await contextMenu.show(e);
+		logger.debug(`<<< Exiting handleContextMenu(e=${e})`);
 	};
 
 	return (
@@ -1586,6 +1638,7 @@ function SidecarItem({
 }
 
 function InstancesTab({file}: {file: File}) {
+	logger.debug(`>>> Entering InstancesTab(file=${file})`);
 	// Query for alternate instances with full File data
 	const instancesQuery = useNormalizedQuery<
 		{entry_uuid: string},
@@ -1598,6 +1651,7 @@ function InstancesTab({file}: {file: File}) {
 	});
 
 	const instances = (instancesQuery.data as {instances: File[]; total_count: number} | undefined)?.instances || [];
+	logger.debug(`InstancesTab(file=${file}): instances → ${instances}`);
 
 	// Query devices to get proper names and icons
 	const devicesQuery = useNormalizedQuery<any, any[]>({
@@ -1632,11 +1686,15 @@ function InstancesTab({file}: {file: File}) {
 	);
 
 	const getDeviceName = (deviceSlug: string) => {
+		logger.debug(`>>> Entering getDeviceName(deviceSlug=${deviceSlug})`);
 		const device = devices.find((d) => d.slug === deviceSlug);
+		logger.debug(`getDeviceName(deviceSlug=${deviceSlug}): device → ${device}`);
 		return device?.name || deviceSlug;
 	};
 
 	const getDeviceInfo = (deviceSlug: string) => {
+		logger.debug(`>>> Entering getDeviceInfo(deviceSlug=${deviceSlug})`);
+		logger.debug(`<<< Exiting getDeviceInfo(deviceSlug=${deviceSlug})`);
 		return devices.find((d) => d.slug === deviceSlug);
 	};
 
@@ -1649,6 +1707,7 @@ function InstancesTab({file}: {file: File}) {
 	}
 
 	if (!file.content_identity) {
+	logger.debug(`<<< Exiting InstancesTab(file=${file})`);
 		return (
 			<div className="no-scrollbar mask-fade-out flex flex-col space-y-4 overflow-x-hidden overflow-y-scroll px-2 pb-10 pt-2">
 				<p className="text-sidebar-inkDull text-xs">
@@ -1714,18 +1773,22 @@ function InstancesTab({file}: {file: File}) {
 }
 
 function InstanceRow({instance}: {instance: File}) {
+	logger.debug(`>>> Entering InstanceRow(instance=${instance})`);
 	const getPathDisplay = (sdPath: typeof instance.sd_path) => {
+		logger.debug(`>>> Entering getPathDisplay(sdPath=${sdPath})`);
 		if ('Physical' in sdPath) {
 			return sdPath.Physical.path;
 		} else if ('Cloud' in sdPath) {
 			return sdPath.Cloud.path;
 		} else {
+			logger.debug(`<<< Exiting getPathDisplay(sdPath=${sdPath})`);
 			return 'Content';
 		}
 	};
 
 	const formatDate = (dateStr: string) => {
 		const date = new Date(dateStr);
+	logger.debug(`<<< Exiting InstanceRow(instance=${instance})`);
 		return date.toLocaleDateString('en-US', {
 			month: 'short',
 			day: 'numeric'
@@ -1803,6 +1866,7 @@ function InstanceRow({instance}: {instance: File}) {
 }
 
 function ChatTab() {
+	logger.debug('>>> Entering ChatTab()');
 	const [message, setMessage] = useState('');
 
 	const messages = [
@@ -1853,6 +1917,7 @@ function ChatTab() {
 		}
 	];
 
+	logger.debug('<<< Exiting ChatTab()');
 	return (
 		<div className="flex h-full flex-col">
 			{/* Messages */}
@@ -1967,6 +2032,7 @@ function ChatTab() {
 }
 
 function ActivityTab() {
+	logger.debug('>>> Entering ActivityTab()');
 	const activity = [
 		{action: 'Synced to NAS', time: '2 min ago', device: 'MacBook Pro'},
 		{action: 'Uploaded to S3', time: '1 hour ago', device: 'MacBook Pro'},
@@ -1979,6 +2045,7 @@ function ActivityTab() {
 		{action: 'Created', time: 'Jan 15, 2025', device: 'iPhone'}
 	];
 
+	logger.debug('<<< Exiting ActivityTab()');
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-4 overflow-x-hidden overflow-y-scroll px-2 pb-10 pt-2">
 			<p className="text-sidebar-inkDull text-xs">
@@ -2010,6 +2077,8 @@ function ActivityTab() {
 }
 
 function DetailsTab({file}: {file: File}) {
+	logger.debug(`>>> Entering DetailsTab(file=${file})`);
+	logger.debug(`<<< Exiting DetailsTab(file=${file})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-5 overflow-x-hidden overflow-y-scroll pb-10">
 			{/* Content Identity */}

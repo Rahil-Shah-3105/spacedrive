@@ -2,6 +2,7 @@ import { Pause, Play, X } from "@phosphor-icons/react";
 import { useState } from "react";
 import clsx from "clsx";
 import type { JobListItem } from "../types";
+const logger = console;
 import { getJobDisplayName, formatDuration, timeAgo } from "../types";
 import { JobStatusIndicator } from "../components/JobStatusIndicator";
 
@@ -13,33 +14,43 @@ interface JobRowProps {
 }
 
 export function JobRow({ job, onPause, onResume, onCancel }: JobRowProps) {
+	logger.debug(`>>> Entering JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel})`);
 	const [isHovered, setIsHovered] = useState(false);
 
 	const displayName = getJobDisplayName(job);
+	logger.debug(`JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): displayName → ${displayName}`);
 	const showActionButton =
 		job.status === "running" || job.status === "paused";
 	const canPause = job.status === "running" && onPause;
+	logger.debug(`JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): canPause → ${canPause}`);
 	const canResume = job.status === "paused" && onResume;
+	logger.debug(`JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): canResume → ${canResume}`);
 	const canCancel = (job.status === "running" || job.status === "paused") && onCancel;
+	logger.debug(`JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): canCancel → ${canCancel}`);
 
 	const handleAction = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleAction(e=${e})`);
 		e.stopPropagation();
 		if (canPause) {
 			onPause(job.id);
 		} else if (canResume) {
 			onResume(job.id);
+			logger.debug(`<<< Exiting handleAction(e=${e})`);
 		}
 	};
 
 	const handleCancel = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleCancel(e=${e})`);
 		e.stopPropagation();
 		if (canCancel) {
 			onCancel(job.id);
+			logger.debug(`<<< Exiting handleCancel(e=${e})`);
 		}
 	};
 
 	// Format progress percentage
 	const progressPercent = Math.round(job.progress * 100);
+	logger.debug(`JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel}): progressPercent → ${progressPercent}`);
 
 	// Get phase and message
 	const phase = job.current_phase;
@@ -54,6 +65,7 @@ export function JobRow({ job, onPause, onResume, onCancel }: JobRowProps) {
 			: Date.now() - new Date(startTime).getTime()
 		: 0;
 
+	logger.debug(`<<< Exiting JobRow(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel})`);
 	return (
 		<div
 			className={clsx(

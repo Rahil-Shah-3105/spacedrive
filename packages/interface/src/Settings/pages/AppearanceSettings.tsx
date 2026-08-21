@@ -3,6 +3,7 @@ import { useCoreQuery, useCoreMutation } from "../../contexts/SpacedriveContext"
 import { useQueryClient } from "@tanstack/react-query";
 import { applyTheme } from "../../hooks/useTheme";
 import clsx from "clsx";
+const logger = console;
 
 interface AppearanceSettingsForm {
   theme: string;
@@ -21,11 +22,13 @@ const THEMES = [
 ] as const;
 
 export function AppearanceSettings() {
+logger.debug('>>> Entering AppearanceSettings()');
   const queryClient = useQueryClient();
   const { data: config } = useCoreQuery({ type: "config.app.get", input: null as any });
   const updateConfig = useCoreMutation("config.app.update", {
     onSuccess: () => {
       queryClient.refetchQueries({ queryKey: ["config.app.get"] });
+	logger.debug(`AppearanceSettings(): queryClient → ${queryClient}`);
     },
   });
 
@@ -36,13 +39,16 @@ export function AppearanceSettings() {
     },
   });
 
+logger.debug(`AppearanceSettings(): form → ${form}`);
   const handleThemeChange = async (themeId: string) => {
+	logger.debug(`>>> Entering handleThemeChange(themeId=${themeId})`);
     form.setValue("theme", themeId);
     applyTheme(themeId);
     await updateConfig.mutateAsync({
       theme: themeId,
       language: form.getValues("language"),
     });
+	logger.debug(`<<< Exiting handleThemeChange(themeId=${themeId})`);
   };
 
   const onSubmit = form.handleSubmit(async (data) => {
@@ -52,6 +58,7 @@ export function AppearanceSettings() {
     });
   });
 
+logger.debug('<<< Exiting AppearanceSettings()');
   return (
     <div className="space-y-6">
       <div>

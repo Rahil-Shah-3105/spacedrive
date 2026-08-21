@@ -16,6 +16,7 @@ import {
 	type UseDialogProps,
 } from "@spacedrive/primitives";
 import type { SdPath, File as FileType } from "@sd/ts-client";
+const logger = console;
 import { useLibraryMutation, useLibraryQuery } from "../../contexts/SpacedriveContext";
 import { File, FileStack } from "../../routes/explorer/File";
 
@@ -35,6 +36,8 @@ type DialogPhase =
 	| { type: "error"; message: string };
 
 export function useFileOperationDialog() {
+	logger.debug('>>> Entering useFileOperationDialog()');
+	logger.debug('<<< Exiting useFileOperationDialog()');
 	return (options: Omit<FileOperationDialogProps, "id">) => {
 		return dialogManager.create((props: UseDialogProps) => (
 			<FileOperationDialog {...(props as FileOperationDialogProps)} {...options} />
@@ -43,13 +46,17 @@ export function useFileOperationDialog() {
 }
 
 function FileOperationDialog(props: FileOperationDialogProps) {
+	logger.debug(`>>> Entering FileOperationDialog(props=${props})`);
 	const dialog = useDialog(props);
 	const form = useForm();
+	logger.debug(`FileOperationDialog(props=${props}): dialog → ${dialog}`);
+	logger.debug(`FileOperationDialog(props=${props}): form → ${form}`);
 	const [phase, setPhase] = useState<DialogPhase>({ type: "form" });
 	const [operation, setOperation] = useState<"copy" | "move">(props.operation);
 	const [conflictResolution, setConflictResolution] = useState<ConflictResolution>("Skip");
 
 	const copyFiles = useLibraryMutation("files.copy");
+	logger.debug(`FileOperationDialog(props=${props}): copyFiles → ${copyFiles}`);
 
 	// Fetch file info for sources (up to 3 for FileStack)
 	const sourcePaths = props.sources.slice(0, 3).map(s =>
@@ -63,6 +70,7 @@ function FileOperationDialog(props: FileOperationDialogProps) {
 		)
 	);
 
+	logger.debug(`FileOperationDialog(props=${props}): sourcePaths → ${sourcePaths}`);
 	const sourceFiles = sourceFileQueries
 		.map(q => q.data)
 		.filter((f): f is FileType => f !== undefined && f !== null);
@@ -82,6 +90,7 @@ function FileOperationDialog(props: FileOperationDialogProps) {
 		if ("Physical" in source && "Physical" in props.destination) {
 			return source.Physical.path === props.destination.Physical.path;
 		}
+	logger.debug(`FileOperationDialog(props=${props}): hasSameSourceDest → ${hasSameSourceDest}`);
 		return false;
 	});
 
@@ -97,6 +106,7 @@ function FileOperationDialog(props: FileOperationDialogProps) {
 	}
 
 	const handleSubmit = async () => {
+		logger.debug('>>> Entering handleSubmit()');
 		try {
 			setPhase({ type: "executing" });
 
@@ -116,6 +126,7 @@ function FileOperationDialog(props: FileOperationDialogProps) {
 			dialogManager.setState(props.id, { open: false });
 			props.onComplete?.();
 		} catch (error) {
+			logger.debug('<<< Exiting handleSubmit()');
 			setPhase({
 				type: "error",
 				message: error instanceof Error ? error.message : "Operation failed",
@@ -123,8 +134,11 @@ function FileOperationDialog(props: FileOperationDialogProps) {
 		}
 	};
 
+	logger.error(`Exception in FileOperationDialog(props=${props}): ${(error as Error).message}`, error);
 	const handleCancel = () => {
+		logger.debug('>>> Entering handleCancel()');
 		dialogManager.setState(props.id, { open: false });
+		logger.debug('<<< Exiting handleCancel()');
 	};
 
 	// Keyboard shortcuts
@@ -374,6 +388,7 @@ function FileOperationDialog(props: FileOperationDialogProps) {
 			</div>
 		</Dialog>
 	);
+	logger.debug(`<<< Exiting FileOperationDialog(props=${props})`);
 }
 
 // Utility functions

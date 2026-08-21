@@ -1,17 +1,24 @@
 import React from "react";
+const logger = console;
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, DrawerActions } from "@react-navigation/native";
 import { Card } from "../../components/primitive";
 
 export function NetworkScreen() {
+	logger.debug('>>> Entering NetworkScreen()');
 	const insets = useSafeAreaInsets();
 	const navigation = useNavigation();
+	logger.debug(`NetworkScreen(): insets → ${insets}`);
+	logger.debug(`NetworkScreen(): navigation → ${navigation}`);
 
 	const openDrawer = () => {
+		logger.debug('>>> Entering openDrawer()');
 		navigation.dispatch(DrawerActions.openDrawer());
+		logger.debug('<<< Exiting openDrawer()');
 	};
 
+	logger.debug('<<< Exiting NetworkScreen()');
 	return (
 		<ScrollView
 			className="flex-1 bg-app"

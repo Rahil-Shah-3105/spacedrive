@@ -9,6 +9,7 @@ import { CaretRight } from "@phosphor-icons/react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import clsx from "clsx";
 import type { ContextMenuItem } from "../hooks/useContextMenu";
+const logger = console;
 
 interface MenuState {
 	items: ContextMenuItem[];
@@ -28,6 +29,7 @@ export function useWebContextMenuController(): WebContextMenuController | null {
 }
 
 export function WebContextMenuProvider({ children }: PropsWithChildren) {
+	logger.debug(`>>> Entering WebContextMenuProvider(children=${children})`);
 	const [state, setState] = useState<MenuState | null>(null);
 
 	const show = useCallback(
@@ -35,13 +37,16 @@ export function WebContextMenuProvider({ children }: PropsWithChildren) {
 			// If a menu is already open, close it first so Radix re-anchors
 			// at the new cursor position on the next tick.
 			setState(null);
+			logger.debug(`WebContextMenuProvider: show → ${show}`);
 			requestAnimationFrame(() => setState({ items, x, y }));
 		},
 		[],
 	);
 
 	const close = useCallback(() => setState(null), []);
+	logger.debug(`WebContextMenuProvider: close → ${close}`);
 
+	logger.debug(`<<< Exiting WebContextMenuProvider(children=${children})`);
 	return (
 		<ControllerContext.Provider value={{ show, close }}>
 			{children}
@@ -89,6 +94,8 @@ function WebContextMenu({
 			</DropdownMenu.Portal>
 		</DropdownMenu.Root>
 	);
+	logger.debug(`>>> Entering renderItems(items=${items})`);
+	logger.debug(`<<< Exiting renderItems(items=${items})`);
 }
 
 function renderItems(items: ContextMenuItem[]) {
@@ -144,7 +151,9 @@ function renderItems(items: ContextMenuItem[]) {
 }
 
 function menuItemClasses(item: ContextMenuItem) {
+	logger.debug(`>>> Entering menuItemClasses(item=${item})`);
 	const variant = item.variant ?? "default";
+	logger.debug(`<<< Exiting menuItemClasses(item=${item})`);
 	return clsx(
 		"mx-1 flex items-center gap-2 rounded-md px-2 py-1 text-sm outline-none",
 		variant === "danger" && "text-status-error",
@@ -157,7 +166,9 @@ function menuItemClasses(item: ContextMenuItem) {
 }
 
 function MenuItemInner({ item }: { item: ContextMenuItem }) {
+	logger.debug(`>>> Entering MenuItemInner(item=${item})`);
 	const Icon = item.icon;
+	logger.debug(`<<< Exiting MenuItemInner(item=${item})`);
 	return (
 		<>
 			{Icon ? <Icon className="size-4 shrink-0" weight="bold" /> : null}

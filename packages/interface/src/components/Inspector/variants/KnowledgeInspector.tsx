@@ -1,6 +1,7 @@
 import { Sparkle, PaperPlaneRight, Paperclip } from "@phosphor-icons/react";
 import { useState } from "react";
 import clsx from "clsx";
+const logger = console;
 
 interface Message {
   id: number;
@@ -10,6 +11,7 @@ interface Message {
 }
 
 export function KnowledgeInspector() {
+logger.debug('>>> Entering KnowledgeInspector()');
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -22,6 +24,7 @@ export function KnowledgeInspector() {
   ]);
 
   const handleSend = () => {
+	logger.debug('>>> Entering handleSend()');
     if (!message.trim()) return;
 
     const newMessage: Message = {
@@ -44,8 +47,10 @@ export function KnowledgeInspector() {
       };
       setMessages((prev) => [...prev, aiResponse]);
     }, 500);
+	logger.debug('<<< Exiting handleSend()');
   };
 
+logger.debug('<<< Exiting KnowledgeInspector()');
   return (
     <div className="flex flex-col h-full">
       {/* Header */}

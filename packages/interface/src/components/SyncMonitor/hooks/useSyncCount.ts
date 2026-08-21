@@ -1,7 +1,9 @@
+const logger = console;
 import { useState, useEffect } from 'react';
 import { useLibraryQuery } from '../../../contexts/SpacedriveContext';
 
 export function useSyncCount() {
+	logger.debug('>>> Entering useSyncCount()');
 	const [onlinePeerCount, setOnlinePeerCount] = useState(0);
 	const [isSyncing, setIsSyncing] = useState(false);
 
@@ -23,5 +25,6 @@ export function useSyncCount() {
 		}
 	}, [data]);
 
+	logger.debug('<<< Exiting useSyncCount()');
 	return { onlinePeerCount, isSyncing };
 }

@@ -1,4 +1,7 @@
+const logger = console;
 export function EmptyView() {
+logger.debug('>>> Entering EmptyView()');
+logger.debug('<<< Exiting EmptyView()');
   return (
     <div className="flex items-center justify-center h-full">
       <div className="text-center">

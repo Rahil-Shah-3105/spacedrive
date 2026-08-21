@@ -6,6 +6,7 @@ import { env } from 'node:process'
 import { promisify } from 'node:util'
 
 import * as semver from 'semver'
+const logger = console;
 
 import { linuxLibs, windowsDLLs } from './shared.mjs'
 
@@ -17,6 +18,7 @@ const __debug = env.NODE_ENV === 'debug'
  * @returns {Promise<string?>}
  */
 export async function tauriUpdaterKey(nativeDeps) {
+	logger.debug(`>>> Entering tauriUpdaterKey(nativeDeps=${nativeDeps})`);
 	if (env.TAURI_SIGNING_PRIVATE_KEY) return null
 
 	// pnpm exec tauri signer generate -w
@@ -30,6 +32,7 @@ export async function tauriUpdaterKey(nativeDeps) {
 
 	let privateKey, publicKey
 	try {
+		logger.debug(`readKeys(): readKeys → ${readKeys}`);
 		;[publicKey, privateKey] = await readKeys()
 		if (!(publicKey && privateKey)) throw new Error('Empty keys')
 	} catch (err) {
@@ -39,13 +42,17 @@ export async function tauriUpdaterKey(nativeDeps) {
 		}
 
 		const quote = os.type() === 'Windows_NT' ? '"' : "'"
+		logger.debug(`tauriUpdaterKey(nativeDeps=${nativeDeps}): quote → ${quote}`);
 		await exec(`pnpm exec tauri signer generate --ci -w ${quote}${privateKeyPath}${quote}`)
 		;[publicKey, privateKey] = await readKeys()
 		if (!(publicKey && privateKey)) throw new Error('Empty keys')
 	}
 
 	env.TAURI_SIGNING_PRIVATE_KEY = privateKey
+	logger.debug(`tauriUpdaterKey(nativeDeps=${nativeDeps}): env.TAURI_SIGNING_PRIVATE_KEY → ${env.TAURI_SIGNING_PRIVATE_KEY}`);
 	env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
+	logger.debug(`tauriUpdaterKey(nativeDeps=${nativeDeps}): env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD → ${env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD}`);
+	logger.debug(`<<< Exiting tauriUpdaterKey(nativeDeps=${nativeDeps})`);
 	return publicKey
 }
 
@@ -57,6 +64,7 @@ export async function tauriUpdaterKey(nativeDeps) {
  * @returns {Promise<string[]>}
  */
 export async function patchTauri(root, nativeDeps, targets, args) {
+	logger.debug(`>>> Entering patchTauri(root=${root},nativeDeps=${nativeDeps},targets=${targets},args=${args})`);
 	if (args.findIndex(e => e === '-c' || e === '--config') !== -1) {
 		throw new Error('Custom tauri build config is not supported.')
 	}
@@ -98,6 +106,7 @@ export async function patchTauri(root, nativeDeps, targets, args) {
 			if (tauriConfig?.bundle?.createUpdaterArtifacts !== false) {
 				const pubKey = await tauriUpdaterKey(nativeDeps)
 				if (pubKey != null) tauriPatch.plugins.updater.pubkey = pubKey
+				logger.debug(`patchTauri(root=${root},nativeDeps=${nativeDeps},targets=${targets},args=${args}): pubKey → ${pubKey}`);
 			}
 			break
 		}
@@ -106,6 +115,7 @@ export async function patchTauri(root, nativeDeps, targets, args) {
 	if (osType === 'Darwin') {
 		// arm64 support was added in macOS 11.0
 		const macOSArm64MinimumVersion = '11.0'
+		logger.debug(`patchTauri(root=${root},nativeDeps=${nativeDeps},targets=${targets},args=${args}): macOSArm64MinimumVersion → ${macOSArm64MinimumVersion}`);
 
 		let macOSMinimumVersion = tauriConfig?.bundle?.macOS?.minimumSystemVersion
 
@@ -128,6 +138,7 @@ export async function patchTauri(root, nativeDeps, targets, args) {
 
 		if (macOSMinimumVersion) {
 			env.MACOSX_DEPLOYMENT_TARGET = macOSMinimumVersion
+			logger.debug(`patchTauri(root=${root},nativeDeps=${nativeDeps},targets=${targets},args=${args}): env.MACOSX_DEPLOYMENT_TARGET → ${env.MACOSX_DEPLOYMENT_TARGET}`);
 			tauriPatch.bundle.macOS.minimumSystemVersion = macOSMinimumVersion
 		} else {
 			throw new Error('No minimum macOS version detected, please review tauri.conf.json')
@@ -137,9 +148,11 @@ export async function patchTauri(root, nativeDeps, targets, args) {
 	const tauriPatchConf = path.join(tauriRoot, 'tauri.conf.patch.json')
 	await fs.writeFile(tauriPatchConf, JSON.stringify(tauriPatch, null, 2))
 
+	logger.debug(`patchTauri(root=${root},nativeDeps=${nativeDeps},targets=${targets},args=${args}): tauriPatchConf → ${tauriPatchConf}`);
 	// Modify args to load patched tauri config
 	args.splice(1, 0, '-c', tauriPatchConf)
 
 	// Files to be removed
+	logger.debug(`<<< Exiting patchTauri(root=${root},nativeDeps=${nativeDeps},targets=${targets},args=${args})`);
 	return [tauriPatchConf]
 }

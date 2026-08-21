@@ -1,11 +1,14 @@
+const logger = console;
 import { useParams } from 'react-router-dom';
 import { ConversationScreen } from '../ConversationScreen';
 import { useSpacebot } from '../SpacebotContext';
 
 export function ConversationRoute() {
+	logger.debug('>>> Entering ConversationRoute()');
 	const params = useParams();
 	// With splat route "conversation/*", the conversation ID is in params["*"]
 	const conversationId = decodeURIComponent(params["*"] || "");
+	logger.debug(`ConversationRoute(): conversationId → ${conversationId}`);
 	const {
 		selectedAgent,
 		getConversationById,
@@ -27,8 +30,11 @@ export function ConversationRoute() {
 	} = useSpacebot();
 
 	const conversation = conversationId ? getConversationById(conversationId) : null;
+	logger.debug(`ConversationRoute(): conversation → ${conversation}`);
 	const messages = conversationId ? getConversationMessages(conversationId) : [];
+	logger.debug(`ConversationRoute(): messages → ${messages}`);
 
+	logger.debug('<<< Exiting ConversationRoute()');
 	return (
 		<ConversationScreen
 			agentId={selectedAgent}

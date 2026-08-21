@@ -1,14 +1,17 @@
+const logger = console;
 import { useQuery } from "@tanstack/react-query";
 import { usePlatform, type OpenResult } from "../contexts/PlatformContext";
 import { toast } from "@spacedrive/primitives";
 
 export function useOpenWith(paths: string[]) {
+	logger.debug(`>>> Entering useOpenWith(paths=${paths})`);
 	const platform = usePlatform();
 
 	const { data: apps, isLoading } = useQuery({
 		queryKey: ["openWith", ...paths],
 		queryFn: async () => {
 			if (!platform.getAppsForPaths) {
+				logger.debug(`useOpenWith(paths=${paths}): platform → ${platform}`);
 				return [];
 			}
 			return platform.getAppsForPaths(paths);
@@ -17,6 +20,7 @@ export function useOpenWith(paths: string[]) {
 	});
 
 	const openWithDefault = async (path: string) => {
+		logger.debug(`>>> Entering openWithDefault(path=${path})`);
 		if (!platform.openPathDefault) {
 			toast.error("Opening files is not supported on this platform");
 			return;
@@ -24,13 +28,18 @@ export function useOpenWith(paths: string[]) {
 
 		try {
 			const result = await platform.openPathDefault(path);
+			logger.debug(`openWithDefault(path=${path}): result → ${result}`);
 			handleOpenResult(result);
 		} catch (e) {
+			logger.error(`Exception in useOpenWith(paths=${paths}): ${(e as Error).message}`, e);
 			toast.error(`Failed to open file: ${e}`);
 		}
+		logger.error(`Exception in openWithDefault(path=${path}): ${(e as Error).message}`, e);
+		logger.debug(`<<< Exiting openWithDefault(path=${path})`);
 	};
 
 	const openWithApp = async (path: string, appId: string) => {
+		logger.debug(`>>> Entering openWithApp(path=${path},appId=${appId})`);
 		if (!platform.openPathWithApp) {
 			toast.error("Opening files is not supported on this platform");
 			return;
@@ -38,13 +47,17 @@ export function useOpenWith(paths: string[]) {
 
 		try {
 			const result = await platform.openPathWithApp(path, appId);
+			logger.debug(`openWithApp(path=${path},appId=${appId}): result → ${result}`);
 			handleOpenResult(result);
 		} catch (e) {
 			toast.error(`Failed to open file: ${e}`);
 		}
+		logger.error(`Exception in openWithApp(path=${path},appId=${appId}): ${(e as Error).message}`, e);
+		logger.debug(`<<< Exiting openWithApp(path=${path},appId=${appId})`);
 	};
 
 	const openMultipleWithApp = async (paths: string[], appId: string) => {
+		logger.debug(`>>> Entering openMultipleWithApp(paths=${paths},appId=${appId})`);
 		if (!platform.openPathsWithApp) {
 			toast.error("Opening files is not supported on this platform");
 			return;
@@ -52,12 +65,15 @@ export function useOpenWith(paths: string[]) {
 
 		try {
 			const results = await platform.openPathsWithApp(paths, appId);
+			logger.debug(`openMultipleWithApp(paths=${paths},appId=${appId}): results → ${results}`);
 			results.forEach(handleOpenResult);
 		} catch (e) {
 			toast.error(`Failed to open files: ${e}`);
 		}
+		logger.debug(`<<< Exiting openMultipleWithApp(paths=${paths},appId=${appId})`);
 	};
 
+	logger.debug(`<<< Exiting useOpenWith(paths=${paths})`);
 	return {
 		apps: apps ?? [],
 		isLoading,
@@ -68,6 +84,7 @@ export function useOpenWith(paths: string[]) {
 }
 
 function handleOpenResult(result: OpenResult) {
+	logger.debug(`>>> Entering handleOpenResult(result=${result})`);
 	switch (result.status) {
 		case "success":
 			// Silent success
@@ -85,4 +102,5 @@ function handleOpenResult(result: OpenResult) {
 			toast.error(`Error: ${result.message}`);
 			break;
 	}
+	logger.debug(`<<< Exiting handleOpenResult(result=${result})`);
 }

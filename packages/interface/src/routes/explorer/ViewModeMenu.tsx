@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import {CircleButton} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {AnimatePresence, motion} from 'framer-motion';
 import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -137,9 +138,12 @@ interface ViewModeMenuProps {
 }
 
 export function ViewModeMenu({viewMode, onViewModeChange}: ViewModeMenuProps) {
+	logger.debug(`>>> Entering ViewModeMenu(viewMode=${viewMode},onViewModeChange=${onViewModeChange})`);
 	const [isOpen, setIsOpen] = useState(false);
 	const buttonRef = useRef<HTMLButtonElement>(null);
+	logger.debug(`ViewModeMenu(viewMode=${viewMode},onViewModeChange=${onViewModeChange}): buttonRef → ${buttonRef}`);
 	const panelRef = useRef<HTMLDivElement>(null);
+	logger.debug(`ViewModeMenu(viewMode=${viewMode},onViewModeChange=${onViewModeChange}): panelRef → ${panelRef}`);
 	const [position, setPosition] = useState({top: 0, right: 0});
 
 	useEffect(() => {
@@ -154,6 +158,7 @@ export function ViewModeMenu({viewMode, onViewModeChange}: ViewModeMenuProps) {
 
 	useEffect(() => {
 		const handleClickOutside = (e: MouseEvent) => {
+			logger.debug(`>>> Entering handleClickOutside(e=${e})`);
 			if (
 				panelRef.current &&
 				buttonRef.current &&
@@ -161,6 +166,7 @@ export function ViewModeMenu({viewMode, onViewModeChange}: ViewModeMenuProps) {
 				!buttonRef.current.contains(e.target as Node)
 			) {
 				setIsOpen(false);
+				logger.debug(`<<< Exiting handleClickOutside(e=${e})`);
 			}
 		};
 
@@ -171,6 +177,7 @@ export function ViewModeMenu({viewMode, onViewModeChange}: ViewModeMenuProps) {
 		}
 	}, [isOpen]);
 
+	logger.debug(`<<< Exiting ViewModeMenu(viewMode=${viewMode},onViewModeChange=${onViewModeChange})`);
 	return (
 		<>
 			<CircleButton

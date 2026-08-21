@@ -3,6 +3,7 @@ import { Input, Label, dialogManager, useDialog, Dialog } from '@spacedrive/prim
 import { useLibraryMutation } from '@sd/ts-client';
 import { useForm } from 'react-hook-form';
 import type { GroupType } from '@sd/ts-client';
+const logger = console;
 
 interface FormData {
 	groupName: string;
@@ -13,6 +14,7 @@ export function useAddGroupDialog(spaceId: string) {
 }
 
 function AddGroupDialog(props: { id: number; spaceId: string }) {
+	logger.debug(`>>> Entering AddGroupDialog(props=${props})`);
 	const dialog = useDialog(props);
 	const [groupType, setGroupType] = useState<GroupType>('Custom');
 
@@ -20,7 +22,9 @@ function AddGroupDialog(props: { id: number; spaceId: string }) {
 		defaultValues: { groupName: '' },
 	});
 
+	logger.debug(`AddGroupDialog(props=${props}): dialog → ${dialog}`);
 	const addGroup = useLibraryMutation('spaces.add_group');
+	logger.debug(`AddGroupDialog(props=${props}): addGroup → ${addGroup}`);
 
 	const onSubmit = form.handleSubmit(async (data) => {
 		await addGroup.mutateAsync({
@@ -33,6 +37,7 @@ function AddGroupDialog(props: { id: number; spaceId: string }) {
 		dialog.state.open = false;
 	});
 
+	logger.debug(`AddGroupDialog(props=${props}): onSubmit → ${onSubmit}`);
 	return (
 		<Dialog form={form} dialog={dialog} title="Add Group" onSubmit={onSubmit} ctaLabel="Create">
 			<div className="space-y-4">
@@ -63,6 +68,7 @@ function AddGroupDialog(props: { id: number; spaceId: string }) {
 			</div>
 		</Dialog>
 	);
+	logger.debug(`<<< Exiting AddGroupDialog(props=${props})`);
 }
 
 function getDefaultName(groupType: GroupType): string {

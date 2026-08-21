@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import clsx from "clsx";
 import type { File } from "@sd/ts-client";
+const logger = console;
 
 interface TitleProps {
   file: File;
@@ -40,10 +41,13 @@ export function Title({
   };
 
   const highlightText = () => {
+	logger.debug('>>> Entering highlightText()');
     if (!ref.current) return;
 
     const endRange = file.name.lastIndexOf(".");
+	logger.debug(`highlightText(): endRange → ${endRange}`);
     const range = document.createRange();
+	logger.debug(`highlightText(): range → ${range}`);
     const node = ref.current.childNodes[0];
 
     if (node) {
@@ -51,8 +55,10 @@ export function Title({
       range.setEnd(node, endRange > 0 ? endRange : file.name.length);
 
       const sel = window.getSelection();
+	logger.debug(`highlightText(): sel → ${sel}`);
       sel?.removeAllRanges();
       sel?.addRange(range);
+	logger.debug('<<< Exiting highlightText()');
     }
   };
 

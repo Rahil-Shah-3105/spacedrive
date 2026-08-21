@@ -1,3 +1,4 @@
+const logger = console;
 import { useExplorer } from '../../context';
 import { GridView } from '../GridView';
 import { ListView } from '../ListView';
@@ -21,8 +22,10 @@ import { KnowledgeView } from '../KnowledgeView';
  * - All other explorer features
  */
 export function SearchView() {
+	logger.debug('>>> Entering SearchView()');
 	const explorer = useExplorer();
 	const { viewMode, mode } = explorer;
+	logger.debug(`SearchView(): explorer → ${explorer}`);
 
 	// Only render if we're in search mode
 	if (mode.type !== 'search') {
@@ -56,6 +59,7 @@ export function SearchView() {
 		case 'knowledge':
 			return <KnowledgeView />;
 		default:
+			logger.debug('<<< Exiting SearchView()');
 			return (
 				<div className="flex h-full flex-col items-center justify-center p-8 text-center">
 					<p className="text-ink-dull text-sm">

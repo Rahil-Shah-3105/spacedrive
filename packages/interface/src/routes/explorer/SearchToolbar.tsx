@@ -2,10 +2,13 @@ import { FunnelSimple, X } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { useExplorer } from "./context";
 import type { SearchScope } from "./context";
+const logger = console;
 
 export function SearchToolbar() {
+	logger.debug('>>> Entering SearchToolbar()');
 	const explorer = useExplorer();
 
+	logger.debug(`SearchToolbar(): explorer → ${explorer}`);
 	if (explorer.mode.type !== "search") {
 		return null;
 	}
@@ -13,11 +16,14 @@ export function SearchToolbar() {
 	const { scope } = explorer.mode;
 
 	const handleScopeChange = (newScope: SearchScope) => {
+		logger.debug(`>>> Entering handleScopeChange(newScope=${newScope})`);
 		if (explorer.mode.type === "search") {
 			explorer.enterSearchMode(explorer.mode.query, newScope);
+			logger.debug(`<<< Exiting handleScopeChange(newScope=${newScope})`);
 		}
 	};
 
+	logger.debug('<<< Exiting SearchToolbar()');
 	return (
 		<div className="flex items-center gap-3 px-4 py-2 border-b border-sidebar-line/30 bg-sidebar-box/10">
 			<div className="flex items-center gap-2">
@@ -83,6 +89,8 @@ interface ScopeButtonProps {
 }
 
 function ScopeButton({ active, onClick, children }: ScopeButtonProps) {
+	logger.debug(`>>> Entering ScopeButton(active=${active},onClick=${onClick},children=${children})`);
+	logger.debug(`<<< Exiting ScopeButton(active=${active},onClick=${onClick},children=${children})`);
 	return (
 		<button
 			onClick={onClick}

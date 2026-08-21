@@ -1,3 +1,4 @@
+const logger = console;
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { useTopBar, useTopBarInternal, TopBarItem, TopBarPosition } from "./Context";
 
@@ -48,14 +49,19 @@ function calculateFitting(
 }
 
 export function useOverflowCalculation() {
+	logger.debug('>>> Entering useOverflowCalculation()');
 	const { items, leftContainerRef, rightContainerRef } = useTopBar();
 	const { setVisibleItems, setOverflowItems, recalculationTrigger } = useTopBarInternal();
 	const parentContainerRef = useRef<HTMLDivElement>(null);
+	logger.debug(`useOverflowCalculation(): parentContainerRef → ${parentContainerRef}`);
 
 	const lastVisibleRef = useRef<Set<string>>(new Set());
+	logger.debug(`useOverflowCalculation(): lastVisibleRef → ${lastVisibleRef}`);
 	const lastOverflowRef = useRef<Map<TopBarPosition, TopBarItem[]>>(new Map());
+	logger.debug(`useOverflowCalculation(): lastOverflowRef → ${lastOverflowRef}`);
 
 	const calculateOverflow = useCallback(() => {
+		logger.debug(`useOverflowCalculation: calculateOverflow → ${calculateOverflow}`);
 		if (!leftContainerRef?.current || !rightContainerRef?.current || !parentContainerRef.current) return;
 
 		const parentWidth = parentContainerRef.current.offsetWidth;
@@ -118,6 +124,8 @@ export function useOverflowCalculation() {
 		}
 	}, [items, leftContainerRef, rightContainerRef, setVisibleItems, setOverflowItems]);
 
+	logger.debug(`useOverflowCalculation(): lastVisibleRef.current → ${lastVisibleRef.current}`);
+	logger.debug(`useOverflowCalculation(): lastOverflowRef.current → ${lastOverflowRef.current}`);
 	useLayoutEffect(() => {
 		calculateOverflow();
 	}, [calculateOverflow, recalculationTrigger]);
@@ -138,5 +146,6 @@ export function useOverflowCalculation() {
 		};
 	}, [calculateOverflow]);
 
+	logger.debug('<<< Exiting useOverflowCalculation()');
 	return parentContainerRef;
 }

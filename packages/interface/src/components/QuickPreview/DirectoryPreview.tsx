@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { File as FileComponent } from "../../routes/explorer/File";
 import { useNormalizedQuery } from "../../contexts/SpacedriveContext";
 import { Folder } from "@sd/assets/icons";
@@ -9,6 +10,7 @@ interface DirectoryPreviewProps {
 }
 
 export function DirectoryPreview({ file }: DirectoryPreviewProps) {
+	logger.debug(`>>> Entering DirectoryPreview(file=${file})`);
 	const directoryQuery = useNormalizedQuery({
 		query: "files.directory_listing",
 		input: {
@@ -24,8 +26,10 @@ export function DirectoryPreview({ file }: DirectoryPreviewProps) {
 	});
 
 	const allFiles = (directoryQuery.data as any)?.files || [];
+	logger.debug(`DirectoryPreview(file=${file}): allFiles → ${allFiles}`);
 
 	const directories = useMemo(() => {
+	logger.debug(`DirectoryPreview(file=${file}): directories → ${directories}`);
 		return allFiles;
 	}, [allFiles]);
 
@@ -74,6 +78,7 @@ export function DirectoryPreview({ file }: DirectoryPreviewProps) {
 
 	const thumbSize = Math.max(gridSize * 0.6, 60);
 
+	logger.debug(`<<< Exiting DirectoryPreview(file=${file})`);
 	return (
 		<div className="w-full h-full overflow-auto">
 			<div

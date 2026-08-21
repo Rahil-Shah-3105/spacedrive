@@ -1,6 +1,7 @@
 import type { Transport } from "./transport";
 import { UnixSocketTransport, TcpSocketTransport, TauriTransport } from "./transport";
 import type { Event } from "./generated/types";
+const logger = console;
 
 import { SubscriptionManager } from "./subscriptionManager";
 
@@ -11,31 +12,43 @@ class SimpleEventEmitter {
 	private listeners: Map<string, Set<Function>> = new Map();
 
 	on(event: string, listener: Function) {
+		logger.debug(`>>> Entering on(event=${event},listener=${listener})`);
 		if (!this.listeners.has(event)) {
 			this.listeners.set(event, new Set());
 		}
 		this.listeners.get(event)!.add(listener);
+		logger.debug(`<<< Exiting on(event=${event},listener=${listener})`);
 	}
 
 	emit(event: string, ...args: any[]) {
+		logger.debug(`>>> Entering emit(event=${event},args=${args})`);
 		const listeners = this.listeners.get(event);
 		if (listeners) {
+			logger.debug(`emit(event=${event},args=${args}): listeners → ${listeners}`);
 			listeners.forEach((listener) => listener(...args));
+			logger.debug(`<<< Exiting emit(event=${event},args=${args})`);
 		}
 	}
 
 	once(event: string, listener: Function) {
+		logger.debug(`>>> Entering once(event=${event},listener=${listener})`);
 		const onceWrapper = (...args: any[]) => {
+			logger.debug(`>>> Entering onceWrapper(args=${args})`);
 			listener(...args);
 			this.off(event, onceWrapper);
+			logger.debug(`<<< Exiting onceWrapper(args=${args})`);
 		};
 		this.on(event, onceWrapper);
+		logger.debug(`<<< Exiting once(event=${event},listener=${listener})`);
 	}
 
 	off(event: string, listener: Function) {
+		logger.debug(`>>> Entering off(event=${event},listener=${listener})`);
 		const listeners = this.listeners.get(event);
 		if (listeners) {
+			logger.debug(`off(event=${event},listener=${listener}): listeners → ${listeners}`);
 			listeners.delete(listener);
+			logger.debug(`<<< Exiting off(event=${event},listener=${listener})`);
 		}
 	}
 }
@@ -56,14 +69,18 @@ export class SpacedriveClient extends SimpleEventEmitter {
 
 	constructor(transport: Transport) {
 		super();
+		logger.debug(`>>> Entering constructor(transport=${transport})`);
 		this.transport = transport;
 		this.subscriptionManager = new SubscriptionManager(transport);
+		logger.debug(`constructor(transport=${transport}): this.transport → ${this.transport}`);
 	}
 
 	/**
 	 * Create client for Bun/Node.js using Unix socket
 	 */
 	static fromSocket(socketPath: string): SpacedriveClient {
+		logger.debug(`>>> Entering fromSocket(socketPath=${socketPath})`);
+		logger.debug(`<<< Exiting fromSocket(socketPath=${socketPath})`);
 		return new SpacedriveClient(new UnixSocketTransport(socketPath));
 	}
 
@@ -72,6 +89,8 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 * @param socketAddr - TCP address (e.g., "127.0.0.1:6969")
 	 */
 	static fromTcpSocket(socketAddr: string): SpacedriveClient {
+		logger.debug(`>>> Entering fromTcpSocket(socketAddr=${socketAddr})`);
+		logger.debug(`<<< Exiting fromTcpSocket(socketAddr=${socketAddr})`);
 		return new SpacedriveClient(new TcpSocketTransport(socketAddr));
 	}
 
@@ -85,8 +104,11 @@ export class SpacedriveClient extends SimpleEventEmitter {
 			handler: (event: any) => void,
 		) => Promise<() => void>,
 	): SpacedriveClient {
+		logger.debug(`>>> Entering fromTauri(invoke=${invoke},listen=${listen})`);
 		const client = new SpacedriveClient(new TauriTransport(invoke, listen));
+		logger.debug(`fromTauri(invoke=${invoke},listen=${listen}): client → ${client}`);
 		client.setupEventLogging();
+		logger.debug(`<<< Exiting fromTauri(invoke=${invoke},listen=${listen})`);
 		return client;
 	}
 
@@ -94,7 +116,9 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 * Setup global event logging (logs each event once)
 	 */
 	private setupEventLogging() {
+		logger.debug('>>> Entering setupEventLogging()');
 		// Event logging removed for production - enable in debug mode if needed
+		logger.debug('<<< Exiting setupEventLogging()');
 	}
 
 	// MARK: - Library Context Management
@@ -103,6 +127,8 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 * Get the currently active library ID
 	 */
 	getCurrentLibraryId(): string | null {
+		logger.debug('>>> Entering getCurrentLibraryId()');
+		logger.debug('<<< Exiting getCurrentLibraryId()');
 		return this.currentLibraryId;
 	}
 
@@ -115,7 +141,10 @@ export class SpacedriveClient extends SimpleEventEmitter {
 
 		// Emit a library-changed event that hooks can listen to (unless already triggered externally)
 		if (emitEvent) {
+			logger.debug(`>>> Entering setCurrentLibrary(libraryId=${libraryId},emitEvent=${emitEvent})`);
+			logger.debug(`setCurrentLibrary(libraryId=${libraryId},emitEvent=${emitEvent}): this.currentLibraryId → ${this.currentLibraryId}`);
 			this.emit("library-changed", libraryId);
+			logger.debug(`<<< Exiting setCurrentLibrary(libraryId=${libraryId},emitEvent=${emitEvent})`);
 		}
 	}
 
@@ -123,7 +152,9 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 * Clear the currently active library
 	 */
 	clearCurrentLibrary(): void {
+		logger.debug('>>> Entering clearCurrentLibrary()');
 		this.currentLibraryId = null;
+		logger.debug(`clearCurrentLibrary(): this.currentLibraryId → ${this.currentLibraryId}`);
 	}
 
 	/**
@@ -141,6 +172,8 @@ export class SpacedriveClient extends SimpleEventEmitter {
 		);
 
 		if (!libraryExists) {
+			logger.debug(`>>> Entering switchToLibrary(libraryId=${libraryId})`);
+			logger.debug(`<<< Exiting switchToLibrary(libraryId=${libraryId})`);
 			throw new Error(`Library with ID '${libraryId}' not found`);
 		}
 
@@ -151,6 +184,7 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 * Get information about the currently active library
 	 */
 	async getCurrentLibraryInfo() {
+		logger.debug('>>> Entering getCurrentLibraryInfo()');
 		const libraryId = this.getCurrentLibraryId();
 		if (!libraryId) return null;
 
@@ -158,6 +192,7 @@ export class SpacedriveClient extends SimpleEventEmitter {
 			"query:libraries.list",
 			{},
 		);
+		logger.debug('<<< Exiting getCurrentLibraryInfo()');
 		return libraries.find((lib: any) => lib.id === libraryId) ?? null;
 	}
 
@@ -167,7 +202,10 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 */
 	requireCurrentLibrary(): string {
 		const libraryId = this.getCurrentLibraryId();
+		logger.debug(`requireCurrentLibrary(): libraryId → ${libraryId}`);
+		logger.debug('>>> Entering requireCurrentLibrary()');
 		if (!libraryId) {
+		logger.debug('<<< Exiting requireCurrentLibrary()');
 			throw new Error(
 				"This operation requires an active library. Use switchToLibrary() first.",
 			);
@@ -184,9 +222,13 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	async execute<I, O>(wireMethod: string, input: I): Promise<O> {
 		// Determine if this is a query or action based on wire method prefix
 		const isQuery = wireMethod.startsWith("query:");
+		logger.debug(`execute(wireMethod=${wireMethod},input=${input}): isQuery → ${isQuery}`);
 		const isAction = wireMethod.startsWith("action:");
+		logger.debug(`execute(wireMethod=${wireMethod},input=${input}): isAction → ${isAction}`);
 
 		if (!isQuery && !isAction) {
+			logger.debug(`>>> Entering execute(wireMethod=${wireMethod},input=${input})`);
+			logger.debug(`<<< Exiting execute(wireMethod=${wireMethod},input=${input})`);
 			throw new Error(`Invalid wire method: ${wireMethod}`);
 		}
 
@@ -207,6 +249,7 @@ export class SpacedriveClient extends SimpleEventEmitter {
 				};
 
 		const response = await this.transport.sendRequest(request);
+		logger.debug(`execute(wireMethod=${wireMethod},input=${input}): response → ${response}`);
 
 		// Handle different response formats
 		if ("JsonOk" in response) {
@@ -234,6 +277,7 @@ export class SpacedriveClient extends SimpleEventEmitter {
 			}
 		});
 
+		logger.debug(`subscribe(callback=${callback}): unlisten → ${unlisten}`);
 		return unlisten;
 	}
 
@@ -251,6 +295,8 @@ export class SpacedriveClient extends SimpleEventEmitter {
 		},
 		callback: (event: Event) => void,
 	): Promise<() => void> {
+		logger.debug(`>>> Entering subscribeFiltered(filter=${filter},callback=${callback})`);
+		logger.debug(`<<< Exiting subscribeFiltered(filter=${filter},callback=${callback})`);
 		return this.subscriptionManager.subscribe(filter, callback);
 	}
 
@@ -258,6 +304,8 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 * Get subscription manager stats for debugging
 	 */
 	getSubscriptionStats() {
+		logger.debug('>>> Entering getSubscriptionStats()');
+		logger.debug('<<< Exiting getSubscriptionStats()');
 		return this.subscriptionManager.getStats();
 	}
 
@@ -266,8 +314,11 @@ export class SpacedriveClient extends SimpleEventEmitter {
 	 */
 	async ping(): Promise<void> {
 		const response = await this.transport.sendRequest("Ping");
+		logger.debug(`ping(): response → ${response}`);
 
 		if (response === "Pong") {
+			logger.debug('>>> Entering ping()');
+			logger.debug('<<< Exiting ping()');
 			console.log("Ping successful!");
 		} else {
 			throw new Error(

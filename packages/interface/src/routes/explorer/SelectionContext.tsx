@@ -9,6 +9,7 @@ import {
 } from "react";
 import { usePlatform } from "../../contexts/PlatformContext";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useClipboard } from "../../hooks/useClipboard";
 import { useLibraryMutation } from "../../contexts/SpacedriveContext";
 import { useTabManager } from "../../components/TabManager";
@@ -381,6 +382,7 @@ export function SelectionProvider({
 }
 
 export function useSelection() {
+	logger.debug('>>> Entering useSelection()');
 	const context = useContext(SelectionContext);
 	if (!context)
 		throw new Error("useSelection must be used within SelectionProvider");

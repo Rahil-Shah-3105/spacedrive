@@ -5,8 +5,10 @@ import { useNormalizedQuery } from "../../../client";
 import { SettingsGroup, SettingsLink } from "../../../components/primitive";
 import FolderIcon from "@sd/assets/icons/Folder.png";
 import type { Device } from "@sd/ts-client";
+const logger = console;
 
 export function LocationsGroup() {
+	logger.debug('>>> Entering LocationsGroup()');
 	const router = useRouter();
 	const { data: locationsData } = useNormalizedQuery({
 		query: "locations.list",
@@ -24,6 +26,7 @@ export function LocationsGroup() {
 		resourceType: "device",
 	});
 
+	logger.debug(`LocationsGroup(): router → ${router}`);
 	const locations = locationsData?.locations ?? [];
 
 	if (locations.length === 0) {
@@ -32,9 +35,12 @@ export function LocationsGroup() {
 
 	// Helper to get device name from device_slug
 	const getDeviceName = (location: any) => {
+		logger.debug(`>>> Entering getDeviceName(location=${location})`);
 		const deviceSlug = location.sd_path?.Physical?.device_slug;
 		if (!deviceSlug) return "Unknown device";
 		const device = devices?.find((d) => d.slug === deviceSlug);
+		logger.debug(`getDeviceName(location=${location}): device → ${device}`);
+	logger.debug('<<< Exiting LocationsGroup()');
 		return device?.name || "Unknown device";
 	};
 

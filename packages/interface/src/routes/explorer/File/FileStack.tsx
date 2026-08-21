@@ -1,4 +1,5 @@
 import type { File as FileType } from "@sd/ts-client";
+const logger = console;
 import { File } from "./File";
 
 interface FileStackProps {
@@ -11,12 +12,16 @@ interface FileStackProps {
  * Shows up to 3 files stacked on top of each other with slight rotation
  */
 export function FileStack({ files, size = 64 }: FileStackProps) {
+	logger.debug(`>>> Entering FileStack(files=${files},size=${size})`);
 	const displayFiles = files.slice(0, 3);
 	const remainingCount = Math.max(0, files.length - 3);
+	logger.debug(`FileStack(files=${files},size=${size}): displayFiles → ${displayFiles}`);
+	logger.debug(`FileStack(files=${files},size=${size}): remainingCount → ${remainingCount}`);
 
 	// Rotation angles for visual stacking effect
 	const rotations = [-4, 0, 4];
 
+	logger.debug(`<<< Exiting FileStack(files=${files},size=${size})`);
 	return (
 		<div className="relative" style={{ width: size, height: size }}>
 			{displayFiles.map((file, index) => (

@@ -1,3 +1,4 @@
+const logger = console;
 import {apiClient, type WorkerListItem} from '@spacebot/api-client';
 import {
 	InlineWorkerCard as InlineWorkerCardUI,
@@ -20,6 +21,7 @@ export function InlineWorkerCard({
 	});
 
 	const copyLogs = async () => {
+		logger.debug('>>> Entering copyLogs()');
 		const detail = detailQuery.data;
 		if (!detail) return;
 
@@ -27,6 +29,7 @@ export function InlineWorkerCard({
 			.map((step) => JSON.stringify(step, null, 2))
 			.join('\n\n');
 
+		logger.debug(`copyLogs(): transcriptText → ${transcriptText}`);
 		const payload = [
 			`Worker: ${detail.task}`,
 			`Status: ${detail.status}`,
@@ -39,6 +42,7 @@ export function InlineWorkerCard({
 			.join('\n\n');
 
 		await navigator.clipboard.writeText(payload);
+		logger.debug('<<< Exiting copyLogs()');
 	};
 
 	const cancelMutation = useMutation({

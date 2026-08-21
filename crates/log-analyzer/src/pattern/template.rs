@@ -88,8 +88,10 @@ fn create_template(
 	level: LogLevel,
 	logs: &[&ParsedLog],
 ) -> Result<Template> {
+	let __log_start = std::time::Instant::now();
 	if logs.is_empty() {
 		anyhow::bail!("Cannot create template from empty log group");
+		log::info!("create_template(id,module)={},{}: database query executed in {} ms", id, module, __log_start.elapsed().as_millis());
 	}
 
 	// If only one log, create a literal template
@@ -194,6 +196,7 @@ mod tests {
 	use chrono::Utc;
 
 	fn create_test_log(message: &str) -> ParsedLog {
+		log::debug!(">>> Entering create_test_log(message={})", message);
 		ParsedLog {
 			timestamp: Utc::now(),
 			level: LogLevel::Debug,
@@ -207,15 +210,18 @@ mod tests {
 
 	#[test]
 	fn test_detect_templates_single() {
+		log::debug!(">>> Entering test_detect_templates_single()");
 		let logs = vec![create_test_log("Recorded ACK from peer")];
 
 		let templates = detect_templates(&logs).unwrap();
 		assert_eq!(templates.len(), 1);
+		log::debug!("<<< Exiting test_detect_templates_single()");
 		assert_eq!(templates[0].variables.len(), 0); // No variables in single log
 	}
 
 	#[test]
 	fn test_detect_templates_similar() {
+		log::debug!(">>> Entering test_detect_templates_similar()");
 		let logs = vec![
 			create_test_log("Recorded ACK from peer peer=123"),
 			create_test_log("Recorded ACK from peer peer=456"),
@@ -223,17 +229,20 @@ mod tests {
 
 		let templates = detect_templates(&logs).unwrap();
 		assert_eq!(templates.len(), 1);
+		log::debug!("<<< Exiting test_detect_templates_similar()");
 		assert!(templates[0].variables.len() > 0); // Should detect variable
 	}
 
 	#[test]
 	fn test_detect_templates_different() {
+		log::debug!(">>> Entering test_detect_templates_different()");
 		let logs = vec![
 			create_test_log("Starting sync service"),
 			create_test_log("Recorded ACK from peer"),
 		];
 
 		let templates = detect_templates(&logs).unwrap();
+		log::debug!("<<< Exiting test_detect_templates_different()");
 		assert_eq!(templates.len(), 2); // Different patterns
 	}
 }

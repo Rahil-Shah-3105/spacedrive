@@ -1,3 +1,4 @@
+const logger = console;
 import {useLibraryMutation} from "../contexts/SpacedriveContext";
 
 export interface JobConfig {
@@ -29,9 +30,11 @@ export interface JobConfig {
  * ```
  */
 export function useJobDispatch() {
+	logger.debug('>>> Entering useJobDispatch()');
 	const dispatchJob = useLibraryMutation("jobs.dispatch" as any);
 
 	const runJob = async (jobType: string, params: any) => {
+		logger.debug(`>>> Entering runJob(jobType=${jobType},params=${params})`);
 		try {
 			console.log(`Dispatching ${jobType} job:`, params);
 			const result = await dispatchJob.mutateAsync({
@@ -44,6 +47,7 @@ export function useJobDispatch() {
 			// TODO: Show toast notification
 			// toast.success(`${jobType} job started`);
 
+			logger.debug(`<<< Exiting runJob(jobType=${jobType},params=${params})`);
 			return result;
 		} catch (err) {
 			console.error(`Failed to dispatch ${jobType} job:`, err);
@@ -53,6 +57,7 @@ export function useJobDispatch() {
 		}
 	};
 
+	logger.debug('<<< Exiting useJobDispatch()');
 	return {runJob, isDispatching: dispatchJob.isPending};
 }
 

@@ -51,10 +51,13 @@ pub struct NewSource {
 impl Registry {
 	/// Initialize the registry, creating tables if needed.
 	pub async fn new(pool: SqlitePool) -> Result<Self> {
+		let __log_start = std::time::Instant::now();
 		sqlx::query("PRAGMA journal_mode = WAL")
 			.execute(&pool)
 			.await?;
 
+		let __log_start = std::time::Instant::now();
+		log::info!("new(): database query executed in {} ms", __log_start.elapsed().as_millis());
 		sqlx::query(
 			"CREATE TABLE IF NOT EXISTS sources (
 				id TEXT PRIMARY KEY,
@@ -103,6 +106,7 @@ impl Registry {
 
 	/// List all sources.
 	pub async fn list_sources(&self) -> Result<Vec<SourceInfo>> {
+		let __log_start = std::time::Instant::now();
 		let rows = sqlx::query_as::<_, SourceRow>(
 			"SELECT id, name, data_type, adapter_id, config, item_count, last_synced, status,
 					trust_tier, safety_mode, quarantine_threshold, flag_threshold, created_at
@@ -110,12 +114,14 @@ impl Registry {
 		)
 		.fetch_all(&self.pool)
 		.await?;
+		log::info!("list_sources(): database query executed in {} ms", __log_start.elapsed().as_millis());
 
 		Ok(rows.into_iter().map(SourceRow::into_info).collect())
 	}
 
 	/// Get a specific source by ID.
 	pub async fn get_source(&self, id: &str) -> Result<SourceInfo> {
+		let __log_start = std::time::Instant::now();
 		let row = sqlx::query_as::<_, SourceRow>(
 			"SELECT id, name, data_type, adapter_id, config, item_count, last_synced, status,
 					trust_tier, safety_mode, quarantine_threshold, flag_threshold, created_at
@@ -125,6 +131,7 @@ impl Registry {
 		.fetch_optional(&self.pool)
 		.await?
 		.ok_or_else(|| Error::SourceNotFound(id.to_string()))?;
+		log::info!("get_source(id)={}: database query executed in {} ms", id, __log_start.elapsed().as_millis());
 
 		Ok(row.into_info())
 	}
@@ -135,6 +142,10 @@ impl Registry {
 		let config_str = serde_json::to_string(&new.config)?;
 		let policy = SafetyPolicy::default_for_tier(new.trust_tier);
 
+		let __log_start = std::time::Instant::now();
+		let __log_start = std::time::Instant::now();
+		log::info!("create_source(): database query executed in {} ms", __log_start.elapsed().as_millis());
+		log::info!("create_source(): save query executed in {} ms", __log_start.elapsed().as_millis());
 		sqlx::query(
 			"INSERT INTO sources (id, name, data_type, adapter_id, config,
 								trust_tier, safety_mode, quarantine_threshold, flag_threshold)
@@ -181,6 +192,7 @@ impl Registry {
 		for b in &binds {
 			q = q.bind(b);
 		}
+		log::info!("update_source_status(id,status,item_count,last_synced)={},{},{:?},{:?}: database query executed in {} ms", id, status, item_count, last_synced, __log_start.elapsed().as_millis());
 		q.execute(&self.pool).await?;
 
 		Ok(())
@@ -188,12 +200,14 @@ impl Registry {
 
 	/// Delete a source from the registry.
 	pub async fn delete_source(&self, id: &str) -> Result<()> {
+		let __log_start = std::time::Instant::now();
 		let result = sqlx::query("DELETE FROM sources WHERE id = ?")
 			.bind(id)
 			.execute(&self.pool)
 			.await?;
 
 		if result.rows_affected() == 0 {
+		log::info!("delete_source(id)={}: delete query executed in {} ms", id, __log_start.elapsed().as_millis());
 			return Err(Error::SourceNotFound(id.to_string()));
 		}
 
@@ -202,11 +216,13 @@ impl Registry {
 
 	/// List all registered data types.
 	pub async fn list_data_types(&self) -> Result<Vec<DataTypeInfo>> {
+		let __log_start = std::time::Instant::now();
 		let rows = sqlx::query_as::<_, DataTypeRow>(
 			"SELECT id, name, icon, schema_hash FROM data_types ORDER BY name",
 		)
 		.fetch_all(&self.pool)
 		.await?;
+		log::info!("list_data_types(): database query executed in {} ms", __log_start.elapsed().as_millis());
 
 		Ok(rows
 			.into_iter()

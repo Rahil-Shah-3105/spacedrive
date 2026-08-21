@@ -9,6 +9,7 @@ import { File as FileComponent } from "../../routes/explorer/File";
 import { PLYLoader } from "three/examples/jsm/loaders/PLYLoader.js";
 import * as GaussianSplats3D from "@mkkellogg/gaussian-splats-3d";
 import * as THREE from "three";
+const logger = console;
 import { CircleButton } from "@spacedrive/primitives";
 import {
 	Play,
@@ -42,8 +43,10 @@ interface MeshSceneProps {
 }
 
 function MeshScene({ url }: MeshSceneProps) {
+	logger.debug(`>>> Entering MeshScene(url=${url})`);
 	const meshRef = useRef<THREE.Mesh>(null);
 	const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
+	logger.debug(`MeshScene(url=${url}): meshRef → ${meshRef}`);
 
 	useEffect(() => {
 		const loader = new PLYLoader();
@@ -68,6 +71,7 @@ function MeshScene({ url }: MeshSceneProps) {
 	}, [url]);
 
 	if (!geometry) {
+	logger.debug(`<<< Exiting MeshScene(url=${url})`);
 		return null;
 	}
 
@@ -143,6 +147,7 @@ function GaussianSplatViewer({
 		viewerReadyRef.current = false;
 
 		const initViewer = async () => {
+			logger.debug('>>> Entering initViewer()');
 			try {
 				const container = containerRef.current;
 				if (!container) return;
@@ -235,6 +240,7 @@ function GaussianSplatViewer({
 							const retryDelay = 100;
 
 							const attemptRaycast = () => {
+								logger.debug('>>> Entering attemptRaycast()');
 								retryCount++;
 
 								const renderDimensions = {
@@ -455,6 +461,7 @@ function GaussianSplatViewer({
 									);
 									// Mark as complete anyway so animation can start
 									raycastCompleteRef.current = true;
+									logger.debug('<<< Exiting attemptRaycast()');
 								}
 							};
 
@@ -476,6 +483,7 @@ function GaussianSplatViewer({
 				) {
 					console.error("[GaussianSplatViewer] Error:", err);
 					onFallback();
+					logger.debug('<<< Exiting initViewer()');
 				}
 			}
 		};
@@ -506,6 +514,7 @@ function GaussianSplatViewer({
 
 		// Wait for viewer to be ready AND raycast to complete, then start animation
 		const startAnimation = () => {
+			logger.debug('>>> Entering startAnimation()');
 			if (
 				!viewerReadyRef.current ||
 				!viewerRef.current ||
@@ -563,6 +572,7 @@ function GaussianSplatViewer({
 			);
 
 			const animate = () => {
+				logger.debug('>>> Entering animate()');
 				// If user clicked and library's camera transition is active, don't interfere
 				if (viewer.transitioningCameraTarget) {
 					// Update our focal point ref to match the library's transitioning target
@@ -579,6 +589,7 @@ function GaussianSplatViewer({
 				}
 
 				const elapsed = (Date.now() - startTime) / 1000;
+				logger.debug(`animate(): elapsed → ${elapsed}`);
 				// Back and forth sway, not continuous rotation
 				// Read from refs so values update live without restarting animation
 				const angle =
@@ -706,6 +717,7 @@ function GaussianSplatViewer({
 				}
 
 				animationFrameRef.current = requestAnimationFrame(animate);
+				logger.debug('<<< Exiting animate()');
 			};
 
 			// Set initial camera position relative to focal point, then start animation
@@ -732,6 +744,7 @@ function GaussianSplatViewer({
 
 				animate();
 			});
+			logger.debug('<<< Exiting startAnimation()');
 		};
 
 		startAnimation();

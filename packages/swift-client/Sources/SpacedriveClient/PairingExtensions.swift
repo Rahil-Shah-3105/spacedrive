@@ -106,7 +106,10 @@ extension SpacedriveClient {
     /// Start pairing as initiator (generates a pairing code)
     /// - Returns: Pairing session information with code and expiration
     public func startPairingAsInitiator() async throws -> PairGenerateOutput {
+		print(">>> Entering startPairingAsInitiator()")
         let input = PairGenerateInput()
+		print("startPairingAsInitiator(): input → \(input)")
+		print("<<< Exiting startPairingAsInitiator()")
         return try await network.pairGenerate(input)
     }
 
@@ -114,7 +117,10 @@ extension SpacedriveClient {
     /// - Parameter code: The 12-word BIP39 pairing code
     /// - Returns: Information about the newly paired device
     public func joinPairingSession(code: String) async throws -> PairJoinOutput {
+		print(">>> Entering joinPairingSession(code=\(code))")
         let input = PairJoinInput(code: code)
+		print("joinPairingSession(code=\(code)): input → \(input)")
+		print("<<< Exiting joinPairingSession(code=\(code))")
         return try await network.pairJoin(input)
     }
 
@@ -122,16 +128,24 @@ extension SpacedriveClient {
     /// - Parameter sessionId: The UUID of the session to cancel
     /// - Returns: Whether the cancellation was successful
     public func cancelPairingSession(sessionId: String) async throws -> Bool {
+		print(">>> Entering cancelPairingSession(sessionId=<redacted>)")
         let input = PairCancelInput(sessionId: sessionId)
         let output = try await network.pairCancel(input)
+		print("cancelPairingSession(sessionId=<redacted>): output → \(output)")
+		print("cancelPairingSession(sessionId=<redacted>): input → \(input)")
+		print("<<< Exiting cancelPairingSession(sessionId=<redacted>)")
         return output.cancelled
     }
 
     /// Get the current status of all pairing sessions
     /// - Returns: List of active pairing sessions
     public func getPairingStatus() async throws -> [PairingSessionSummary] {
+		print(">>> Entering getPairingStatus()")
         let input = PairStatusQueryInput()
         let output = try await network.pairStatus(input)
+		print("getPairingStatus(): output → \(output)")
+		print("getPairingStatus(): input → \(input)")
+		print("<<< Exiting getPairingStatus()")
         return output.sessions
     }
 
@@ -139,15 +153,22 @@ extension SpacedriveClient {
     /// - Parameter connectedOnly: If true, only return currently connected devices
     /// - Returns: List of device information
     public func getPairedDevices(connectedOnly: Bool = false) async throws -> [PairedDeviceInfo] {
+		print(">>> Entering getPairedDevices(connectedOnly=\(connectedOnly))")
         let input = ListPairedDevicesInput(connectedOnly: connectedOnly)
         let output = try await network.devicesList(input)
+		print("getPairedDevices(connectedOnly=\(connectedOnly)): output → \(output)")
+		print("getPairedDevices(connectedOnly=\(connectedOnly)): input → \(input)")
+		print("<<< Exiting getPairedDevices(connectedOnly=\(connectedOnly))")
         return output.devices
     }
 
     /// Get network status including pairing information
     /// - Returns: Current network status
     public func getNetworkStatus() async throws -> NetworkStatus {
+		print(">>> Entering getNetworkStatus()")
         let input = NetworkStatusQueryInput()
+		print("getNetworkStatus(): input → \(input)")
+		print("<<< Exiting getNetworkStatus()")
         return try await network.status(input)
     }
 
@@ -156,7 +177,10 @@ extension SpacedriveClient {
     /// Check if networking is available for pairing
     /// - Returns: True if networking is running and ready for pairing
     public func isNetworkingAvailable() async throws -> Bool {
+		print(">>> Entering isNetworkingAvailable()")
         let status = try await getNetworkStatus()
+		print("isNetworkingAvailable(): status → \(status)")
+		print("<<< Exiting isNetworkingAvailable()")
         return status.running
     }
 
@@ -164,7 +188,10 @@ extension SpacedriveClient {
     /// - Parameter sessionId: The session ID to find
     /// - Returns: The pairing session if found, nil otherwise
     public func findPairingSession(sessionId: String) async throws -> PairingSessionSummary? {
+		print(">>> Entering findPairingSession(sessionId=<redacted>)")
         let sessions = try await getPairingStatus()
+		print("findPairingSession(sessionId=<redacted>): sessions → \(sessions)")
+		print("<<< Exiting findPairingSession(sessionId=<redacted>)")
         return sessions.first { $0.id == sessionId }
     }
 
@@ -179,10 +206,12 @@ extension SpacedriveClient {
         timeout: TimeInterval = 300,
         pollInterval: TimeInterval = 2
     ) async throws -> PairingSessionSummary {
+		print(">>> Entering waitForPairingCompletion(sessionId=<redacted>,timeout=\(timeout),pollInterval=\(pollInterval))")
         let startTime = Date()
 
         while Date().timeIntervalSince(startTime) < timeout {
             if let session = try await findPairingSession(sessionId: sessionId) {
+				print("waitForPairingCompletion(sessionId=<redacted>,timeout=\(timeout),pollInterval=\(pollInterval)): session → \(session)")
                 if session.state.isTerminalState {
                     return session
                 }
@@ -191,6 +220,8 @@ extension SpacedriveClient {
             try await Task.sleep(nanoseconds: UInt64(pollInterval * 1_000_000_000))
         }
 
+		print("<<< Exiting waitForPairingCompletion(sessionId=<redacted>,timeout=\(timeout),pollInterval=\(pollInterval))")
+		print("Throwing operationTimeout from waitForPairingCompletion(sessionId=<redacted>,timeout=\(timeout),pollInterval=\(pollInterval))")
         throw SpacedriveError.operationTimeout("Pairing session timed out after \(timeout) seconds")
     }
 
@@ -198,14 +229,18 @@ extension SpacedriveClient {
     /// - Parameter code: Space or comma separated pairing code
     /// - Returns: Array of 12 words, or throws if invalid format
     public static func parsePairingCode(_ code: String) throws -> [String] {
+		print(">>> Entering parsePairingCode(code=\(code))")
         let words = code
             .components(separatedBy: CharacterSet(charactersIn: " ,\n\t"))
             .compactMap { word in
                 let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+				print("parsePairingCode(code=\(code)): trimmed → \(trimmed)")
                 return trimmed.isEmpty ? nil : trimmed.lowercased()
             }
 
         guard words.count == 12 else {
+			print("Throwing invalidInput from parsePairingCode(code=\(code))")
+		print("<<< Exiting parsePairingCode(code=\(code))")
             throw SpacedriveError.invalidInput("Pairing code must contain exactly 12 words, got \(words.count)")
         }
 
@@ -216,6 +251,7 @@ extension SpacedriveClient {
     /// - Parameter words: Array of 12 BIP39 words
     /// - Returns: Formatted string suitable for display
     public static func formatPairingCode(_ words: [String]) -> String {
+		print(">>> Entering formatPairingCode(words=\(words))")
         guard words.count == 12 else {
             return words.joined(separator: " ")
         }
@@ -226,6 +262,7 @@ extension SpacedriveClient {
             words[4...7].joined(separator: " "),
             words[8...11].joined(separator: " ")
         ]
+		print("<<< Exiting formatPairingCode(words=\(words))")
         return lines.joined(separator: "\n")
     }
 }
@@ -234,10 +271,12 @@ extension SpacedriveClient {
 
 extension SpacedriveError {
     public static func operationTimeout(_ message: String) -> SpacedriveError {
+		print(">>> Entering operationTimeout(message=\(message))")
         return .invalidResponse(message)
     }
 
     public static func invalidInput(_ message: String) -> SpacedriveError {
+		print(">>> Entering invalidInput(message=\(message))")
         return .invalidResponse(message)
     }
 }

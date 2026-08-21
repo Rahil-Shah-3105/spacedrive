@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect } from 'react';
 import { useCoreQuery, useSpacedriveClient } from '../contexts/SpacedriveContext';
 
@@ -12,11 +13,14 @@ const THEME_CLASS_MAP: Record<string, string> = {
 };
 
 export function applyTheme(theme: string) {
+	logger.debug(`>>> Entering applyTheme(theme=${theme})`);
 	let resolvedTheme = theme;
 
+	logger.debug(`applyTheme(theme=${theme}): resolvedTheme → ${resolvedTheme}`);
 	// Handle system theme
 	if (theme === 'system') {
 		const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+		logger.debug(`applyTheme(theme=${theme}): prefersDark → ${prefersDark}`);
 		resolvedTheme = prefersDark ? 'dark' : 'light';
 	}
 
@@ -36,12 +40,15 @@ export function applyTheme(theme: string) {
 	// Add the new theme class if it's not dark (dark is default)
 	if (themeClass) {
 		document.documentElement.classList.add(themeClass);
+		logger.debug(`<<< Exiting applyTheme(theme=${theme})`);
 	}
 }
 
 export function useTheme() {
+	logger.debug('>>> Entering useTheme()');
 	const client = useSpacedriveClient();
 	const { data: config, refetch } = useCoreQuery({ type: 'config.app.get', input: null as any });
+	logger.debug(`useTheme(): client → ${client}`);
 
 	// Apply theme on mount and when config changes
 	useEffect(() => {
@@ -58,6 +65,7 @@ export function useTheme() {
 		let isCancelled = false;
 
 		const handleEvent = (event: any) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			if ('ConfigChanged' in event) {
 				console.log('[useTheme] Received ConfigChanged event:', event.ConfigChanged);
 				const configEvent = event.ConfigChanged;
@@ -66,6 +74,7 @@ export function useTheme() {
 					refetch().then((result) => {
 						if (result.data?.preferences?.theme) {
 							applyTheme(result.data.preferences.theme);
+							logger.debug(`<<< Exiting handleEvent(event=${event})`);
 						}
 					});
 				}
@@ -108,6 +117,7 @@ export function useTheme() {
 
 		mediaQuery.addEventListener('change', handleChange);
 
+	logger.debug('<<< Exiting useTheme()');
 		return () => mediaQuery.removeEventListener('change', handleChange);
 	}, [config?.preferences?.theme]);
 }

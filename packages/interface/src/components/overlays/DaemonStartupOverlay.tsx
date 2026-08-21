@@ -4,30 +4,39 @@ import { CircleNotch } from "@phosphor-icons/react";
 import { useState, useEffect } from "react";
 import { usePlatform } from "../../contexts/PlatformContext";
 import Orb from "../Orb";
+const logger = console;
 
 export function DaemonStartupOverlay({ show }: { show: boolean }) {
+	logger.debug(`>>> Entering DaemonStartupOverlay(show=${show})`);
 	const platform = usePlatform();
 	const [version, setVersion] = useState<string>("2.0.0");
+	logger.debug(`DaemonStartupOverlay(show=${show}): platform → ${platform}`);
 	const isDev = import.meta.env.DEV;
 
 	// Get version from platform abstraction
 	useEffect(() => {
 		const getVersion = async () => {
+			logger.debug('>>> Entering getVersion()');
 			try {
 				if (platform.getAppVersion) {
 					const appVersion = await platform.getAppVersion();
+					logger.debug(`getVersion(): appVersion → ${appVersion}`);
 					setVersion(appVersion);
 				}
 			} catch (e) {
 				// Fallback if platform doesn't support version or API fails
 				setVersion("2.0.0-pre.1");
+				logger.debug('<<< Exiting getVersion()');
 			}
 		};
 		getVersion();
 	}, [platform]);
 
+	logger.error(`Exception in DaemonStartupOverlay(show=${show}): ${(e as Error).message}`, e);
 	const versionText = isDev ? `${version} (dev)` : version;
 
+	logger.debug(`DaemonStartupOverlay(show=${show}): versionText → ${versionText}`);
+	logger.debug(`<<< Exiting DaemonStartupOverlay(show=${show})`);
 	return (
 		<AnimatePresence>
 			{show && (

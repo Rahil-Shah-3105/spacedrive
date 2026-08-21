@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { JobListItem } from "../types";
 import type { SpeedSample } from "../hooks/useJobs";
+const logger = console;
 import { CARD_HEIGHT, getStatusBadge } from "../types";
 import { JobStatusIndicator } from "./JobStatusIndicator";
 import { JobProgressBar } from "./JobProgressBar";
@@ -16,41 +17,55 @@ interface JobCardProps {
 }
 
 export function JobCard({ job, onPause, onResume, onCancel, getSpeedHistory }: JobCardProps) {
+logger.debug(`>>> Entering JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory})`);
   const [isHovered, setIsHovered] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Get the renderer for this job type
   const renderer = getJobRenderer(job.name);
+logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory}): renderer → ${renderer}`);
   const statusBadge = getStatusBadge(job);
+logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory}): statusBadge → ${statusBadge}`);
 
   const showActionButton = job.status === "running" || job.status === "paused";
+logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory}): showActionButton → ${showActionButton}`);
   const canPause = job.status === "running" && !!onPause;
+logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory}): canPause → ${canPause}`);
   const canResume = job.status === "paused" && !!onResume;
+logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory}): canResume → ${canResume}`);
   const canCancel = (job.status === "running" || job.status === "paused") && !!onCancel;
+logger.debug(`JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory}): canCancel → ${canCancel}`);
 
   const handleAction = (e: React.MouseEvent) => {
+	logger.debug(`>>> Entering handleAction(e=${e})`);
     e.stopPropagation();
     if (canPause) {
       onPause(job.id);
     } else if (canResume) {
       onResume(job.id);
+	logger.debug(`<<< Exiting handleAction(e=${e})`);
     }
   };
 
   const handleCancel = (e: React.MouseEvent) => {
+	logger.debug(`>>> Entering handleCancel(e=${e})`);
     e.stopPropagation();
     if (canCancel) {
       onCancel(job.id);
+	logger.debug(`<<< Exiting handleCancel(e=${e})`);
     }
   };
 
   const toggleExpanded = () => {
+	logger.debug('>>> Entering toggleExpanded()');
     setIsExpanded(!isExpanded);
+	logger.debug('<<< Exiting toggleExpanded()');
   };
 
   // Check if this job can expand (has a details panel)
   const canExpand = !!renderer.DetailsPanel;
 
+logger.debug(`<<< Exiting JobCard(job=${job},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory})`);
   return (
     <motion.div
       layout

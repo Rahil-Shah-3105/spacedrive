@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import type { SpaceItem as SpaceItemType, ItemType, SdPath } from "@sd/ts-client";
 import { SettingsLink } from "../../../components/primitive";
 import FolderIcon from "@sd/assets/icons/Folder.png";
+const logger = console;
 import { MagnifyingGlass, Clock, Heart, Folders, HardDrive, Tag } from "phosphor-react-native";
 
 // Type guards
@@ -164,12 +165,15 @@ interface SpaceItemProps {
 }
 
 export function SpaceItem({ item }: SpaceItemProps) {
+	logger.debug(`>>> Entering SpaceItem(item=${item})`);
 	const router = useRouter();
 
+	logger.debug(`SpaceItem(item=${item}): router → ${router}`);
 	// Handle raw location (legacy format)
 	if (isRawLocation(item)) {
 		const rawItem = item as { name?: string; sd_path?: SdPath };
 		const label = rawItem.name || "Unnamed Location";
+		logger.debug(`SpaceItem(item=${item}): label → ${label}`);
 
 		return (
 			<SettingsLink
@@ -209,6 +213,7 @@ export function SpaceItem({ item }: SpaceItemProps) {
 	}
 
 	if (!navigation) {
+	logger.debug(`<<< Exiting SpaceItem(item=${item})`);
 		return null;
 	}
 

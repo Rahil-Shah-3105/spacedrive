@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import type { SpeedSample } from "../hooks/useJobs";
+const logger = console;
 
 interface SpeedGraphProps {
   jobId: string;
@@ -11,6 +12,7 @@ interface SpeedGraphProps {
  * Inspired by Windows file copy dialog with smooth curves and gradient fill.
  */
 export function SpeedGraph({ jobId, speedHistory }: SpeedGraphProps) {
+logger.debug(`>>> Entering SpeedGraph(jobId=${jobId},speedHistory=${speedHistory})`);
   // Early return if no data
   if (speedHistory.length === 0) {
     return (
@@ -25,6 +27,7 @@ export function SpeedGraph({ jobId, speedHistory }: SpeedGraphProps) {
   const maxRate = Math.max(...rates);
   const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
 
+logger.debug(`<<< Exiting SpeedGraph(jobId=${jobId},speedHistory=${speedHistory})`);
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -63,12 +66,14 @@ function SpeedGraphVisualization({
     if (!containerRef.current) return;
 
     const updateDimensions = () => {
+	logger.debug('>>> Entering updateDimensions()');
       if (containerRef.current) {
         setDimensions({
           width: containerRef.current.clientWidth,
           height: containerRef.current.clientHeight,
         });
       }
+	logger.debug('<<< Exiting updateDimensions()');
     };
 
     updateDimensions();

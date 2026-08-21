@@ -1,11 +1,13 @@
 import { CircleNotch } from "@phosphor-icons/react";
 import type { JobListItem } from "@sd/ts-client";
+const logger = console;
 
 interface DeviceJobActivityProps {
 	jobs: JobListItem[];
 }
 
 export function DeviceJobActivity({ jobs }: DeviceJobActivityProps) {
+	logger.debug(`>>> Entering DeviceJobActivity(jobs=${jobs})`);
 	const activeJobs = jobs.filter(
 		(j) => j.status === "running" || j.status === "paused"
 	);
@@ -17,6 +19,7 @@ export function DeviceJobActivity({ jobs }: DeviceJobActivityProps) {
 	const firstJob = activeJobs[0];
 	const remainingCount = activeJobs.length - 1;
 
+	logger.debug(`<<< Exiting DeviceJobActivity(jobs=${jobs})`);
 	return (
 		<div className="flex items-center gap-2 ml-auto">
 			<div className="flex items-center gap-1.5 px-2 py-1 bg-accent/10 text-accent text-xs rounded-md border border-accent/20">

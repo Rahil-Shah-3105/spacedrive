@@ -1,4 +1,5 @@
 import type { SdPath } from "@sd/ts-client";
+const logger = console;
 
 // Data transferred during drag operations
 export interface SidebarDragData {
@@ -15,6 +16,7 @@ type DragStateListener = (isDragging: boolean) => void;
 const dragStateListeners = new Set<DragStateListener>();
 
 export function setDragData(data: SidebarDragData | null) {
+	logger.debug(`>>> Entering setDragData(data=${data})`);
 	console.log("[DnD] setDragData called, data:", data, "listeners:", dragStateListeners.size);
 	currentDragData = data;
 	const isDragging = data !== null;
@@ -24,17 +26,24 @@ export function setDragData(data: SidebarDragData | null) {
 		console.log("[DnD] Calling listener with isDragging:", isDragging);
 		listener(isDragging);
 	});
+	logger.debug(`<<< Exiting setDragData(data=${data})`);
 }
 
 export function getDragData(): SidebarDragData | null {
+	logger.debug('>>> Entering getDragData()');
+	logger.debug('<<< Exiting getDragData()');
 	return currentDragData;
 }
 
 export function clearDragData() {
+	logger.debug('>>> Entering clearDragData()');
 	setDragData(null);
+	logger.debug('<<< Exiting clearDragData()');
 }
 
 export function isDragging(): boolean {
+	logger.debug('>>> Entering isDragging()');
+	logger.debug('<<< Exiting isDragging()');
 	return currentDragData !== null;
 }
 

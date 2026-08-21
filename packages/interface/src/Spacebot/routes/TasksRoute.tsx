@@ -1,3 +1,4 @@
+const logger = console;
 import {
 	apiClient,
 	type Task,
@@ -19,8 +20,10 @@ function resolveAgentName(agentId: string): string {
 }
 
 export function TasksRoute() {
+	logger.debug('>>> Entering TasksRoute()');
 	const {selectedAgent} = useSpacebot();
 	const queryClient = useQueryClient();
+	logger.debug(`TasksRoute(): queryClient → ${queryClient}`);
 	const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
 	const [collapsedGroups, setCollapsedGroups] = useState<Set<UiTaskStatus>>(
 		() => new Set()
@@ -34,6 +37,8 @@ export function TasksRoute() {
 		refetchInterval: 5000,
 	});
 
+	logger.debug(`TasksRoute(): tasksQuery.id → ${tasksQuery?.id}`);
+	logger.debug(`TasksRoute(): queryKey → ${queryKey}`);
 	const tasks = (tasksQuery.data?.tasks ?? []) as unknown as Array<
 		Task & {status: UiTaskStatus; priority: UiTaskPriority}
 	>;
@@ -54,6 +59,8 @@ export function TasksRoute() {
 		mutationFn: (taskNumber: number) => (apiClient as any).deleteTask(taskNumber),
 		onSuccess: () => {
 			setActiveTaskId(null);
+			logger.debug(`TasksRoute(): updateMutation.id → ${updateMutation?.id}`);
+			logger.debug(`TasksRoute(): activeTask → ${activeTask}`);
 			void invalidate();
 		},
 	});
@@ -71,6 +78,7 @@ export function TasksRoute() {
 	const handleDelete = useCallback(
 		(task: {task_number: number}) => {
 			deleteMutation.mutate(task.task_number);
+			logger.debug(`TasksRoute(): deleteMutation.id → ${deleteMutation?.id}`);
 		},
 		[deleteMutation]
 	);
@@ -85,15 +93,21 @@ export function TasksRoute() {
 		[updateMutation]
 	);
 
+	logger.debug(`TasksRoute: invalidate → ${invalidate}`);
+	logger.debug(`TasksRoute: handleStatusChange → ${handleStatusChange}`);
+	logger.debug(`TasksRoute: handleDelete → ${handleDelete}`);
+	logger.debug(`TasksRoute: handleSubtaskToggle → ${handleSubtaskToggle}`);
 	const handleToggleGroup = useCallback((status: UiTaskStatus) => {
 		setCollapsedGroups((prev) => {
 			const next = new Set(prev);
 			if (next.has(status)) next.delete(status);
 			else next.add(status);
+			logger.debug(`TasksRoute: handleToggleGroup → ${handleToggleGroup}`);
 			return next;
 		});
 	}, []);
 
+	logger.debug('<<< Exiting TasksRoute()');
 	return (
 		<div className="flex h-full w-full gap-0">
 			{/* List panel */}

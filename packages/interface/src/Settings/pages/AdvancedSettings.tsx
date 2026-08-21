@@ -1,3 +1,4 @@
+const logger = console;
 import { useForm } from "react-hook-form";
 import { useCoreQuery, useCoreMutation } from "../../contexts/SpacedriveContext";
 
@@ -8,6 +9,7 @@ interface AdvancedSettingsForm {
 }
 
 export function AdvancedSettings() {
+logger.debug('>>> Entering AdvancedSettings()');
   const { data: config, refetch } = useCoreQuery({ type: "config.app.get", input: null as any });
   const updateConfig = useCoreMutation("config.app.update");
 
@@ -19,11 +21,13 @@ export function AdvancedSettings() {
     },
   });
 
+logger.debug(`AdvancedSettings(): updateConfig → ${updateConfig}`);
   const onSubmit = form.handleSubmit(async (data) => {
     await updateConfig.mutateAsync(data);
     refetch();
   });
 
+logger.debug('<<< Exiting AdvancedSettings()');
   return (
     <div className="space-y-6">
       <div>

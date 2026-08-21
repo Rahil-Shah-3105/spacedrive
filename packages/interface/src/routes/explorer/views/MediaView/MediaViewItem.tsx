@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { memo } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { File as FileComponent } from "../../File";
 import { useSelection } from "../../SelectionContext";
 import { useFileContextMenu } from "../../hooks/useFileContextMenu";
@@ -42,12 +43,15 @@ export const MediaViewItem = memo(function MediaViewItem({
 	});
 
 	const handleClick = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleClick(e=${e})`);
 		const multi = e.metaKey || e.ctrlKey;
 		const range = e.shiftKey;
 		onSelect(file, allFiles, multi, range);
+		logger.debug(`<<< Exiting handleClick(e=${e})`);
 	};
 
 	const handleContextMenu = async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContextMenu(e=${e})`);
 		e.preventDefault();
 		e.stopPropagation();
 
@@ -56,6 +60,7 @@ export const MediaViewItem = memo(function MediaViewItem({
 		}
 
 		await contextMenu.show(e);
+		logger.debug(`<<< Exiting handleContextMenu(e=${e})`);
 	};
 
 	return (

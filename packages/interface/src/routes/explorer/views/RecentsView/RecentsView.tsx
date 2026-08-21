@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect } from 'react';
 import { useExplorer } from '../../context';
 import { GridView } from '../GridView';
@@ -15,8 +16,10 @@ import { KnowledgeView } from '../KnowledgeView';
  * browsing: keyboard navigation, drag-to-select, context menus, etc.
  */
 export function RecentsView() {
+	logger.debug('>>> Entering RecentsView()');
 	const explorer = useExplorer();
 	const { viewMode, enterRecentsMode, exitRecentsMode } = explorer;
+	logger.debug(`RecentsView(): explorer → ${explorer}`);
 
 	// Enter recents mode on mount, exit on unmount
 	useEffect(() => {
@@ -40,6 +43,7 @@ export function RecentsView() {
 		case 'knowledge':
 			return <KnowledgeView />;
 		default:
+			logger.debug('<<< Exiting RecentsView()');
 			return <GridView />;
 	}
 }

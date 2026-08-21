@@ -1,3 +1,4 @@
+const logger = console;
 import { useNavigate } from "react-router-dom";
 import { useAdapterIcons } from "../../hooks/useAdapterIcons";
 import { SourceTypeIcon } from "./SourceTypeIcon";
@@ -31,9 +32,11 @@ function formatRelative(iso: string): string {
 }
 
 export function SourceCard({ source }: SourceCardProps) {
+	logger.debug(`>>> Entering SourceCard(source=${source})`);
 	const navigate = useNavigate();
 	const { getIcon } = useAdapterIcons();
 
+	logger.debug(`<<< Exiting SourceCard(source=${source})`);
 	return (
 		<button
 			onClick={() => navigate(`/sources/${source.id}`)}

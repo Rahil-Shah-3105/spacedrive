@@ -6,6 +6,7 @@ import DocumentIcon from "@sd/assets/icons/Document.png";
 import CodeIcon from "@sd/assets/icons/Code-20.png";
 import AudioIcon from "@sd/assets/icons/Audio.png";
 import FolderIcon from "@sd/assets/icons/Folder.png";
+const logger = console;
 
 interface ContentBreakdownProps {
 	totalFiles: number;
@@ -22,6 +23,7 @@ interface ContentType {
 }
 
 export function ContentBreakdown({ totalFiles }: ContentBreakdownProps) {
+	logger.debug(`>>> Entering ContentBreakdown(totalFiles=${totalFiles})`);
 	// MOCK DATA - Simulates content type aggregation
 	const mockContentTypes: ContentType[] = [
 		{
@@ -68,6 +70,7 @@ export function ContentBreakdown({ totalFiles }: ContentBreakdownProps) {
 		},
 	];
 
+	logger.debug(`<<< Exiting ContentBreakdown(totalFiles=${totalFiles})`);
 	return (
 		<div className="bg-app-box border border-app-line rounded-xl overflow-hidden">
 			<div className="px-6 py-4 border-b border-app-line">

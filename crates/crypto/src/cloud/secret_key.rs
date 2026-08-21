@@ -159,6 +159,7 @@ mod tests {
 
 	#[test]
 	fn one_shot_test() {
+		log::debug!(">>> Entering one_shot_test()");
 		use super::super::{decrypt::OneShotDecryption, encrypt::OneShotEncryption};
 		let mut rng = CryptoRng::new().unwrap();
 
@@ -170,11 +171,13 @@ mod tests {
 		let encrypted_block = key.encrypt(message, &mut rng).unwrap();
 		let decrypted_message = key.decrypt_owned(&encrypted_block).unwrap();
 
+		log::debug!("<<< Exiting one_shot_test()");
 		assert_eq!(message, decrypted_message.as_slice());
 	}
 
 	#[test]
 	fn one_shot_ref_test() {
+		log::debug!(">>> Entering one_shot_ref_test()");
 		use super::super::{decrypt::OneShotDecryption, encrypt::OneShotEncryption};
 		let mut rng = CryptoRng::new().unwrap();
 
@@ -196,6 +199,7 @@ mod tests {
 
 		let decrypted_message = key.decrypt(bytes.as_slice().into()).unwrap();
 
+		log::debug!("<<< Exiting one_shot_ref_test()");
 		assert_eq!(message, decrypted_message.as_slice());
 	}
 

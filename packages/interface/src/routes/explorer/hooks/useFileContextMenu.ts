@@ -23,6 +23,7 @@ import {
 	Waveform
 } from '@phosphor-icons/react';
 import type {File} from '@sd/ts-client';
+const logger = console;
 import {getContentKind, isVirtualFile} from '@sd/ts-client';
 import { toast } from '@spacedrive/primitives';
 import {useFileOperationDialog} from '../../../components/modals/FileOperationModal';
@@ -69,11 +70,13 @@ export function useFileContextMenu({
 		targets: File[],
 		fn: (f: File) => Promise<unknown>
 	) => {
+		logger.debug(`>>> Entering forEachTarget(targets=${targets},fn=${fn})`);
 		for (const f of targets) {
 			try {
 				await fn(f);
 			} catch (err) {
 				console.error(`Failed for ${f.name}:`, err);
+				logger.debug(`<<< Exiting forEachTarget(targets=${targets},fn=${fn})`);
 			}
 		}
 	};
@@ -83,8 +86,10 @@ export function useFileContextMenu({
 
 	// Get physical paths for file opening
 	const getPhysicalPaths = () => {
+		logger.debug('>>> Entering getPhysicalPaths()');
 		const targets =
 			selected && selectedFiles.length > 0 ? selectedFiles : [file];
+		logger.debug('<<< Exiting getPhysicalPaths()');
 		return targets
 			.filter((f): f is File => f != null && f.sd_path != null && 'Physical' in f.sd_path)
 			.map((f) => (f.sd_path as any).Physical.path);
@@ -97,9 +102,11 @@ export function useFileContextMenu({
 	// Get the files to operate on (multi-select or just this file)
 	// Filters out virtual files (they're display-only, not real filesystem entries)
 	const getTargetFiles = () => {
+		logger.debug('>>> Entering getTargetFiles()');
 		const targets =
 			selected && selectedFiles.length > 0 ? selectedFiles : [file];
 		// Filter out virtual files - they cannot be copied/moved/deleted
+		logger.debug('<<< Exiting getTargetFiles()');
 		return targets.filter((f): f is File => f != null && !isVirtualFile(f));
 	};
 

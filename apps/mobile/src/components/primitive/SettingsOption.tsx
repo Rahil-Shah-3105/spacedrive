@@ -1,4 +1,5 @@
 import React from "react";
+const logger = console;
 import { Text } from "react-native";
 import { SettingsRow, SettingsRowProps } from "./SettingsRow";
 
@@ -7,6 +8,8 @@ interface SettingsOptionProps extends SettingsRowProps {
 }
 
 export function SettingsOption({ value, ...props }: SettingsOptionProps) {
+	logger.debug(`>>> Entering SettingsOption(value=${value},props=${props})`);
+	logger.debug(`<<< Exiting SettingsOption(value=${value},props=${props})`);
 	return (
 		<SettingsRow
 			{...props}

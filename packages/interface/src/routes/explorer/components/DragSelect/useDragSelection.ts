@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import type { SelectoEvents } from "react-selecto";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useSelection } from "../../SelectionContext";
 import { getElementFileId } from "./utils";
 
@@ -10,6 +11,7 @@ interface UseDragSelectionProps {
 }
 
 export function useDragSelection({ files, scrollRef }: UseDragSelectionProps) {
+	logger.debug(`>>> Entering useDragSelection(files=${files},scrollRef=${scrollRef})`);
 	const { setSelectedFiles, selectedFiles } = useSelection();
 
 	/**
@@ -21,6 +23,7 @@ export function useDragSelection({ files, scrollRef }: UseDragSelectionProps) {
 				elements.map((el) => getElementFileId(el)).filter((id): id is string => id !== null)
 			);
 
+			logger.debug(`useDragSelection: getFilesFromElements → ${getFilesFromElements}`);
 			return files.filter((file) => fileIds.has(file.id));
 		},
 		[files]
@@ -32,6 +35,7 @@ export function useDragSelection({ files, scrollRef }: UseDragSelectionProps) {
 	const handleSelect = useCallback(
 		(e: SelectoEvents["select"]) => {
 			const selectedElements = e.selected;
+			logger.debug(`useDragSelection: handleSelect → ${handleSelect}`);
 			const newSelectedFiles = getFilesFromElements(selectedElements);
 			setSelectedFiles(newSelectedFiles);
 		},
@@ -44,6 +48,7 @@ export function useDragSelection({ files, scrollRef }: UseDragSelectionProps) {
 	const handleScroll = useCallback(
 		(e: SelectoEvents["scroll"]) => {
 			const container = scrollRef.current;
+			logger.debug(`useDragSelection: handleScroll → ${handleScroll}`);
 			if (!container) return;
 
 			container.scrollBy(
@@ -54,6 +59,7 @@ export function useDragSelection({ files, scrollRef }: UseDragSelectionProps) {
 		[scrollRef]
 	);
 
+	logger.debug(`<<< Exiting useDragSelection(files=${files},scrollRef=${scrollRef})`);
 	return {
 		handleSelect,
 		handleScroll,

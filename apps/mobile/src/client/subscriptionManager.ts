@@ -14,6 +14,7 @@
 
 import type { ReactNativeTransport } from "./transport";
 import type { Event } from "@sd/ts-client/src/generated/types";
+const logger = console;
 
 interface EventFilter {
 	library_id?: string;
@@ -36,6 +37,7 @@ export class SubscriptionManager {
 	private transport: ReactNativeTransport;
 
 	constructor(transport: ReactNativeTransport) {
+		logger.debug(`>>> Entering constructor(transport=${transport})`);
 		this.transport = transport;
 	}
 
@@ -44,6 +46,8 @@ export class SubscriptionManager {
 	 * Same filters = same key = shared subscription
 	 */
 	private getFilterKey(filter: EventFilter): string {
+		logger.debug(`>>> Entering getFilterKey(filter=${filter})`);
+		logger.debug(`<<< Exiting getFilterKey(filter=${filter})`);
 		return JSON.stringify({
 			library_id: filter.library_id ?? null,
 			resource_type: filter.resource_type ?? null,
@@ -60,8 +64,10 @@ export class SubscriptionManager {
 	 */
 	private matchesFilter(event: Event, filter: EventFilter): boolean {
 		if (filter.event_types && filter.event_types.length > 0) {
+			logger.debug(`>>> Entering matchesFilter(event=${event},filter=${filter})`);
 			const eventType = typeof event === "string" ? event : Object.keys(event)[0];
 			if (!filter.event_types.includes(eventType)) {
+			logger.debug(`<<< Exiting matchesFilter(event=${event},filter=${filter})`);
 				return false;
 			}
 		}
@@ -79,15 +85,20 @@ export class SubscriptionManager {
 		callback: (event: Event) => void,
 	): Promise<() => void> {
 		const key = this.getFilterKey(filter);
+		logger.warn(`subscribe(filter=${filter},callback=${callback}): key → ${key}`);
 
 		let entry = this.subscriptions.get(key);
+		logger.debug(`subscribe(filter=${filter},callback=${callback}): entry → ${entry}`);
 		if (entry) {
+			logger.debug(`>>> Entering subscribe(filter=${filter},callback=${callback})`);
 			entry.listeners.add(callback);
 			entry.refCount++;
+			logger.debug(`<<< Exiting subscribe(filter=${filter},callback=${callback})`);
 			return this.createCleanup(key, callback);
 		}
 
 		const pending = this.pendingSubscriptions.get(key);
+		logger.debug(`subscribe(filter=${filter},callback=${callback}): pending → ${pending}`);
 		if (pending) {
 			entry = await pending;
 			entry.listeners.add(callback);
@@ -96,6 +107,7 @@ export class SubscriptionManager {
 		}
 
 		const subscriptionPromise = this.createSubscription(key, filter);
+		logger.debug(`subscribe(filter=${filter},callback=${callback}): subscriptionPromise → ${subscriptionPromise}`);
 		this.pendingSubscriptions.set(key, subscriptionPromise);
 
 		try {
@@ -113,9 +125,12 @@ export class SubscriptionManager {
 		filter: EventFilter,
 	): Promise<SubscriptionEntry> {
 		const unsubscribe = await this.transport.subscribe((event) => {
+			logger.debug(`>>> Entering createSubscription(key=${key},filter=${filter})`);
 			const currentEntry = this.subscriptions.get(key);
 			if (currentEntry && this.matchesFilter(event, filter)) {
+				logger.debug(`createSubscription(key=${key},filter=${filter}): currentEntry → ${currentEntry}`);
 				currentEntry.listeners.forEach((listener) => listener(event));
+			logger.debug(`<<< Exiting createSubscription(key=${key},filter=${filter})`);
 			}
 		});
 
@@ -146,12 +161,15 @@ export class SubscriptionManager {
 				this.subscriptions.delete(key);
 			}
 		};
+		logger.debug(`<<< Exiting createCleanup(key=${key},callback=${callback})`);
 	}
 
 	/**
 	 * Get stats for debugging
 	 */
 	getStats() {
+		logger.debug('>>> Entering getStats()');
+		logger.debug('<<< Exiting getStats()');
 		return {
 			activeSubscriptions: this.subscriptions.size,
 			subscriptions: Array.from(this.subscriptions.entries()).map(
@@ -168,7 +186,9 @@ export class SubscriptionManager {
 	 * Force cleanup all subscriptions (for testing/cleanup)
 	 */
 	destroy() {
+		logger.debug('>>> Entering destroy()');
 		this.subscriptions.forEach((entry) => entry.unsubscribe());
 		this.subscriptions.clear();
+		logger.debug('<<< Exiting destroy()');
 	}
 }

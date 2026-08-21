@@ -1,7 +1,10 @@
+const logger = console;
 import { Platform } from 'react-native';
 import { NativeTabs, Icon, Label } from 'expo-router/unstable-native-tabs';
 
 export default function TabLayout() {
+logger.debug('>>> Entering TabLayout()');
+logger.debug('<<< Exiting TabLayout()');
   return (
     <NativeTabs
       // CRITICAL: null background enables liquid glass on iOS!

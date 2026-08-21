@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { KeybindId } from '../util/keybinds/registry';
 import { getKeybind } from '../util/keybinds/registry';
 import type { KeyCombo, KeybindScope } from '../util/keybinds/types';
+const logger = console;
 import { getComboForPlatform, getCurrentPlatform, toDisplayString } from '../util/keybinds/platform';
 
 export interface KeybindMeta {
@@ -71,6 +72,8 @@ export function useKeybindMeta(keybindId: KeybindId): KeybindMeta | null {
  * ```
  */
 export function useKeybindDisplayString(keybindId: KeybindId): string {
+	logger.debug(`>>> Entering useKeybindDisplayString(keybindId=${keybindId})`);
 	const meta = useKeybindMeta(keybindId);
+	logger.debug(`<<< Exiting useKeybindDisplayString(keybindId=${keybindId})`);
 	return meta?.displayString ?? '';
 }

@@ -192,56 +192,72 @@ mod tests {
 
 	#[test]
 	fn eq_null() {
+		log::debug!(">>> Entering eq_null()");
+		log::debug!("<<< Exiting eq_null()");
 		assert!(bool::from([0u8; 16].ct_eq_null()));
 	}
 
 	#[test]
 	#[should_panic(expected = "assertion")]
 	fn eq_null_fail() {
+		log::debug!(">>> Entering eq_null_fail()");
+		log::debug!("<<< Exiting eq_null_fail()");
 		assert!(bool::from([1u8; 16].ct_eq_null()));
 	}
 
 	#[test]
 	fn ne_null() {
+		log::debug!(">>> Entering ne_null()");
+		log::debug!("<<< Exiting ne_null()");
 		assert!(bool::from([1u8; 16].ct_ne_null()));
 	}
 
 	#[test]
 	#[should_panic(expected = "assertion")]
 	fn ne_null_fail() {
+		log::debug!(">>> Entering ne_null_fail()");
+		log::debug!("<<< Exiting ne_null_fail()");
 		assert!(bool::from([0u8; 16].ct_ne_null()));
 	}
 
 	#[test]
 	fn generic_array_eq() {
+		log::debug!(">>> Entering generic_array_eq()");
 		assert!(bool::from(Array::<u8, U32>::ct_eq(
 			&Array::from([0u8; 32]),
 			&Array::from([0u8; 32]),
+		log::debug!("<<< Exiting generic_array_eq()");
 		)));
 	}
 	#[test]
 	#[should_panic(expected = "assertion")]
 	fn generic_array_eq_fail() {
+		log::debug!(">>> Entering generic_array_eq_fail()");
 		assert!(bool::from(Array::<u8, U32>::ct_eq(
 			&Array::from([0u8; 32]),
 			&Array::from([1u8; 32]),
+		log::debug!("<<< Exiting generic_array_eq_fail()");
 		)));
 	}
 
 	#[test]
 	fn generic_array_ne() {
+		log::debug!(">>> Entering generic_array_ne()");
 		assert!(bool::from(Array::<u8, U32>::ct_ne(
 			&Array::from([0u8; 32]),
 			&Array::from([1u8; 32]),
+		log::debug!("<<< Exiting generic_array_ne()");
 		)));
 	}
 
 	#[test]
 	#[should_panic(expected = "assertion")]
 	fn generic_array_ne_fail() {
+		log::debug!(">>> Entering generic_array_ne_fail()");
 		assert!(bool::from(Array::<u8, U32>::ct_ne(
 			&Array::from([0u8; 32]),
 			&Array::from([0u8; 32]),
+		log::debug!("<<< Exiting generic_array_ne_fail()");
 		)));
 	}
 

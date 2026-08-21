@@ -1,3 +1,4 @@
+const logger = console;
 import { useExplorerKeyboard } from "./hooks/useExplorerKeyboard";
 
 /**
@@ -5,6 +6,8 @@ import { useExplorerKeyboard } from "./hooks/useExplorerKeyboard";
  * Rendered separately to avoid causing parent rerenders
  */
 export function KeyboardHandler() {
+logger.debug('>>> Entering KeyboardHandler()');
   useExplorerKeyboard();
+logger.debug('<<< Exiting KeyboardHandler()');
   return null;
 }

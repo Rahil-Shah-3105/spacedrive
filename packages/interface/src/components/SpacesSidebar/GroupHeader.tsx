@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useContextMenu } from "../../hooks/useContextMenu";
 import { useLibraryMutation } from "@sd/ts-client";
 import type { SpaceGroup } from "@sd/ts-client";
+const logger = console;
 
 interface GroupHeaderProps {
   label: string;
@@ -34,6 +35,7 @@ export function GroupHeader({
   const deleteGroup = useLibraryMutation("spaces.delete_group");
 
   const handleRename = async () => {
+	logger.debug('>>> Entering handleRename()');
     if (!group || !newName.trim() || newName === label) {
       setIsRenaming(false);
       setNewName(label);
@@ -52,15 +54,18 @@ export function GroupHeader({
       setNewName(label);
       setIsRenaming(false);
     }
+	logger.debug('<<< Exiting handleRename()');
   };
 
   const handleDelete = async () => {
+	logger.debug('>>> Entering handleDelete()');
     if (!group) return;
     
     try {
       await deleteGroup.mutateAsync({ group_id: group.id });
     } catch (error) {
       console.error("Failed to delete group:", error);
+	logger.debug('<<< Exiting handleDelete()');
     }
   };
 
@@ -87,10 +92,12 @@ export function GroupHeader({
   });
 
   const handleContextMenu = async (e: React.MouseEvent) => {
+	logger.debug(`>>> Entering handleContextMenu(e=${e})`);
     if (!allowCustomization) return;
     e.preventDefault();
     e.stopPropagation();
     await contextMenu.show(e);
+	logger.debug(`<<< Exiting handleContextMenu(e=${e})`);
   };
 
   return (

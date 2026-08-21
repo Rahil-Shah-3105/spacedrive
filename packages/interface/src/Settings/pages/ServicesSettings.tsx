@@ -1,3 +1,4 @@
+const logger = console;
 import { useForm } from "react-hook-form";
 import { useCoreQuery, useCoreMutation } from "../../contexts/SpacedriveContext";
 
@@ -9,6 +10,7 @@ interface ServicesSettingsForm {
 }
 
 export function ServicesSettings() {
+logger.debug('>>> Entering ServicesSettings()');
   const { data: config, refetch } = useCoreQuery({ type: "config.app.get", input: null as any });
   const updateConfig = useCoreMutation("config.app.update");
 
@@ -21,6 +23,7 @@ export function ServicesSettings() {
     },
   });
 
+logger.debug(`ServicesSettings(): updateConfig → ${updateConfig}`);
   const onSubmit = form.handleSubmit(async (data) => {
     const result = await updateConfig.mutateAsync(data);
     refetch();
@@ -30,6 +33,7 @@ export function ServicesSettings() {
     }
   });
 
+logger.debug('<<< Exiting ServicesSettings()');
   return (
     <div className="space-y-6">
       <div>

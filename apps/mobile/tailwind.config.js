@@ -1,3 +1,4 @@
+const logger = console;
 const sharedColors = require('@spacedrive/tokens/raw-colors');
 
 /**
@@ -8,6 +9,7 @@ const sharedColors = require('@spacedrive/tokens/raw-colors');
  * Also converts camelCase keys to kebab-case for NativeWind compatibility
  */
 function toHSL(colorValue) {
+	logger.debug(`>>> Entering toHSL(colorValue=${colorValue})`);
 	if (typeof colorValue === 'string') {
 		return `hsl(${colorValue})`;
 	}

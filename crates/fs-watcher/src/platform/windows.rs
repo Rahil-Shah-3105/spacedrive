@@ -149,13 +149,16 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_handler_creation() {
+		tracing::debug!(">>> Entering test_handler_creation()");
 		let handler = WindowsHandler::new();
 		assert!(handler.pending_updates.read().await.is_empty());
+		tracing::debug!("<<< Exiting test_handler_creation()");
 		assert!(handler.pending_rename_from.read().await.is_none());
 	}
 
 	#[tokio::test]
 	async fn test_create_event() {
+		tracing::debug!(">>> Entering test_create_event()");
 		let handler = WindowsHandler::new();
 		let event = RawNotifyEvent {
 			kind: RawEventKind::Create,
@@ -165,11 +168,13 @@ mod tests {
 
 		let events = handler.process(event).await.unwrap();
 		assert_eq!(events.len(), 1);
+		tracing::debug!("<<< Exiting test_create_event()");
 		assert!(events[0].kind.is_create());
 	}
 
 	#[tokio::test]
 	async fn test_rename_detection() {
+		tracing::debug!(">>> Entering test_rename_detection()");
 		let handler = WindowsHandler::new();
 
 		// First, a remove event (potential rename source)
@@ -189,6 +194,7 @@ mod tests {
 		};
 		let events = handler.process(create_event).await.unwrap();
 		assert_eq!(events.len(), 1);
+		tracing::debug!("<<< Exiting test_rename_detection()");
 		assert!(events[0].kind.is_rename());
 	}
 }

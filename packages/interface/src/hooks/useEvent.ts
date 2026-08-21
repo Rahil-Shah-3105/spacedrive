@@ -1,3 +1,4 @@
+const logger = console;
 import { useEffect } from 'react';
 import { useSpacedriveClient } from '../contexts/SpacedriveContext';
 
@@ -13,10 +14,12 @@ export function useEvent(eventType: string, handler: (event: any) => void) {
 		if (!client) return;
 
 		const handleEvent = (event: any) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			// Fast path: check event type match before doing anything else
 			// Events come as { EventName: { ...data } } not { type: "EventName", ...data }
 			if (!eventType || eventType in event) {
 				handler(event);
+				logger.debug(`<<< Exiting handleEvent(event=${event})`);
 			}
 		};
 

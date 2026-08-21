@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { DotsThree } from "@phosphor-icons/react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+const logger = console;
 import { CircleButton } from "@spacedrive/primitives";
 import { TopBarItem } from "./Context";
 
@@ -9,10 +10,12 @@ interface OverflowButtonProps {
 }
 
 export function OverflowButton({ items }: OverflowButtonProps) {
+	logger.debug(`>>> Entering OverflowButton(items=${items})`);
 	const [isOpen, setIsOpen] = useState(false);
 
 	if (items.length === 0) return null;
 
+	logger.debug(`<<< Exiting OverflowButton(items=${items})`);
 	return (
 		<DropdownMenu.Root open={isOpen} onOpenChange={setIsOpen}>
 			<DropdownMenu.Trigger asChild>

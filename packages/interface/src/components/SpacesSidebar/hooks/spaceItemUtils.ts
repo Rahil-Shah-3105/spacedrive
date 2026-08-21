@@ -16,6 +16,7 @@ import type {
 	SdPath,
 } from "@sd/ts-client";
 import type { Icon } from "@phosphor-icons/react";
+const logger = console;
 
 // Icon data returned from metadata resolution
 export type IconData =
@@ -31,18 +32,26 @@ export interface ItemMetadata {
 
 // Type guards for ItemType discrimination
 export function isOverviewItem(t: ItemType): t is "Overview" {
+	logger.debug(`>>> Entering isOverviewItem(t=${t})`);
+	logger.debug(`<<< Exiting isOverviewItem(t=${t})`);
 	return t === "Overview";
 }
 
 export function isRecentsItem(t: ItemType): t is "Recents" {
+	logger.debug(`>>> Entering isRecentsItem(t=${t})`);
+	logger.debug(`<<< Exiting isRecentsItem(t=${t})`);
 	return t === "Recents";
 }
 
 export function isFavoritesItem(t: ItemType): t is "Favorites" {
+	logger.debug(`>>> Entering isFavoritesItem(t=${t})`);
+	logger.debug(`<<< Exiting isFavoritesItem(t=${t})`);
 	return t === "Favorites";
 }
 
 export function isFileKindsItem(t: ItemType): t is "FileKinds" {
+	logger.debug(`>>> Entering isFileKindsItem(t=${t})`);
+	logger.debug(`<<< Exiting isFileKindsItem(t=${t})`);
 	return t === "FileKinds";
 }
 
@@ -59,18 +68,26 @@ export function isVolumeItem(
 }
 
 export function isTagItem(t: ItemType): t is { Tag: { tag_id: string } } {
+	logger.debug(`>>> Entering isTagItem(t=${t})`);
+	logger.debug(`<<< Exiting isTagItem(t=${t})`);
 	return typeof t === "object" && "Tag" in t;
 }
 
 export function isPathItem(t: ItemType): t is { Path: { sd_path: SdPath } } {
+	logger.debug(`>>> Entering isPathItem(t=${t})`);
+	logger.debug(`<<< Exiting isPathItem(t=${t})`);
 	return typeof t === "object" && "Path" in t;
 }
 
 export function isSourcesItem(t: ItemType): t is "Sources" {
+	logger.debug(`>>> Entering isSourcesItem(t=${t})`);
+	logger.debug(`<<< Exiting isSourcesItem(t=${t})`);
 	return t === "Sources";
 }
 
 export function isRedundancyItem(t: ItemType): t is "Redundancy" {
+	logger.debug(`>>> Entering isRedundancyItem(t=${t})`);
+	logger.debug(`<<< Exiting isRedundancyItem(t=${t})`);
 	return t === "Redundancy";
 }
 
@@ -89,6 +106,7 @@ export function isRawLocation(
 
 // Get icon data for an item type
 function getItemIcon(itemType: ItemType): IconData {
+	logger.debug(`>>> Entering getItemIcon(itemType=${itemType})`);
 	if (isOverviewItem(itemType)) return { type: "component", icon: House };
 	if (isRecentsItem(itemType)) return { type: "component", icon: Clock };
 	if (isFavoritesItem(itemType)) return { type: "component", icon: Heart };
@@ -100,6 +118,7 @@ function getItemIcon(itemType: ItemType): IconData {
 	if (isTagItem(itemType)) return { type: "component", icon: TagIcon };
 	if (isPathItem(itemType)) return { type: "image", icon: Location };
 	if (isSourceItem(itemType)) return { type: "component", icon: Database };
+	logger.debug(`<<< Exiting getItemIcon(itemType=${itemType})`);
 	return { type: "image", icon: Location };
 }
 
@@ -115,6 +134,7 @@ function getItemLabel(itemType: ItemType, resolvedFile?: File | null): string {
 	if (isVolumeItem(itemType)) return resolvedFile?.name || (itemType as { Volume: { volume_id: string; name?: string } }).Volume.name || "Unnamed Volume";
 	if (isTagItem(itemType)) return resolvedFile?.name || "Unnamed Tag";
 	if (isPathItem(itemType)) {
+		logger.debug(`>>> Entering getItemLabel(itemType=${itemType},resolvedFile=${resolvedFile})`);
 		// Use resolved file name if available, otherwise extract from path
 		if (resolvedFile?.name) return resolvedFile.name;
 		const sdPath = itemType.Path.sd_path;
@@ -124,6 +144,7 @@ function getItemLabel(itemType: ItemType, resolvedFile?: File | null): string {
 			).Physical.path.split("/");
 			return parts[parts.length - 1] || "Path";
 		}
+		logger.debug(`<<< Exiting getItemLabel(itemType=${itemType},resolvedFile=${resolvedFile})`);
 		return "Path";
 	}
 	if (isSourceItem(itemType)) return "Source";

@@ -121,6 +121,7 @@ pub async fn run(data_dir: PathBuf, force: bool) -> Result<()> {
 }
 
 async fn fetch_latest_release(repo: &str) -> Result<GitHubRelease> {
+	let __log_start = std::time::Instant::now();
 	let url = format!("https://api.github.com/repos/{}/releases/latest", repo);
 
 	let client = reqwest::Client::builder()
@@ -137,10 +138,12 @@ async fn fetch_latest_release(repo: &str) -> Result<GitHubRelease> {
 	}
 
 	let release: GitHubRelease = response.json().await?;
+	log::info!("fetch_latest_release(repo)={}: external service call {} took {} ms", repo, url, __log_start.elapsed().as_millis());
 	Ok(release)
 }
 
 async fn download_file(url: &str, expected_size: u64) -> Result<Vec<u8>> {
+	let __log_start = std::time::Instant::now();
 	let client = reqwest::Client::builder()
 		.user_agent("spacedrive-cli")
 		.build()?;
@@ -157,6 +160,7 @@ async fn download_file(url: &str, expected_size: u64) -> Result<Vec<u8>> {
 	let bytes = response.bytes().await?;
 
 	if bytes.len() as u64 != expected_size {
+	log::info!("download_file(url,expected_size)={},{}: external service call {} took {} ms", url, expected_size, url, __log_start.elapsed().as_millis());
 		return Err(anyhow::anyhow!(
 			"Downloaded file size mismatch: expected {}, got {}",
 			expected_size,

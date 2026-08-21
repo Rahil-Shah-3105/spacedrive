@@ -53,6 +53,7 @@ impl CliConfig {
 	pub fn load(data_dir: &PathBuf) -> Result<Self> {
 		let config_path = Self::config_path(data_dir);
 
+		let __log_start = std::time::Instant::now();
 		if config_path.exists() {
 			let json = std::fs::read_to_string(&config_path)?;
 			let config: CliConfig = serde_json::from_str(&json)?;
@@ -63,6 +64,7 @@ impl CliConfig {
 			config.save(data_dir)?;
 			Ok(config)
 		}
+	log::info!("load(data_dir)={:?}: database query executed in {} ms", data_dir, __log_start.elapsed().as_millis());
 	}
 
 	/// Save CLI config to the data directory

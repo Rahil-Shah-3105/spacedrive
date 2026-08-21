@@ -1,3 +1,4 @@
+const logger = console;
 import { useState, useCallback, useEffect, RefObject } from "react";
 
 interface UseZoomPanOptions {
@@ -45,6 +46,7 @@ export function useZoomPan(
 		if (!container) return;
 
 		const handleWheel = (e: WheelEvent) => {
+			logger.debug(`>>> Entering handleWheel(e=${e})`);
 			// Only zoom if not scrolling controls or other UI
 			if (
 				(e.target as HTMLElement).closest(
@@ -69,6 +71,7 @@ export function useZoomPan(
 				if (newZoom === 1) {
 					setPan({ x: 0, y: 0 });
 				}
+			logger.debug(`<<< Exiting handleWheel(e=${e})`);
 				return newZoom;
 			});
 		};
@@ -83,6 +86,7 @@ export function useZoomPan(
 		if (!container || zoom <= 1) return;
 
 		const handleMouseDown = (e: MouseEvent) => {
+			logger.debug(`>>> Entering handleMouseDown(e=${e})`);
 			// Don't pan if clicking on controls
 			if (
 				(e.target as HTMLElement).closest(
@@ -95,23 +99,28 @@ export function useZoomPan(
 			setIsDragging(true);
 			setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
 			container.style.cursor = "grabbing";
+			logger.debug(`<<< Exiting handleMouseDown(e=${e})`);
 		};
 
 		const handleMouseMove = (e: MouseEvent) => {
+			logger.debug(`>>> Entering handleMouseMove(e=${e})`);
 			if (!isDragging) return;
 
 			setPan({
 				x: e.clientX - dragStart.x,
 				y: e.clientY - dragStart.y,
 			});
+			logger.debug(`<<< Exiting handleMouseMove(e=${e})`);
 		};
 
 		const handleMouseUp = () => {
+			logger.debug('>>> Entering handleMouseUp()');
 			setIsDragging(false);
 			if (zoom > 1) {
 				container.style.cursor = "grab";
 			} else {
 				container.style.cursor = "default";
+				logger.debug('<<< Exiting handleMouseUp()');
 			}
 		};
 

@@ -61,6 +61,7 @@ pub enum SpacedriveWindow {
 impl SpacedriveWindow {
 	/// Generate unique label for this window
 	pub fn label(&self) -> String {
+		tracing::debug!(">>> Entering label()");
 		match self {
 			Self::Main => "main".to_string(),
 			Self::Explorer { library_id, path } => {
@@ -559,6 +560,7 @@ pub fn apply_macos_styling(app: AppHandle) -> Result<(), String> {
 			)
 			.ok_or("Could not get current window")?;
 
+		tracing::error!("Exception in apply_macos_styling(): (unprintable)");
 		match window.ns_window() {
 			Ok(ns_window) => unsafe {
 				sd_desktop_macos::set_titlebar_style(&ns_window, false);
@@ -631,11 +633,14 @@ pub async fn position_context_menu(
 /// Windows accent color setting which would otherwise tint the titlebar.
 #[cfg(target_os = "windows")]
 pub fn apply_dark_titlebar_pub(window: &WebviewWindow) {
+	tracing::debug!(">>> Entering apply_dark_titlebar_pub()");
+	tracing::debug!("<<< Exiting apply_dark_titlebar_pub()");
 	apply_dark_titlebar(window);
 }
 
 #[cfg(target_os = "windows")]
 fn apply_dark_titlebar(window: &WebviewWindow) {
+	tracing::debug!(">>> Entering apply_dark_titlebar()");
 	#[allow(non_snake_case)]
 	mod dwm {
 		// DWM attribute constants

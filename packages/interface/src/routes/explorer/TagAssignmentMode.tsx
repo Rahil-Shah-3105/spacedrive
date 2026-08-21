@@ -6,6 +6,7 @@ import { useNormalizedQuery, useLibraryMutation } from '../../contexts/Spacedriv
 import { useSelection } from './SelectionContext';
 import { useKeybind } from '../../hooks/useKeybind';
 import type { Tag } from '@sd/ts-client';
+const logger = console;
 
 interface TagAssignmentModeProps {
 	isActive: boolean;
@@ -22,8 +23,10 @@ interface TagAssignmentModeProps {
  * - Works on selected files
  */
 export function TagAssignmentMode({ isActive, onExit }: TagAssignmentModeProps) {
+	logger.debug(`>>> Entering TagAssignmentMode(isActive=${isActive},onExit=${onExit})`);
 	const { selectedFiles } = useSelection();
 	const applyTag = useLibraryMutation('tags.apply');
+	logger.debug(`TagAssignmentMode(isActive=${isActive},onExit=${onExit}): applyTag → ${applyTag}`);
 
 	// Fetch all tags (for now, we'll use the first 10 as the default palette)
 	// TODO: Implement user-defined palettes
@@ -43,6 +46,8 @@ export function TagAssignmentMode({ isActive, onExit }: TagAssignmentModeProps) 
 		'tag' in result ? result.tag : result
 	) ?? [];
 	const paletteTags = allTags.slice(0, 10) as Tag[];
+	logger.debug(`TagAssignmentMode(isActive=${isActive},onExit=${onExit}): allTags → ${allTags}`);
+	logger.debug(`TagAssignmentMode(isActive=${isActive},onExit=${onExit}): paletteTags → ${paletteTags}`);
 
 	// Keyboard shortcuts using keybind registry
 	useKeybind('explorer.exitTagMode', onExit, { enabled: isActive });
@@ -58,6 +63,7 @@ export function TagAssignmentMode({ isActive, onExit }: TagAssignmentModeProps) 
 	useKeybind('explorer.toggleTag10', () => handleToggleTag(9), { enabled: isActive });
 
 	const handleToggleTag = async (index: number) => {
+		logger.debug(`>>> Entering handleToggleTag(index=${index})`);
 		const tag = paletteTags[index];
 		if (!tag || selectedFiles.length === 0) return;
 
@@ -83,12 +89,15 @@ export function TagAssignmentMode({ isActive, onExit }: TagAssignmentModeProps) 
 		} catch (err) {
 			console.error('Failed to apply tag:', err);
 			toast.error(`Failed to apply tag: ${err}`);
+		logger.debug(`<<< Exiting handleToggleTag(index=${index})`);
 		}
 	};
 
 	// Check if a tag is active (all selected files have it)
 	const isTagActive = (tag: Tag) => {
+		logger.debug(`>>> Entering isTagActive(tag=${tag})`);
 		if (selectedFiles.length === 0) return false;
+		logger.debug(`<<< Exiting isTagActive(tag=${tag})`);
 		return selectedFiles.every(file =>
 			file.tags?.some(t => t.id === tag.id)
 		);
@@ -96,6 +105,7 @@ export function TagAssignmentMode({ isActive, onExit }: TagAssignmentModeProps) 
 
 	if (!isActive) return null;
 
+	logger.debug(`<<< Exiting TagAssignmentMode(isActive=${isActive},onExit=${onExit})`);
 	return (
 		<AnimatePresence>
 			<motion.div

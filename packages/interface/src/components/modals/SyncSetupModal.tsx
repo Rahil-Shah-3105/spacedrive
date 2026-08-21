@@ -23,6 +23,10 @@ interface SyncSetupDialogProps {
 type SyncStep = "select-device" | "choose-action" | "confirm" | "executing";
 
 export function useSyncSetupDialog() {
+logger.debug('>>> Entering useSyncSetupDialog()');
+logger.debug(`>>> Entering SyncSetupDialog(props=${props})`);
+logger.debug(`<<< Exiting SyncSetupDialog(props=${props})`);
+logger.debug('<<< Exiting useSyncSetupDialog()');
   return dialogManager.create((props: SyncSetupDialogProps) => (
     <SyncSetupDialog {...props} />
   ));
@@ -86,22 +90,27 @@ function SyncSetupDialog(props: SyncSetupDialogProps) {
   const form = useForm();
 
   const handleDeviceSelect = (device: PairedDeviceInfo) => {
+	logger.debug(`>>> Entering handleDeviceSelect(device=${device})`);
     setSelectedDevice(device);
     setStep("choose-action");
+	logger.debug(`<<< Exiting handleDeviceSelect(device=${device})`);
   };
 
   const handleActionSelect = (
     action: "share" | "join",
     library?: RemoteLibraryInfo,
   ) => {
+	logger.debug(`>>> Entering handleActionSelect(action=${action},library=${library})`);
     setSelectedAction(action);
     if (action === "join" && library) {
       setSelectedRemoteLibrary(library);
     }
     setStep("confirm");
+	logger.debug(`<<< Exiting handleActionSelect(action=${action},library=${library})`);
   };
 
   const handleConfirm = async () => {
+	logger.debug('>>> Entering handleConfirm()');
     console.log("Confirming sync setup", {
       selectedDevice,
       selectedAction,
@@ -157,9 +166,11 @@ function SyncSetupDialog(props: SyncSetupDialogProps) {
 
     // Execute sync setup
     syncSetupMutation.mutate(data);
+	logger.debug('<<< Exiting handleConfirm()');
   };
 
   const renderContent = () => {
+	logger.debug('>>> Entering renderContent()');
     switch (step) {
       case "select-device":
         return (
@@ -194,6 +205,7 @@ function SyncSetupDialog(props: SyncSetupDialogProps) {
         );
 
       case "executing":
+		logger.debug('<<< Exiting renderContent()');
         return (
           <ExecutingStep
             isLoading={syncSetupMutation.isPending}
@@ -483,6 +495,7 @@ interface ExecutingStepProps {
 }
 
 function ExecutingStep({ isLoading, error }: ExecutingStepProps) {
+logger.debug(`>>> Entering ExecutingStep(isLoading=${isLoading},error=${error})`);
   if (isLoading) {
     return (
       <div className="flex h-full flex-col items-center justify-center space-y-4">
@@ -493,6 +506,7 @@ function ExecutingStep({ isLoading, error }: ExecutingStepProps) {
   }
 
   if (error) {
+logger.debug(`<<< Exiting ExecutingStep(isLoading=${isLoading},error=${error})`);
     return (
       <div className="flex h-full flex-col items-center justify-center space-y-4">
         <div className="text-red-500">

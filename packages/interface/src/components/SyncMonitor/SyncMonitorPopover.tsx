@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { Popover, usePopover, CircleButton } from "@spacedrive/primitives";
 import clsx from "clsx";
+const logger = console;
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -107,6 +108,7 @@ function SyncMonitorContent({
 	const sync = useSyncMonitor();
 
 	const getStateColor = (state: string) => {
+		logger.debug(`>>> Entering getStateColor(state=${state})`);
 		switch (state) {
 			case "Ready":
 				return "bg-green-500";
@@ -119,6 +121,7 @@ function SyncMonitorContent({
 			case "Paused":
 				return "bg-ink-dull";
 			default:
+				logger.debug(`<<< Exiting getStateColor(state=${state})`);
 				return "bg-ink-faint";
 		}
 	};

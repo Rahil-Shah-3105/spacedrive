@@ -1,6 +1,7 @@
 import {ArrowSquareOut} from '@phosphor-icons/react';
 import type {File, Location} from '@sd/ts-client';
 import clsx from 'clsx';
+const logger = console;
 import {useEffect, useMemo, useState} from 'react';
 import {usePlatform} from '../../contexts/PlatformContext';
 import {useLibraryQuery} from '../../contexts/SpacedriveContext';
@@ -138,6 +139,8 @@ function InspectorView({
 }
 
 function EmptyState() {
+	logger.debug('>>> Entering EmptyState()');
+	logger.debug('<<< Exiting EmptyState()');
 	return (
 		<div className="flex flex-1 items-center justify-center px-4 text-center">
 			<p className="text-sidebar-inkDull text-xs">
@@ -152,8 +155,10 @@ function EmptyState() {
  * This is used when the inspector is opened in a separate window
  */
 export function PopoutInspector() {
+	logger.debug('>>> Entering PopoutInspector()');
 	const platform = usePlatform();
 	const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
+	logger.debug(`PopoutInspector(): platform → ${platform}`);
 
 	// Apply macOS titlebar styling after window is ready
 	useEffect(() => {
@@ -232,6 +237,7 @@ export function PopoutInspector() {
 			: {type: 'empty'}; // No selection
 
 	if (isLoading) {
+	logger.debug('<<< Exiting PopoutInspector()');
 		return (
 			<div className="bg-sidebar/65 flex h-full flex-col overflow-hidden rounded-2xl">
 				<div className="flex flex-1 items-center justify-center">

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+const logger = console;
 import { useCoreAction } from "../../client";
 import { useAppReset } from "../../contexts";
 import {
@@ -18,17 +19,21 @@ import {
 } from "../../components/primitive";
 
 export function SettingsScreen() {
+	logger.debug('>>> Entering SettingsScreen()');
 	const insets = useSafeAreaInsets();
 	const [switchValue, setSwitchValue] = useState(false);
+	logger.debug(`SettingsScreen(): insets → ${insets}`);
 	const [inputValue, setInputValue] = useState("");
 	const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 	const [darkModeEnabled, setDarkModeEnabled] = useState(false);
 	const [sliderValue, setSliderValue] = useState(50);
 
 	const resetData = useCoreAction("core.reset");
+	logger.debug(`SettingsScreen(): resetData → ${resetData}`);
 	const { resetApp } = useAppReset();
 
 	const handleResetData = () => {
+		logger.debug('>>> Entering handleResetData()');
 		Alert.alert(
 			"Reset All Data",
 			"This will permanently delete all libraries, settings, and cached data. The app will refresh automatically. Are you sure?",
@@ -52,6 +57,7 @@ export function SettingsScreen() {
 									resetApp();
 								},
 								onError: (error) => {
+									logger.debug('<<< Exiting handleResetData()');
 									Alert.alert(
 										"Error",
 										error.message || "Failed to reset data",
@@ -65,6 +71,8 @@ export function SettingsScreen() {
 		);
 	};
 
+	logger.error('Exception in SettingsScreen()');
+	logger.debug('<<< Exiting SettingsScreen()');
 	return (
 		<ScrollView
 			className="flex-1 bg-sidebar"

@@ -68,37 +68,49 @@ mod tests {
 
 	#[test]
 	fn test_infer_uuid() {
+		log::debug!(">>> Entering test_infer_uuid()");
 		let values = vec!["1817e146-53bd-4da2-8ac9-ce430b2e3d15"];
+		log::debug!("<<< Exiting test_infer_uuid()");
 		assert_eq!(infer_variable_type(&values), VariableType::Uuid);
 	}
 
 	#[test]
 	fn test_infer_uuid_prefix() {
+		log::debug!(">>> Entering test_infer_uuid_prefix()");
 		let values = vec![":1817e146", ":8ef7a321"];
+		log::debug!("<<< Exiting test_infer_uuid_prefix()");
 		assert_eq!(infer_variable_type(&values), VariableType::Uuid);
 	}
 
 	#[test]
 	fn test_infer_number() {
+		log::debug!(">>> Entering test_infer_number()");
 		let values = vec!["123", "456", "789"];
+		log::debug!("<<< Exiting test_infer_number()");
 		assert_eq!(infer_variable_type(&values), VariableType::Number);
 	}
 
 	#[test]
 	fn test_infer_hlc() {
+		log::debug!(">>> Entering test_infer_hlc()");
 		let values = vec!["HLC(1763277539319,1,:1817e146)"];
+		log::debug!("<<< Exiting test_infer_hlc()");
 		assert_eq!(infer_variable_type(&values), VariableType::HLC);
 	}
 
 	#[test]
 	fn test_infer_duration() {
+		log::debug!(">>> Entering test_infer_duration()");
 		let values = vec!["5ms", "100ms", "2s"];
+		log::debug!("<<< Exiting test_infer_duration()");
 		assert_eq!(infer_variable_type(&values), VariableType::Duration);
 	}
 
 	#[test]
 	fn test_infer_string() {
+		log::debug!(">>> Entering test_infer_string()");
 		let values = vec!["hello", "world", "test"];
+		log::debug!("<<< Exiting test_infer_string()");
 		assert_eq!(infer_variable_type(&values), VariableType::String);
 	}
 }

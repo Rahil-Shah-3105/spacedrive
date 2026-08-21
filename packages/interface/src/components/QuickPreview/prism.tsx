@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import oneDarkCss from './one-dark.scss?url';
 // @ts-ignore - SCSS imports
 import oneLightCss from './one-light.scss?url';
+const logger = console;
 
 export const languageMapping = Object.entries({
 	applescript: ['scpt', 'scptd'],
@@ -27,6 +28,7 @@ export const languageMapping = Object.entries({
 }, new Map());
 
 export function WithPrismTheme() {
+	logger.debug('>>> Entering WithPrismTheme()');
 	const [isDark, setIsDark] = useState(() =>
 		window.matchMedia('(prefers-color-scheme: dark)').matches
 	);
@@ -36,6 +38,7 @@ export function WithPrismTheme() {
 		const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches);
 
 		mediaQuery.addEventListener('change', handleChange);
+	logger.debug('<<< Exiting WithPrismTheme()');
 		return () => mediaQuery.removeEventListener('change', handleChange);
 	}, []);
 

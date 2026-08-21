@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { getDeviceIcon } from "../../../contexts/SpacedriveContext";
 import LaptopIcon from "@sd/assets/icons/Laptop.png";
 import type { VirtualView } from "../context";
+const logger = console;
 
 interface VirtualPathBarProps {
 	view: VirtualView;
@@ -14,8 +15,10 @@ interface VirtualPathBarProps {
  * Shows the view name with an appropriate icon instead of file path breadcrumbs
  */
 export function VirtualPathBar({ view, devices }: VirtualPathBarProps) {
+	logger.debug(`>>> Entering VirtualPathBar(view=${view},devices=${devices})`);
 	const device = view.id ? devices.get(view.id) : null;
 	
+	logger.debug(`VirtualPathBar(view=${view},devices=${devices}): device → ${device}`);
 	// Determine label and icon based on view type
 	const label = (() => {
 		if (view.view === "device" && device) {
@@ -31,6 +34,7 @@ export function VirtualPathBar({ view, devices }: VirtualPathBarProps) {
 		if (view.view === "device" && device) {
 			return getDeviceIcon(device);
 		}
+	logger.debug(`<<< Exiting VirtualPathBar(view=${view},devices=${devices})`);
 		return LaptopIcon;
 	})();
 

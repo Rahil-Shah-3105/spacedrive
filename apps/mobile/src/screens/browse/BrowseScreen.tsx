@@ -20,6 +20,7 @@ import { PageIndicator } from "../../components/PageIndicator";
 import { GlassSearchBar } from "../../components/GlassSearchBar";
 import { useRouter } from "expo-router";
 import type { SpaceItem, SpaceGroup } from "@sd/ts-client";
+const logger = console;
 import { SpaceItem as SpaceItemComponent, SpaceGroupComponent } from "./components";
 import { SettingsGroup } from "../../components/primitive";
 
@@ -48,7 +49,9 @@ function SpaceContent({
 	});
 
 	const handleSearchPress = () => {
+		logger.debug('>>> Entering handleSearchPress()');
 		router.push("/search");
+		logger.debug('<<< Exiting handleSearchPress()');
 	};
 
 	// Fetch space layout
@@ -134,6 +137,8 @@ function SpaceContent({
 }
 
 function CreateSpaceScreen() {
+	logger.debug('>>> Entering CreateSpaceScreen()');
+	logger.debug('<<< Exiting CreateSpaceScreen()');
 	return (
 		<View
 			style={{ width: SCREEN_WIDTH, paddingHorizontal: 16 }}
@@ -153,6 +158,7 @@ function CreateSpaceScreen() {
 }
 
 export function BrowseScreen() {
+	logger.debug('>>> Entering BrowseScreen()');
 	const insets = useSafeAreaInsets();
 	const { data: spacesData } = useNormalizedQuery({
 		query: "spaces.list",
@@ -160,14 +166,18 @@ export function BrowseScreen() {
 		resourceType: "space",
 	});
 	const [currentPage, setCurrentPage] = useState(0);
+	logger.debug(`BrowseScreen(): insets → ${insets}`);
 	const scrollViewRef = useRef<ScrollView>(null);
+	logger.debug(`BrowseScreen(): scrollViewRef → ${scrollViewRef}`);
 
 	const spacesList = (spacesData?.spaces || []) as Space[];
+	logger.debug(`BrowseScreen(): spacesList → ${spacesList}`);
 	const totalPages = spacesList.length + 1; // +1 for create space page
 
 	const handleScroll = useCallback(
 		(event: NativeSyntheticEvent<NativeScrollEvent>) => {
 			const offsetX = event.nativeEvent.contentOffset.x;
+			logger.debug(`BrowseScreen: handleScroll → ${handleScroll}`);
 			const page = Math.round(offsetX / SCREEN_WIDTH);
 			setCurrentPage(page);
 		},
@@ -180,6 +190,7 @@ export function BrowseScreen() {
 		"hsl(208, 100%, 57%)", // Create page uses accent color
 	];
 
+	logger.debug('<<< Exiting BrowseScreen()');
 	return (
 		<View className="flex-1 bg-app">
 			<ScrollView

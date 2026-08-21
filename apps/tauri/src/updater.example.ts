@@ -1,3 +1,4 @@
+const logger = console;
 /**
  * Tauri v2 Auto-updater Integration Example
  *
@@ -220,6 +221,7 @@ function formatBytes(bytes: number): string {
 import { useState, useEffect } from 'react';
 
 export function useUpdateChecker(checkOnMount = true) {
+logger.debug(`>>> Entering useUpdateChecker(checkOnMount=${checkOnMount})`);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [isChecking, setIsChecking] = useState(false);
@@ -227,11 +229,14 @@ export function useUpdateChecker(checkOnMount = true) {
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
 
   const checkForUpdates = async () => {
+	logger.debug('>>> Entering checkForUpdates()');
     setIsChecking(true);
     try {
       const result = await checkForUpdate();
+	logger.debug(`checkForUpdates(): result → ${result}`);
       setUpdateInfo(result);
       setUpdateAvailable(result.available);
+	logger.debug('<<< Exiting checkForUpdates()');
       return result;
     } catch (error) {
       console.error('Update check failed:', error);
@@ -242,6 +247,7 @@ export function useUpdateChecker(checkOnMount = true) {
   };
 
   const installUpdate = async () => {
+	logger.debug('>>> Entering installUpdate()');
     setIsInstalling(true);
     setProgress({ downloaded: 0, total: 0, percentage: 0 });
 
@@ -250,6 +256,7 @@ export function useUpdateChecker(checkOnMount = true) {
     } catch (error) {
       console.error('Update installation failed:', error);
       setIsInstalling(false);
+	logger.debug('<<< Exiting installUpdate()');
       throw error;
     }
   };
@@ -260,6 +267,7 @@ export function useUpdateChecker(checkOnMount = true) {
     }
   }, []);
 
+logger.debug(`<<< Exiting useUpdateChecker(checkOnMount=${checkOnMount})`);
   return {
     updateAvailable,
     updateInfo,
@@ -283,13 +291,16 @@ export function startPeriodicUpdateChecks(
   const intervalMs = intervalHours * 60 * 60 * 1000;
 
   const checkAndNotify = async () => {
+	logger.debug('>>> Entering checkAndNotify()');
     try {
       const result = await checkForUpdate();
+	logger.debug(`checkAndNotify(): result → ${result}`);
       if (result.available) {
         onUpdateAvailable?.(result);
       }
     } catch (error) {
       console.error('Periodic update check failed:', error);
+	logger.debug('<<< Exiting checkAndNotify()');
     }
   };
 

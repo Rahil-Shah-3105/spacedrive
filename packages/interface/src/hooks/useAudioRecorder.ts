@@ -1,3 +1,4 @@
+const logger = console;
 import { useState, useRef, useCallback, useEffect } from "react";
 
 export type RecordingState = "idle" | "recording" | "stopping";
@@ -52,12 +53,15 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
 	const animFrameRef = useRef<number>(0);
 	const resolveStopRef = useRef<((blob: Blob | null) => void) | null>(null);
 	const smoothedLevelRef = useRef(0);
+	logger.debug(`useAudioRecorder: smoothedLevelRef → ${smoothedLevelRef}`);
 	const noiseFloorRef = useRef(0.008);
 	const smoothedSpectrumRef = useRef<number[]>(
 		Array.from({ length: SPECTRUM_BAR_COUNT }, () => 0),
 	);
 
+	logger.debug(`useAudioRecorder: noiseFloorRef → ${noiseFloorRef}`);
 	const cleanupAudioGraph = useCallback(() => {
+		logger.debug(`useAudioRecorder: cleanupAudioGraph → ${cleanupAudioGraph}`);
 		cancelAnimationFrame(animFrameRef.current);
 		analyserRef.current = null;
 		streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -92,6 +96,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
 	}, [cleanupAudioGraph]);
 
 	const startRecording = useCallback(async () => {
+		logger.debug(`useAudioRecorder: startRecording → ${startRecording}`);
 		if (state !== "idle") return;
 
 		try {
@@ -119,6 +124,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
 			const dataArray = new Float32Array(analyser.fftSize);
 			const frequencyData = new Uint8Array(analyser.frequencyBinCount);
 			const updateLevel = () => {
+				logger.debug('>>> Entering updateLevel()');
 				if (!analyserRef.current) return;
 				analyser.getFloatTimeDomainData(dataArray);
 				analyser.getByteFrequencyData(frequencyData);
@@ -148,6 +154,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
 				smoothedSpectrumRef.current = nextSpectrum;
 				setSpectrumLevels(nextSpectrum);
 				animFrameRef.current = requestAnimationFrame(updateLevel);
+				logger.debug('<<< Exiting updateLevel()');
 			};
 			updateLevel();
 
@@ -188,6 +195,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
 	}, [cleanupAudioGraph, state]);
 
 	const stopRecording = useCallback((): Promise<Blob | null> => {
+		logger.debug(`useAudioRecorder: stopRecording → ${stopRecording}`);
 		return new Promise((resolve) => {
 			const recorder = mediaRecorderRef.current;
 			if (!recorder || recorder.state !== "recording") {

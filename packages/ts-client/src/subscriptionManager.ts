@@ -14,6 +14,7 @@
 
 import type { Transport } from "./transport";
 import type { Event } from "./generated/types";
+const logger = console;
 
 interface EventFilter {
 	library_id?: string;
@@ -38,6 +39,7 @@ export class SubscriptionManager {
 	private transport: Transport;
 
 	constructor(transport: Transport) {
+		logger.debug(`>>> Entering constructor(transport=${transport})`);
 		this.transport = transport;
 	}
 
@@ -46,6 +48,8 @@ export class SubscriptionManager {
 	 * Same filters = same key = shared subscription
 	 */
 	private getFilterKey(filter: EventFilter): string {
+		logger.debug(`>>> Entering getFilterKey(filter=${filter})`);
+		logger.debug(`<<< Exiting getFilterKey(filter=${filter})`);
 		return JSON.stringify({
 			library_id: filter.library_id ?? null,
 			resource_type: filter.resource_type ?? null,
@@ -65,9 +69,11 @@ export class SubscriptionManager {
 		callback: (event: Event) => void,
 	): Promise<() => void> {
 		const key = this.getFilterKey(filter);
+		logger.debug(`>>> Entering subscribe(filter=${filter},callback=${callback})`);
 
 		// Check if subscription already exists
 		let entry = this.subscriptions.get(key);
+		logger.debug(`subscribe(filter=${filter},callback=${callback}): entry → ${entry}`);
 		if (entry) {
 			console.log(`[SubscriptionManager] Reusing existing subscription for key: ${key}, refCount: ${entry.refCount} -> ${entry.refCount + 1}`);
 			entry.listeners.add(callback);
@@ -77,6 +83,7 @@ export class SubscriptionManager {
 
 		// Check if subscription is being created (concurrent request)
 		const pending = this.pendingSubscriptions.get(key);
+		logger.debug(`subscribe(filter=${filter},callback=${callback}): pending → ${pending}`);
 		if (pending) {
 			console.log(`[SubscriptionManager] Waiting for pending subscription: ${key}`);
 			// Wait for the in-progress subscription to complete
@@ -91,6 +98,7 @@ export class SubscriptionManager {
 		// so that buffered events replayed during subscription setup are not lost.
 		console.log(`[SubscriptionManager] Creating new subscription for key: ${key}`);
 		const subscriptionPromise = this.createSubscription(key, filter, callback);
+		logger.debug(`subscribe(filter=${filter},callback=${callback}): subscriptionPromise → ${subscriptionPromise}`);
 		this.pendingSubscriptions.set(key, subscriptionPromise);
 
 		try {
@@ -100,6 +108,7 @@ export class SubscriptionManager {
 			return this.createCleanup(key, callback);
 		} finally {
 			this.pendingSubscriptions.delete(key);
+			logger.debug(`<<< Exiting subscribe(filter=${filter},callback=${callback})`);
 		}
 	}
 
@@ -127,10 +136,13 @@ export class SubscriptionManager {
 
 		const unsubscribe = await this.transport.subscribe(
 			(event) => {
+				logger.debug(`>>> Entering createSubscription(key=${key},filter=${filter},initialCallback=${initialCallback})`);
 				// Broadcast event to all listeners
 				const currentEntry = this.subscriptions.get(key);
+				logger.debug(`createSubscription(key=${key},filter=${filter},initialCallback=${initialCallback}): currentEntry → ${currentEntry}`);
 				if (currentEntry) {
 					currentEntry.listeners.forEach((listener) => listener(event));
+				logger.debug(`<<< Exiting createSubscription(key=${key},filter=${filter},initialCallback=${initialCallback})`);
 				}
 			},
 			{
@@ -169,12 +181,15 @@ export class SubscriptionManager {
 				this.subscriptions.delete(key);
 			}
 		};
+		logger.debug(`<<< Exiting createCleanup(key=${key},callback=${callback})`);
 	}
 
 	/**
 	 * Get stats for debugging
 	 */
 	getStats() {
+		logger.debug('>>> Entering getStats()');
+		logger.debug('<<< Exiting getStats()');
 		return {
 			activeSubscriptions: this.subscriptions.size,
 			subscriptions: Array.from(this.subscriptions.entries()).map(
@@ -191,10 +206,12 @@ export class SubscriptionManager {
 	 * Force cleanup all subscriptions (for testing/cleanup)
 	 */
 	destroy() {
+		logger.debug('>>> Entering destroy()');
 		console.log(
 			`[SubscriptionManager] Destroying ${this.subscriptions.size} subscriptions`,
 		);
 		this.subscriptions.forEach((entry) => entry.unsubscribe());
 		this.subscriptions.clear();
+		logger.debug('<<< Exiting destroy()');
 	}
 }

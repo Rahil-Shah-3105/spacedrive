@@ -52,26 +52,36 @@ mod tests {
 
 	#[test]
 	fn test_encrypted_block_plain_text_size() {
+		log::debug!(">>> Entering test_encrypted_block_plain_text_size()");
+		log::debug!("<<< Exiting test_encrypted_block_plain_text_size()");
 		assert_eq!(EncryptedBlock::PLAIN_TEXT_SIZE, 1_048_576);
 	}
 
 	#[test]
 	fn test_one_shot_nonce_size() {
+		log::debug!(">>> Entering test_one_shot_nonce_size()");
+		log::debug!("<<< Exiting test_one_shot_nonce_size()");
 		assert_eq!(size_of::<OneShotNonce>(), 24);
 	}
 
 	#[test]
 	fn test_stream_nonce_size() {
+		log::debug!(">>> Entering test_stream_nonce_size()");
+		log::debug!("<<< Exiting test_stream_nonce_size()");
 		assert_eq!(size_of::<StreamNonce>(), 20);
 	}
 
 	#[test]
 	fn xchacha_tag_size() {
+		log::debug!(">>> Entering xchacha_tag_size()");
+		log::debug!("<<< Exiting xchacha_tag_size()");
 		assert_eq!(size_of::<Tag>(), 16);
 	}
 
 	#[test]
 	fn test_encrypted_block_cipher_text_size() {
+		log::debug!(">>> Entering test_encrypted_block_cipher_text_size()");
+		log::debug!("<<< Exiting test_encrypted_block_cipher_text_size()");
 		assert_eq!(EncryptedBlock::CIPHER_TEXT_SIZE, 1_048_576 + 16);
 	}
 }

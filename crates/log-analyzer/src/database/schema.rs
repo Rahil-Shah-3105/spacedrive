@@ -5,6 +5,9 @@ use rusqlite::Connection;
 
 /// Create database schema.
 pub fn create_schema(conn: &mut Connection) -> Result<()> {
+	let __log_start = std::time::Instant::now();
+	let __log_start = std::time::Instant::now();
+	log::info!("create_schema(): database query executed in {} ms", __log_start.elapsed().as_millis());
 	conn.execute(
 		"CREATE TABLE IF NOT EXISTS templates (
 			id INTEGER PRIMARY KEY,
@@ -18,6 +21,7 @@ pub fn create_schema(conn: &mut Connection) -> Result<()> {
 		)",
 		[],
 	)?;
+		log::info!("create_schema(): database query executed in {} ms", __log_start.elapsed().as_millis());
 
 	conn.execute(
 		"CREATE TABLE IF NOT EXISTS log_instances (

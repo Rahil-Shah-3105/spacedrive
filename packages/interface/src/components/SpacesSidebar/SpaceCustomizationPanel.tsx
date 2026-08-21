@@ -3,6 +3,7 @@ import { X, Plus } from "@phosphor-icons/react";
 import { useDraggable } from "@dnd-kit/core";
 import clsx from "clsx";
 import type { ItemType, SpaceItem as SpaceItemType, GroupType } from "@sd/ts-client";
+const logger = console;
 import { SpaceItem } from "./SpaceItem";
 import { createPortal } from "react-dom";
 import { useState } from "react";
@@ -42,6 +43,7 @@ const PALETTE_ITEMS: PaletteItem[] = [
 ];
 
 function DraggablePaletteItem({ item }: { item: PaletteItem }) {
+	logger.debug(`>>> Entering DraggablePaletteItem(item=${item})`);
 	const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
 		id: `palette-${item.label}`,
 		data: {
@@ -60,6 +62,7 @@ function DraggablePaletteItem({ item }: { item: PaletteItem }) {
 		created_at: new Date().toISOString(),
 	};
 
+	logger.debug(`<<< Exiting DraggablePaletteItem(item=${item})`);
 	return (
 		<div
 			ref={setNodeRef}
@@ -111,6 +114,7 @@ export function SpaceCustomizationPanel({
 	if (!spaceId) return null;
 
 	const handleAddGroup = async () => {
+		logger.debug('>>> Entering handleAddGroup()');
 		if (!spaceId) return;
 
 		try {
@@ -120,6 +124,7 @@ export function SpaceCustomizationPanel({
 				group_type: groupType,
 			});
 
+			logger.debug(`handleAddGroup(): result → ${result}`);
 			// Reset form
 			setGroupName("");
 			setGroupType("Custom");
@@ -148,6 +153,7 @@ export function SpaceCustomizationPanel({
 			}, 100);
 		} catch (err) {
 			console.error("Failed to add group:", err);
+			logger.debug('<<< Exiting handleAddGroup()');
 		}
 	};
 

@@ -10,6 +10,7 @@ import {
 import {useLibraryMutation} from '@sd/ts-client';
 import {CircleButton, Popover, usePopover} from '@spacedrive/primitives';
 import clsx from 'clsx';
+const logger = console;
 import {useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useCreateLibraryDialog} from '../../components/modals/CreateLibraryModal';
@@ -26,20 +27,26 @@ interface OverviewTopBarProps {
 }
 
 export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
+	logger.debug(`>>> Entering OverviewTopBar(libraryName=${libraryName})`);
 	const [isPairingOpen, setIsPairingOpen] = useState(false);
 	const navigate = useNavigate();
 	const client = useSpacedriveClient();
+	logger.debug(`OverviewTopBar(libraryName=${libraryName}): client → ${client}`);
 	const platform = usePlatform();
+	logger.debug(`OverviewTopBar(libraryName=${libraryName}): platform → ${platform}`);
 	const {data: libraries} = useLibraries();
 	const [currentLibraryId, setCurrentLibraryId] = useState<string | null>(
 		() => client.getCurrentLibraryId() // Initialize from client
 	);
 	const librarySwitcher = usePopover();
+	logger.debug(`OverviewTopBar(libraryName=${libraryName}): librarySwitcher → ${librarySwitcher}`);
 
 	// Listen for library changes from client and update local state
 	useEffect(() => {
 		const handleLibraryChange = (newLibraryId: string) => {
+			logger.debug(`>>> Entering handleLibraryChange(newLibraryId=${newLibraryId})`);
 			setCurrentLibraryId(newLibraryId);
+			logger.debug(`<<< Exiting handleLibraryChange(newLibraryId=${newLibraryId})`);
 		};
 
 		client.on('library-changed', handleLibraryChange);
@@ -68,6 +75,7 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 	}, [libraries, currentLibraryId, client, platform]);
 
 	const handleLibrarySwitch = (libraryId: string) => {
+		logger.debug(`>>> Entering handleLibrarySwitch(libraryId=${libraryId})`);
 		librarySwitcher.setOpen(false);
 
 		// Set library ID via platform (syncs to all windows on Tauri)
@@ -80,6 +88,7 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 		} else {
 			// Web fallback - just update client
 			client.setCurrentLibrary(libraryId);
+			logger.debug(`<<< Exiting handleLibrarySwitch(libraryId=${libraryId})`);
 		}
 	};
 
@@ -88,20 +97,26 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 	);
 
 	const handleAddStorage = () => {
+		logger.debug('>>> Entering handleAddStorage()');
 		useAddStorageDialog((sdPath) => {
 			navigate(`/explorer?path=${encodeURIComponent(JSON.stringify(sdPath))}`);
 		});
+		logger.debug('<<< Exiting handleAddStorage()');
 	};
 
 	const handleSyncSetup = () => {
+		logger.debug('>>> Entering handleSyncSetup()');
 		useSyncSetupDialog();
+		logger.debug('<<< Exiting handleSyncSetup()');
 	};
 
 	// Mutation for refreshing volume statistics
 	const volumeRefreshMutation = useLibraryMutation('volumes.refresh');
+	logger.debug(`OverviewTopBar(libraryName=${libraryName}): volumeRefreshMutation → ${volumeRefreshMutation}`);
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
 	const handleRefresh = async () => {
+		logger.debug('>>> Entering handleRefresh()');
 		setIsRefreshing(true);
 		try {
 			const result = await volumeRefreshMutation.mutateAsync({
@@ -111,9 +126,11 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 				`Volume refresh complete: ${result.volumes_refreshed} refreshed, ${result.volumes_failed} failed`
 			);
 		} catch (error) {
+			logger.debug(`handleRefresh(): result → ${result}`);
 			console.error('Failed to refresh volumes:', error);
 		} finally {
 			setIsRefreshing(false);
+			logger.debug('<<< Exiting handleRefresh()');
 		}
 	};
 
@@ -171,6 +188,7 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 							)}
 							<button
 								onClick={() => {
+									logger.debug(`OverviewTopBar: overviewTitleContent → ${overviewTitleContent}`);
 									librarySwitcher.setOpen(false);
 									useCreateLibraryDialog();
 								}}
@@ -218,6 +236,8 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 		),
 		[]
 	);
+	logger.debug(`OverviewTopBar: pairButton → ${pairButton}`);
+	logger.debug(`OverviewTopBar: searchButton → ${searchButton}`);
 
 	const syncButton = useMemo(
 		() => (
@@ -231,6 +251,7 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 		),
 		[handleSyncSetup]
 	);
+	logger.debug(`OverviewTopBar: syncButton → ${syncButton}`);
 
 	const refreshButton = useMemo(
 		() => (
@@ -246,6 +267,7 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 		),
 		[handleRefresh, isRefreshing]
 	);
+	logger.debug(`OverviewTopBar: refreshButton → ${refreshButton}`);
 
 	const addStorageButton = useMemo(
 		() => (
@@ -259,7 +281,9 @@ export function OverviewTopBar({libraryName}: OverviewTopBarProps) {
 		),
 		[handleAddStorage]
 	);
+	logger.debug(`OverviewTopBar: addStorageButton → ${addStorageButton}`);
 
+	logger.debug(`<<< Exiting OverviewTopBar(libraryName=${libraryName})`);
 	return (
 		<>
 			<TopBarPortal

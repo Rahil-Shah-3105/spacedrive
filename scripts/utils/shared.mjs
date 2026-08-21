@@ -1,6 +1,7 @@
 import { exec as execCb } from 'node:child_process'
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
+const logger = console;
 import { env } from 'node:process'
 import { promisify } from 'node:util'
 
@@ -13,9 +14,11 @@ const signId = env.APPLE_SIGNING_IDENTITY || '-'
  * @param {boolean} [rename]
  */
 async function link(origin, target, rename) {
+	logger.debug(`>>> Entering link(origin=${origin},target=${target},rename=${rename})`);
 	const parent = path.dirname(target)
 	await fs.mkdir(parent, { recursive: true, mode: 0o751 })
 	await (rename ? fs.rename(origin, target) : fs.symlink(path.relative(parent, origin), target))
+	logger.debug(`<<< Exiting link(origin=${origin},target=${target},rename=${rename})`);
 }
 
 /**
@@ -25,6 +28,7 @@ async function link(origin, target, rename) {
  * @returns {Promise<void>}
  */
 export async function symlinkSharedLibsLinux(root, nativeDeps) {
+	logger.debug(`>>> Entering symlinkSharedLibsLinux(root=${root},nativeDeps=${nativeDeps})`);
 	// rpath=${ORIGIN}/../lib/spacedrive
 	const targetLib = path.join(root, 'target', 'lib')
 	const targetShare = path.join(root, 'target', 'share', 'spacedrive')
@@ -36,6 +40,11 @@ export async function symlinkSharedLibsLinux(root, nativeDeps) {
 	])
 	await link(path.join(nativeDeps, 'lib'), targetRPath)
 	await link(path.join(nativeDeps, 'models'), targetModelShare)
+	logger.debug(`symlinkSharedLibsLinux(root=${root},nativeDeps=${nativeDeps}): targetLib → ${targetLib}`);
+	logger.debug(`symlinkSharedLibsLinux(root=${root},nativeDeps=${nativeDeps}): targetShare → ${targetShare}`);
+	logger.debug(`symlinkSharedLibsLinux(root=${root},nativeDeps=${nativeDeps}): targetRPath → ${targetRPath}`);
+	logger.debug(`symlinkSharedLibsLinux(root=${root},nativeDeps=${nativeDeps}): targetModelShare → ${targetModelShare}`);
+	logger.debug(`<<< Exiting symlinkSharedLibsLinux(root=${root},nativeDeps=${nativeDeps})`);
 }
 
 /**
@@ -44,17 +53,21 @@ export async function symlinkSharedLibsLinux(root, nativeDeps) {
  * @param {string} nativeDeps
  */
 export async function symlinkSharedLibsMacOS(root, nativeDeps) {
+	logger.debug(`>>> Entering symlinkSharedLibsMacOS(root=${root},nativeDeps=${nativeDeps})`);
 	// rpath=@executable_path/../Frameworks/Spacedrive.framework
 	const targetFrameworks = path.join(root, 'target', 'Frameworks')
 
+	logger.debug(`symlinkSharedLibsMacOS(root=${root},nativeDeps=${nativeDeps}): targetFrameworks → ${targetFrameworks}`);
 	// Framework
 	const framework = path.join(nativeDeps, 'Spacedrive.framework')
 
+	logger.debug(`symlinkSharedLibsMacOS(root=${root},nativeDeps=${nativeDeps}): framework → ${framework}`);
 	// Link Spacedrive.framework to target folder so sd-server can work ootb
 	await fs.rm(targetFrameworks, { recursive: true }).catch(() => {})
 	await fs.mkdir(targetFrameworks, { recursive: true })
 	await link(framework, path.join(targetFrameworks, 'Spacedrive.framework'))
 
+	logger.error(`Exception in symlinkSharedLibsMacOS(root=${root},nativeDeps=${nativeDeps}): (no error binding)`);
 	// Sign dylibs (Required for them to work on macOS 13+)
 	await fs
 		.readdir(path.join(framework, 'Libraries'), { recursive: true, withFileTypes: true })
@@ -67,6 +80,7 @@ export async function symlinkSharedLibsMacOS(root, nativeDeps) {
 					)
 			)
 		)
+		logger.debug(`<<< Exiting symlinkSharedLibsMacOS(root=${root},nativeDeps=${nativeDeps})`);
 }
 
 /**
@@ -75,6 +89,8 @@ export async function symlinkSharedLibsMacOS(root, nativeDeps) {
  * @returns {Promise<Record<string, string>>}
  */
 export async function windowsDLLs(nativeDeps) {
+	logger.debug(`>>> Entering windowsDLLs(nativeDeps=${nativeDeps})`);
+	logger.debug(`<<< Exiting windowsDLLs(nativeDeps=${nativeDeps})`);
 	return Object.fromEntries(
 		await fs
 			.readdir(path.join(nativeDeps, 'bin'), { withFileTypes: true })
@@ -92,6 +108,8 @@ export async function windowsDLLs(nativeDeps) {
  * @returns {Promise<Record<string, string>>}
  */
 export async function linuxLibs(nativeDeps) {
+	logger.debug(`>>> Entering linuxLibs(nativeDeps=${nativeDeps})`);
+	logger.debug(`<<< Exiting linuxLibs(nativeDeps=${nativeDeps})`);
 	return Object.fromEntries(
 		await fs
 			.readdir(path.join(nativeDeps, 'lib'), { withFileTypes: true })

@@ -1,3 +1,4 @@
+const logger = console;
 import { useForm } from "react-hook-form";
 import { useCoreQuery, useCoreMutation } from "../../contexts/SpacedriveContext";
 
@@ -6,6 +7,7 @@ interface PrivacySettingsForm {
 }
 
 export function PrivacySettings() {
+logger.debug('>>> Entering PrivacySettings()');
   const { data: config, refetch } = useCoreQuery({ type: "config.app.get", input: null as any });
   const updateConfig = useCoreMutation("config.app.update");
 
@@ -15,11 +17,13 @@ export function PrivacySettings() {
     },
   });
 
+logger.debug(`PrivacySettings(): updateConfig → ${updateConfig}`);
   const onSubmit = form.handleSubmit(async (data) => {
     await updateConfig.mutateAsync(data);
     refetch();
   });
 
+logger.debug('<<< Exiting PrivacySettings()');
   return (
     <div className="space-y-6">
       <div>

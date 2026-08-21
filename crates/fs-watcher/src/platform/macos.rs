@@ -268,6 +268,7 @@ impl MacOsHandler {
 			"No inode found for remove event, emitting immediately: {}",
 			path.display()
 		);
+		tracing::info!("process_remove(path)={:?}: find query executed in {} ms", path, __log_start.elapsed().as_millis());
 		Ok(vec![FsEvent::remove(path)])
 	}
 
@@ -531,6 +532,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_handler_creation() {
+		tracing::debug!(">>> Entering test_handler_creation()");
 		let handler = MacOsHandler::new();
 		// Should start with empty buffers
 		assert!(handler.pending_removes.read().await.is_empty());
@@ -538,11 +540,13 @@ mod tests {
 		assert!(handler.pending_updates.read().await.is_empty());
 		assert!(handler.reincident_updates.read().await.is_empty());
 		assert!(handler.recent_dirs.read().await.is_empty());
+		tracing::debug!("<<< Exiting test_handler_creation()");
 		assert!(handler.inode_cache.read().await.is_empty());
 	}
 
 	#[tokio::test]
 	async fn test_reset() {
+		tracing::debug!(">>> Entering test_reset()");
 		let handler = MacOsHandler::new();
 
 		// Add some pending data
@@ -550,6 +554,7 @@ mod tests {
 			let mut updates = handler.pending_updates.write().await;
 			updates.insert(PathBuf::from("/test"), Instant::now());
 		}
+		tracing::info!("test_reset(): save query executed in {} ms", __log_start.elapsed().as_millis());
 		{
 			let mut recent = handler.recent_dirs.write().await;
 			recent.insert(PathBuf::from("/test/dir"), Instant::now());
@@ -559,11 +564,13 @@ mod tests {
 		handler.reset().await;
 
 		assert!(handler.pending_updates.read().await.is_empty());
+		tracing::debug!("<<< Exiting test_reset()");
 		assert!(handler.recent_dirs.read().await.is_empty());
 	}
 
 	#[tokio::test]
 	async fn test_reincident_tracking() {
+		tracing::debug!(">>> Entering test_reincident_tracking()");
 		let handler = MacOsHandler::new();
 		let path = PathBuf::from("/test/file.txt");
 
@@ -576,6 +583,7 @@ mod tests {
 
 		// Second modify - should mark as reincident
 		handler.process_modify(path.clone()).await.unwrap();
+		tracing::debug!("<<< Exiting test_reincident_tracking()");
 		assert!(handler.reincident_updates.read().await.contains_key(&path));
 	}
 }

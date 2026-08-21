@@ -1,5 +1,6 @@
 import type {Location} from '@sd/ts-client';
 import clsx from 'clsx';
+const logger = console;
 import {AnimatePresence, motion} from 'framer-motion';
 import {useEffect, useMemo} from 'react';
 import {Outlet, useLocation, useParams} from 'react-router-dom';
@@ -26,9 +27,11 @@ import {TagAssignmentMode} from './routes/explorer/TagAssignmentMode';
 import {TopBar, TopBarProvider} from './TopBar';
 
 function ShellLayoutContent() {
+	logger.debug('>>> Entering ShellLayoutContent()');
 	const location = useLocation();
 	const params = useParams();
 	const platform = usePlatform();
+	logger.debug(`ShellLayoutContent(): platform → ${platform}`);
 	const {
 		sidebarVisible,
 		inspectorVisible,
@@ -42,7 +45,9 @@ function ShellLayoutContent() {
 
 	// Check if we're on Overview (hide inspector) or in Knowledge view (has its own inspector)
 	const isOverview = location.pathname === '/';
+	logger.debug(`ShellLayoutContent(): isOverview → ${isOverview}`);
 	const isKnowledgeView = viewMode === 'knowledge';
+	logger.debug(`ShellLayoutContent(): isKnowledgeView → ${isKnowledgeView}`);
 
 	// Fetch locations to get current location info
 	const locationsQuery = useNormalizedQuery<null, {locations: Location[]}>({
@@ -53,6 +58,7 @@ function ShellLayoutContent() {
 
 	// Get current location if we're on a location route or browsing within a location
 	const currentLocation = useMemo(() => {
+		logger.debug(`ShellLayoutContent(): currentLocation → ${currentLocation}`);
 		const locations = locationsQuery.data?.locations || [];
 
 		// First try to match by route param (for /location/:id routes)
@@ -116,6 +122,7 @@ function ShellLayoutContent() {
 	}, [platform, setInspectorVisible]);
 
 	const handlePopOutInspector = async () => {
+		logger.debug('>>> Entering handlePopOutInspector()');
 		if (!platform.showWindow) return;
 
 		try {
@@ -127,12 +134,14 @@ function ShellLayoutContent() {
 			setInspectorVisible(false);
 		} catch (err) {
 			console.error('Failed to pop out inspector:', err);
+			logger.debug('<<< Exiting handlePopOutInspector()');
 		}
 	};
 
 	const isPreviewActive = !!quickPreviewFileId;
 	const isSizeViewActive = viewMode === 'size';
 
+	logger.debug('<<< Exiting ShellLayoutContent()');
 	return (
 		<div
 			className={clsx(
@@ -277,6 +286,8 @@ function ShellLayoutContent() {
 }
 
 export function ShellLayout() {
+	logger.debug('>>> Entering ShellLayout()');
+	logger.debug('<<< Exiting ShellLayout()');
 	return (
 		<JobsProvider>
 			<TopBarProvider>

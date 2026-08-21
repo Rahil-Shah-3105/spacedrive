@@ -1,6 +1,7 @@
 import {EyeSlash} from '@phosphor-icons/react';
 import {getVolumeIcon, useNormalizedQuery} from '@sd/ts-client';
 import type {Device, Volume} from '@sd/ts-client';
+const logger = console;
 import {GroupHeader} from './GroupHeader';
 import {SpaceItem} from './SpaceItem';
 import {useVolumeContextMenu} from './hooks/useVolumeContextMenu';
@@ -29,12 +30,16 @@ const getVolumeIndicator = (volume: Volume) => (
 
 // Component for individual volume items with context menu
 function VolumeItem({volume, index, volumesLength, devices}: {volume: Volume; index: number; volumesLength: number; devices: Device[]}) {
+	logger.debug(`>>> Entering VolumeItem(volume=${volume},index=${index},volumesLength=${volumesLength},devices=${devices})`);
 	const contextMenu = useVolumeContextMenu({volume});
 
+	logger.debug(`VolumeItem(volume=${volume},index=${index},volumesLength=${volumesLength},devices=${devices}): contextMenu → ${contextMenu}`);
 	// Look up the device by ID to get the slug (not the UUID)
 	const device = devices.find((d) => d.id === volume.device_id);
+	logger.debug(`VolumeItem(volume=${volume},index=${index},volumesLength=${volumesLength},devices=${devices}): device → ${device}`);
 	const deviceSlug = device?.slug;
 
+	logger.debug(`<<< Exiting VolumeItem(volume=${volume},index=${index},volumesLength=${volumesLength},devices=${devices})`);
 	return (
 		<SpaceItem
 			key={volume.id}

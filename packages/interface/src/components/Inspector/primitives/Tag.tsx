@@ -1,5 +1,6 @@
 import { X } from "@phosphor-icons/react";
 import clsx from "clsx";
+const logger = console;
 
 interface TagProps {
   color: string;

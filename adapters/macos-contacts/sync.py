@@ -18,72 +18,96 @@ import sqlite3
 import shutil
 import tempfile
 from datetime import datetime, timezone
+import logging
+logger = logging.getLogger(__name__)
 
 # Core Data epoch: 2001-01-01 00:00:00 UTC
 CORE_DATA_EPOCH = 978307200
 
 
 def log(level: str, message: str):
+    logger.debug(">>> Entering log(level=%s,message=%s)", level, message)
     print(json.dumps({"log": level, "message": message}), flush=True)
+    logger.debug("<<< Exiting log(level=%s,message=%s)", level, message)
 
 
 def emit(operation: dict):
+    logger.debug(">>> Entering emit(operation=%s)", operation)
     print(json.dumps(operation), flush=True)
+    logger.debug("<<< Exiting emit(operation=%s)", operation)
 
 
 def cd_time_to_iso(timestamp) -> str:
     """Convert Core Data timestamp (seconds since 2001-01-01) to ISO 8601 UTC."""
+    logger.debug(">>> Entering cd_time_to_iso(timestamp=%s)", timestamp)
     try:
         if timestamp is None or timestamp == 0:
             return ""
         unix_seconds = float(timestamp) + CORE_DATA_EPOCH
+        logger.debug("cd_time_to_iso(timestamp=%s): unix_seconds → %s", timestamp, unix_seconds)
         dt = datetime.fromtimestamp(unix_seconds, tz=timezone.utc)
         return dt.isoformat()
     except (ValueError, OSError, TypeError):
+        logger.error("Exception in cd_time_to_iso(timestamp=%s)", timestamp, exc_info=True)
+        logger.debug("<<< Exiting cd_time_to_iso(timestamp=%s)", timestamp)
         return ""
 
 
 def find_addressbook_db() -> str:
     """Find the AddressBook database path."""
+    logger.debug(">>> Entering find_addressbook_db()")
     base = os.path.expanduser("~/Library/Application Support/AddressBook")
+    logger.debug("find_addressbook_db(): base → %s", base)
 
     # Modern macOS: Sources/<UUID>/AddressBook-v22.abcddb
     sources_dir = os.path.join(base, "Sources")
+    logger.debug("find_addressbook_db(): sources_dir → %s", sources_dir)
     if os.path.isdir(sources_dir):
         for entry in os.listdir(sources_dir):
             candidate = os.path.join(sources_dir, entry, "AddressBook-v22.abcddb")
+            logger.debug("find_addressbook_db(): candidate → %s", candidate)
             if os.path.exists(candidate):
                 return candidate
 
     # Legacy location
     legacy = os.path.join(base, "AddressBook-v22.abcddb")
+    logger.debug("find_addressbook_db(): legacy → %s", legacy)
     if os.path.exists(legacy):
         return legacy
 
+    logger.debug("<<< Exiting find_addressbook_db()")
     return ""
 
 
 def main():
+    logger.debug(">>> Entering main()")
     try:
         input_data = json.loads(sys.stdin.read())
+        logger.debug("main(): input_data → %s", input_data)
     except json.JSONDecodeError as e:
         log("error", f"Invalid input JSON: {e}")
         sys.exit(2)
 
+        logger.debug("main(): cursor → %s", cursor)
     config = input_data.get("config", {})
+    logger.info("main(): config → %s", config)
+    logger.debug("main(): config → %s", config)
     cursor = input_data.get("cursor")
 
     db_path = find_addressbook_db()
+    logger.debug("main(): db_path → %s", db_path)
     if not db_path:
         log("error", "macOS AddressBook database not found. Ensure Contacts permission is granted.")
         sys.exit(2)
 
     # Copy the database since Contacts may hold a lock
     tmp_db = tempfile.mktemp(suffix=".abcddb")
+    logger.debug("main(): tmp_db → %s", tmp_db)
     try:
         shutil.copy2(db_path, tmp_db)
         for ext in ["-wal", "-shm"]:
             src = db_path + ext
+            logger.debug("main(): src → %s", src)
             if os.path.exists(src):
                 shutil.copy2(src, tmp_db + ext)
     except PermissionError:
@@ -95,7 +119,9 @@ def main():
 
     try:
         conn = sqlite3.connect(tmp_db)
+        logger.debug("main(): conn → %s", conn)
         conn.row_factory = sqlite3.Row
+        logger.debug("main(): conn.row_factory → %s", conn.row_factory)
 
         # ── Load groups ──────────────────────────────────────────────────
         try:
@@ -113,6 +139,8 @@ def main():
 
         # ── Load group memberships ───────────────────────────────────────
         group_members = {}  # contact_rowid -> [group_rowid, ...]
+        logger.debug("main(): group_members → %s", group_members)
+        logger.debug("main(): memberships → %s", memberships)
         try:
             memberships = conn.execute("""
                 SELECT ZGROUP, ZMEMBER FROM ZABCDGROUPMEMBERS

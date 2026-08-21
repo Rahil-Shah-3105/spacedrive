@@ -1,3 +1,4 @@
+const logger = console;
 import {
 	createContext,
 	useContext,
@@ -48,8 +49,11 @@ export interface ServerProviderProps {
  * Must be rendered inside PlatformProvider and SpacedriveProvider.
  */
 export function ServerProvider({ children }: ServerProviderProps) {
+	logger.debug(`>>> Entering ServerProvider(children=${children})`);
 	const platform = usePlatform();
 	const client = useClient();
+	logger.debug(`ServerProvider(children=${children}): platform → ${platform}`);
+	logger.debug(`ServerProvider(children=${children}): client → ${client}`);
 
 	const [serverUrl, setServerUrl] = useState<string | null>(null);
 	const [libraryId, setLibraryId] = useState<string | null>(() => {
@@ -92,6 +96,7 @@ export function ServerProvider({ children }: ServerProviderProps) {
 		}
 	}, [platform]);
 
+	logger.error(`Exception in ServerProvider(children=${children}): (no error binding)`);
 	// Listen for library ID changes via platform events
 	useEffect(() => {
 		if (platform.onLibraryIdChanged) {
@@ -110,7 +115,9 @@ export function ServerProvider({ children }: ServerProviderProps) {
 	// Listen for library changes via client events
 	useEffect(() => {
 		const handleLibraryChange = (newLibraryId: string) => {
+			logger.debug(`>>> Entering handleLibraryChange(newLibraryId=${newLibraryId})`);
 			setLibraryId(newLibraryId);
+			logger.debug(`<<< Exiting handleLibraryChange(newLibraryId=${newLibraryId})`);
 		};
 
 		client.on("library-changed", handleLibraryChange);
@@ -143,9 +150,11 @@ export function ServerProvider({ children }: ServerProviderProps) {
 		variant: string,
 		format: string,
 	): string | null => {
+		logger.debug(`>>> Entering buildSidecarUrl(contentUuid=${contentUuid},kind=${kind},variant=${variant},format=${format})`);
 		if (!serverUrl || !libraryId) {
 			return null;
 		}
+		logger.debug(`<<< Exiting buildSidecarUrl(contentUuid=${contentUuid},kind=${kind},variant=${variant},format=${format})`);
 		return `${serverUrl}/sidecar/${libraryId}/${contentUuid}/${kind}/${variant}.${format}`;
 	};
 
@@ -156,6 +165,7 @@ export function ServerProvider({ children }: ServerProviderProps) {
 		buildSidecarUrl,
 	};
 
+	logger.debug(`<<< Exiting ServerProvider(children=${children})`);
 	return (
 		<ServerContext.Provider value={value}>
 			{children}

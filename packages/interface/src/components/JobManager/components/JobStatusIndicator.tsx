@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { JobListItem } from "../types";
+const logger = console;
 
 interface JobStatusIndicatorProps {
   job: JobListItem;
@@ -31,10 +32,12 @@ const THUMBNAIL_PHASES = [
 
 // Get phases for a job type
 function getJobPhases(jobName: string) {
+logger.debug(`>>> Entering getJobPhases(jobName=${jobName})`);
   if (jobName === "indexer") {
     return INDEXER_PHASES;
   }
   if (jobName === "thumbnail_generation") {
+logger.debug(`<<< Exiting getJobPhases(jobName=${jobName})`);
     return THUMBNAIL_PHASES;
   }
   return null;
@@ -42,6 +45,7 @@ function getJobPhases(jobName: string) {
 
 // Map job names to default icons (when no phases)
 function getJobIcon(jobName: string) {
+logger.debug(`>>> Entering getJobIcon(jobName=${jobName})`);
   if (jobName === "indexer") {
     return MagnifyingGlass;
   }
@@ -52,18 +56,22 @@ function getJobIcon(jobName: string) {
     return Files;
   }
   if (jobName.includes("delete")) {
+logger.debug(`<<< Exiting getJobIcon(jobName=${jobName})`);
     return FolderOpen;
   }
   return Database;
 }
 
 export function JobStatusIndicator({ job }: JobStatusIndicatorProps) {
+logger.debug(`>>> Entering JobStatusIndicator(job=${job})`);
   const phases = getJobPhases(job.name);
   const currentPhase = job.current_phase;
+logger.debug(`JobStatusIndicator(job=${job}): phases → ${phases}`);
 
   // If job has phases and we know the current phase, show carousel
   if (phases && currentPhase) {
     const currentIndex = phases.findIndex(p => p.name === currentPhase);
+	logger.debug(`JobStatusIndicator(job=${job}): currentIndex → ${currentIndex}`);
 
     // Show 3 icons: previous, current, next
     const PrevIcon = phases[currentIndex - 1]?.icon;
@@ -117,6 +125,7 @@ export function JobStatusIndicator({ job }: JobStatusIndicatorProps) {
 
   // No phases - show single icon
   const Icon = getJobIcon(job.name);
+logger.debug(`<<< Exiting JobStatusIndicator(job=${job})`);
   return (
     <div className="flex-shrink-0 flex items-center justify-center w-10 h-full">
       <Icon size={16} weight="duotone" className="text-ink-faint" />

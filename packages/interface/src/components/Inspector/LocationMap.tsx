@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, X } from '@phosphor-icons/react';
 import type maplibregl from 'maplibre-gl';
+const logger = console;
 
 interface LocationMapProps {
 	latitude: number;
@@ -19,8 +20,11 @@ function hslToHex(hslString: string): string {
 	const a = saturation * Math.min(lightness, 1 - lightness);
 
 	const f = (n: number) => {
+		logger.debug(`>>> Entering f(n=${n})`);
 		const k = (n + h / 30) % 12;
 		const color = lightness - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+		logger.debug(`f(n=${n}): color → ${color}`);
+		logger.debug(`<<< Exiting f(n=${n})`);
 		return Math.round(255 * color)
 			.toString(16)
 			.padStart(2, '0');
@@ -31,9 +35,12 @@ function hslToHex(hslString: string): string {
 
 // Custom vector map style matching Spacedrive's color system
 function getMapStyle() {
+	logger.debug('>>> Entering getMapStyle()');
 	const computedStyle = getComputedStyle(document.documentElement);
 	const getColor = (varName: string) => {
+		logger.debug(`>>> Entering getColor(varName=${varName})`);
 		const hsl = computedStyle.getPropertyValue(varName).trim();
+		logger.debug(`getColor(varName=${varName}): hsl → ${hsl}`);
 		return hslToHex(`hsl(${hsl})`);
 	};
 
@@ -55,6 +62,7 @@ function getMapStyle() {
 		textStroke: getColor('--color-app') // Text outline for readability
 	};
 
+	logger.debug('<<< Exiting getMapStyle()');
 	return {
 		version: 8,
 		sources: {

@@ -1,3 +1,4 @@
+const logger = console;
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -22,11 +23,13 @@ import { SourceDataRow } from "../../components/Sources/SourceDataRow";
 const PAGE_SIZE = 100;
 
 export function SourceDetail() {
+	logger.debug('>>> Entering SourceDetail()');
 	const { sourceId } = useParams<{ sourceId: string }>();
 	const navigate = useNavigate();
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 	const [searchValue, setSearchValue] = useState("");
 	const scrollRef = useRef<HTMLDivElement>(null);
+	logger.debug(`SourceDetail(): scrollRef → ${scrollRef}`);
 
 	// Infinite scroll state
 	const [allItems, setAllItems] = useState<
@@ -79,8 +82,11 @@ export function SourceDetail() {
 	});
 
 	const syncMutation = useLibraryMutation("sources.sync");
+	logger.debug(`SourceDetail(): syncMutation → ${syncMutation}`);
 	const deleteMutation = useLibraryMutation("sources.delete");
+	logger.debug(`SourceDetail(): deleteMutation → ${deleteMutation}`);
 	const updateMutation = useLibraryMutation("adapters.update");
+	logger.debug(`SourceDetail(): updateMutation → ${updateMutation}`);
 
 	const adapterHasUpdate =
 		adapters?.find((a) => a.id === source?.adapter_id)?.update_available ??
@@ -106,6 +112,7 @@ export function SourceDetail() {
 		);
 	}, [allItems, searchValue]);
 
+	logger.debug(`SourceDetail(): filteredItems → ${filteredItems}`);
 	// Virtualizer
 	const virtualizer = useVirtualizer({
 		count: filteredItems.length,
@@ -176,6 +183,7 @@ export function SourceDetail() {
 	}
 
 	if (error || !source) {
+	logger.debug('<<< Exiting SourceDetail()');
 		return (
 			<div className="p-6">
 				<div className="rounded-lg border border-red-400/20 p-4">

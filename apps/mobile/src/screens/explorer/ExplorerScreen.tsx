@@ -6,6 +6,7 @@ import { useExplorerFiles } from "./hooks/useExplorerFiles";
 import { ListView } from "./views/ListView";
 import { GridView } from "./views/GridView";
 import type { Device } from "@sd/ts-client";
+const logger = console;
 import { useNormalizedQuery } from "../../client";
 import { GlassButton } from "../../components/GlassButton";
 import { GlassContextMenu } from "../../components/GlassContextMenu";
@@ -16,19 +17,23 @@ import { List, ArrowLeft } from "phosphor-react-native";
 type ViewMode = "list" | "grid";
 
 export function ExplorerScreen() {
+	logger.debug('>>> Entering ExplorerScreen()');
 	const insets = useSafeAreaInsets();
 	const router = useRouter();
+	logger.debug(`ExplorerScreen(): insets → ${insets}`);
 	const searchParams = useLocalSearchParams<{
 		type?: string;
 		path?: string;
 		view?: string;
 		id?: string;
 	}>();
+	logger.debug(`ExplorerScreen(): router → ${router}`);
 	const [viewMode, setViewMode] = useState<ViewMode>("list");
 	const { isSearchMode, query } = useSearchStore();
 
 	// Parse params into the format expected by hooks
 	const params = useMemo(() => {
+		logger.debug(`ExplorerScreen: params → ${params}`);
 		if (searchParams.type === "path" && searchParams.path) {
 			return { type: "path" as const, path: searchParams.path };
 		}
@@ -89,8 +94,10 @@ export function ExplorerScreen() {
 	})();
 
 	const handleFilePress = (file: any) => {
+		logger.debug(`>>> Entering handleFilePress(file=${file})`);
 		// If it's a directory, navigate into it
 		if (file.kind === "Directory") {
+			logger.debug(`<<< Exiting handleFilePress(file=${file})`);
 			router.push({
 				pathname: "/explorer",
 				params: {
@@ -102,6 +109,7 @@ export function ExplorerScreen() {
 		// TODO: Handle file preview
 	};
 
+	logger.debug('<<< Exiting ExplorerScreen()');
 	return (
 		<View className="flex-1 bg-app">
 			{/* Header */}

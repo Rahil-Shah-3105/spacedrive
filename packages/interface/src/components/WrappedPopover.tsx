@@ -14,6 +14,7 @@
 import { Popover } from "@spacedrive/primitives";
 import clsx from "clsx";
 import React, { useEffect, useRef } from "react";
+const logger = console;
 
 import { usePopover } from "../hooks/usePopover";
 
@@ -41,8 +42,10 @@ export function WrappedPopover({
 
 	useEffect(() => {
 		const onResize = () => {
+			logger.debug('>>> Entering onResize()');
 			if (triggerRef.current && triggerRef.current.offsetWidth === 0)
 				popover.setOpen(false);
+				logger.debug('<<< Exiting onResize()');
 		};
 
 		window.addEventListener("resize", onResize);

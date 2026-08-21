@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import type { JobListItem } from "../types";
 import type { SpeedSample } from "../hooks/useJobs";
+const logger = console;
 import { JobCard } from "./JobCard";
 import { EmptyState } from "./EmptyState";
 
@@ -13,7 +14,9 @@ interface JobListProps {
 }
 
 export function JobList({ jobs, onPause, onResume, onCancel, getSpeedHistory }: JobListProps) {
+logger.debug(`>>> Entering JobList(jobs=${jobs},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory})`);
   if (jobs.length === 0) {
+logger.debug(`<<< Exiting JobList(jobs=${jobs},onPause=${onPause},onResume=${onResume},onCancel=${onCancel},getSpeedHistory=${getSpeedHistory})`);
     return <EmptyState />;
   }
 

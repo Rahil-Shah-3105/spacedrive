@@ -1,5 +1,6 @@
 import { SDMobileCore, CoreEvent } from "sd-mobile-core";
 import type { Event } from "@sd/ts-client/src/generated/types";
+const logger = console;
 
 export interface EventFilter {
 	library_id?: string;
@@ -49,7 +50,9 @@ export class ReactNativeTransport {
 	private batchQueued = false;
 
 	constructor() {
+		logger.debug('>>> Entering constructor()');
 		// No event listener needed - responses come through sendMessage promise
+		logger.debug('<<< Exiting constructor()');
 	}
 
 	private processResponse = (response: JsonRpcResponse) => {
@@ -69,14 +72,17 @@ export class ReactNativeTransport {
 	};
 
 	private queueBatch() {
+		logger.debug('>>> Entering queueBatch()');
 		if (this.batchQueued) return;
 		this.batchQueued = true;
 
+		logger.debug(`queueBatch(): this.batchQueued → ${this.batchQueued}`);
 		// Use setImmediate-like behavior for batching
 		setTimeout(async () => {
 			const currentBatch = [...this.batch];
 			this.batch = [];
 			this.batchQueued = false;
+			logger.debug(`queueBatch(): this.batch → ${this.batch}`);
 
 			if (currentBatch.length === 0) return;
 
@@ -85,7 +91,9 @@ export class ReactNativeTransport {
 					currentBatch.length === 1 ? currentBatch[0] : currentBatch,
 				);
 				const resultStr = await SDMobileCore.sendMessage(query);
+				logger.debug(`queueBatch(): resultStr → ${resultStr}`);
 				const result = JSON.parse(resultStr);
+				logger.debug(`queueBatch(): result → ${result}`);
 
 				if (Array.isArray(result)) {
 					result.forEach(this.processResponse);
@@ -113,6 +121,7 @@ export class ReactNativeTransport {
 		params: { input: unknown; library_id?: string },
 	): Promise<T> {
 		return new Promise((resolve, reject) => {
+		logger.debug(`>>> Entering request(method=${method},params=${params})`);
 			const id = `${++requestCounter}`;
 
 			this.pendingRequests.set(id, {
@@ -127,8 +136,10 @@ export class ReactNativeTransport {
 				params,
 			});
 
+			logger.debug(`request(method=${method},params=${params}): id → ${id}`);
 			this.queueBatch();
 		});
+		logger.debug(`<<< Exiting request(method=${method},params=${params})`);
 	}
 
 	/**
@@ -141,11 +152,14 @@ export class ReactNativeTransport {
 		_options?: SubscriptionOptions,
 	): Promise<() => void> {
 		const unlisten = SDMobileCore.addListener((coreEvent: CoreEvent) => {
+			logger.debug(`>>> Entering subscribe(callback=${callback},_options=${_options})`);
 			try {
 				const event = JSON.parse(coreEvent.body) as Event;
+				logger.debug(`subscribe(callback=${callback},_options=${_options}): event → ${event}`);
 				callback(event);
 			} catch (e) {
 				console.error("[Transport] ❌ Failed to parse event:", e);
+			logger.debug(`<<< Exiting subscribe(callback=${callback},_options=${_options})`);
 			}
 		});
 
@@ -156,7 +170,9 @@ export class ReactNativeTransport {
 	 * Clean up resources.
 	 */
 	destroy() {
+		logger.debug('>>> Entering destroy()');
 		this.pendingRequests.clear();
 		this.batch = [];
+		logger.debug(`destroy(): this.batch → ${this.batch}`);
 	}
 }

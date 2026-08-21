@@ -5,8 +5,10 @@ import SpacedriveClient
 @main
 struct LibraryManagementExample {
     static func main() async {
+		print(">>> Entering main()")
         let client = SpacedriveClient(socketPath: "/tmp/spacedrive.sock")
 
+		print("main(): client → \(client)")
         do {
             // Check initial state
             print("Initial library status: \(client.getCurrentLibraryStatus())")
@@ -16,6 +18,7 @@ struct LibraryManagementExample {
             let libraries = try await client.getLibraries()
             print("Available libraries: \(libraries.map { "\($0.name) (\($0.id))" })")
 
+			print("main(): libraries → \(libraries)")
             if let firstLibrary = libraries.first {
                 // Switch to the first library by ID
                 try await client.switchToLibrary(firstLibrary.id)
@@ -25,8 +28,10 @@ struct LibraryManagementExample {
                 let jobs = try await client.getCurrentLibraryJobs()
                 print("Jobs in current library: \(jobs.jobs.count)")
 
+				print("main(): jobs → \(jobs)")
                 // Get current library info
                 if let currentInfo = try await client.getCurrentLibraryInfo() {
+					print("main(): currentInfo → \(currentInfo)")
                     print("Current library details: \(currentInfo.name) at \(currentInfo.path)")
                 }
             }
@@ -51,5 +56,6 @@ struct LibraryManagementExample {
         } catch {
             print("Error: \(error)")
         }
+		print("<<< Exiting main()")
     }
 }

@@ -28,7 +28,9 @@ swift!(pub fn get_open_with_applications(url: &SRString) -> SRObjectArray<OpenWi
 swift!(pub(crate) fn open_file_path_with(file_url: &SRString, with_url: &SRString));
 
 pub fn open_file_paths_with(file_urls: &[String], with_url: &str) {
+	log::debug!(">>> Entering open_file_paths_with(file_urls={:?},with_url={})", file_urls, with_url);
 	let file_url = file_urls.join("\0");
+	log::debug!("<<< Exiting open_file_paths_with(file_urls={:?},with_url={})", file_urls, with_url);
 	unsafe { open_file_path_with(&file_url.as_str().into(), &with_url.into()) }
 }
 
@@ -50,6 +52,7 @@ pub fn set_drag_ended_callback<F>(callback: F)
 where
 	F: Fn(&str, bool) + Send + Sync + 'static,
 {
+	log::debug!(">>> Entering set_drag_ended_callback()");
 	unsafe {
 		DRAG_ENDED_CALLBACK = Some(Box::new(callback));
 	}
@@ -64,6 +67,7 @@ pub unsafe extern "C" fn rust_drag_ended_callback(
 	session_id: *const std::ffi::c_char,
 	was_dropped: Bool,
 ) {
+	log::debug!(">>> Entering rust_drag_ended_callback()");
 	let session_id_str = unsafe {
 		std::ffi::CStr::from_ptr(session_id)
 			.to_string_lossy()

@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { useServer } from "../../contexts/ServerContext";
 
 interface SubtitleCue {
@@ -65,8 +66,11 @@ function parseSRT(srtContent: string): SubtitleCue[] {
 }
 
 export function AudioPlayer({ src, file }: AudioPlayerProps) {
+	logger.debug(`>>> Entering AudioPlayer(src=${src},file=${file})`);
 	const audioRef = useRef<HTMLAudioElement>(null);
 	const lyricsContainerRef = useRef<HTMLDivElement>(null);
+	logger.debug(`AudioPlayer(src=${src},file=${file}): audioRef → ${audioRef}`);
+	logger.debug(`AudioPlayer(src=${src},file=${file}): lyricsContainerRef → ${lyricsContainerRef}`);
 	const { buildSidecarUrl } = useServer();
 	const [playing, setPlaying] = useState(false);
 	const [currentTime, setCurrentTime] = useState(0);
@@ -123,6 +127,7 @@ export function AudioPlayer({ src, file }: AudioPlayerProps) {
 		if (!audioRef.current || cues.length === 0) return;
 
 		const updateLyrics = () => {
+			logger.debug('>>> Entering updateLyrics()');
 			const time = audioRef.current!.currentTime;
 			const index = cues.findIndex(
 				(cue) => time >= cue.startTime && time <= cue.endTime,
@@ -137,6 +142,7 @@ export function AudioPlayer({ src, file }: AudioPlayerProps) {
 						index
 					] as HTMLElement;
 					if (activeElement) {
+						logger.debug('<<< Exiting updateLyrics()');
 						activeElement.scrollIntoView({
 							behavior: "smooth",
 							block: "center",
@@ -160,11 +166,13 @@ export function AudioPlayer({ src, file }: AudioPlayerProps) {
 		audioRef.current.volume = volume;
 	}, [volume]);
 
+	logger.debug(`AudioPlayer(src=${src},file=${file}): volume.id → ${volume?.id}`);
 	useEffect(() => {
 		if (!audioRef.current) return;
 		audioRef.current.muted = muted;
 	}, [muted]);
 
+	logger.debug(`AudioPlayer(src=${src},file=${file}): muted.id → ${muted?.id}`);
 	// Keyboard shortcuts
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -209,37 +217,48 @@ export function AudioPlayer({ src, file }: AudioPlayerProps) {
 	}, [duration, playing]);
 
 	const togglePlay = () => {
+		logger.debug('>>> Entering togglePlay()');
 		if (!audioRef.current) return;
 		if (playing) {
 			audioRef.current.pause();
 		} else {
 			audioRef.current.play();
+			logger.debug('<<< Exiting togglePlay()');
 		}
 	};
 
 	const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+		logger.debug(`>>> Entering handleSeek(e=${e})`);
 		if (!audioRef.current) return;
 		const rect = e.currentTarget.getBoundingClientRect();
+		logger.debug(`handleSeek(e=${e}): rect → ${rect}`);
 		const percent = (e.clientX - rect.left) / rect.width;
 		audioRef.current.currentTime = percent * duration;
+		logger.debug(`handleSeek(e=${e}): percent → ${percent}`);
 	};
 
+	logger.debug(`AudioPlayer(src=${src},file=${file}): currentTime.id → ${currentTime?.id}`);
 	const skipBack = () => {
+		logger.debug('>>> Entering skipBack()');
 		if (!audioRef.current) return;
 		audioRef.current.currentTime = Math.max(
 			0,
 			audioRef.current.currentTime - 10,
 		);
+		logger.debug('<<< Exiting skipBack()');
 	};
 
 	const skipForward = () => {
+		logger.debug('>>> Entering skipForward()');
 		if (!audioRef.current) return;
 		audioRef.current.currentTime = Math.min(
 			duration,
 			audioRef.current.currentTime + 10,
 		);
+		logger.debug('<<< Exiting skipForward()');
 	};
 
+	logger.debug(`<<< Exiting AudioPlayer(src=${src},file=${file})`);
 	return (
 		<div className="relative flex h-full w-full flex-col">
 			{/* Hidden audio element */}

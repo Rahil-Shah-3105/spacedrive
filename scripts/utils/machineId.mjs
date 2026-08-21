@@ -1,5 +1,6 @@
 import { exec as execCb } from 'node:child_process'
 import * as os from 'node:os'
+const logger = console;
 import { env } from 'node:process'
 import { promisify } from 'node:util'
 
@@ -30,6 +31,7 @@ const OS_TYPE = {
 
 /** @returns {['Darwin' | 'Windows_NT', 'x86_64' | 'aarch64'] | ['Linux', 'x86_64' | 'aarch64', 'musl' | 'glibc']} */
 export function getMachineId() {
+	logger.debug('>>> Entering getMachineId()');
 	let _os, _arch
 	let _libc = libc
 
@@ -47,7 +49,10 @@ export function getMachineId() {
 	if (env.TARGET_TRIPLE) {
 		const target = env.TARGET_TRIPLE.split('-')
 		_os = OS_TYPE[target[2] ?? '']
+		logger.debug(`getMachineId(): target → ${target}`);
+		logger.debug(`getMachineId(): _os → ${_os}`);
 		_arch = target[0]
+		logger.debug(`getMachineId(): _arch → ${_arch}`);
 		if (_os === 'Linux') _libc = target[3]?.includes('musl') ? 'musl' : 'glibc'
 	} else {
 		// Current machine identifiers
@@ -64,5 +69,6 @@ export function getMachineId() {
 		throw new Error(`Unsuported OS`)
 	}
 
+	logger.debug('<<< Exiting getMachineId()');
 	return [_os, _arch]
 }

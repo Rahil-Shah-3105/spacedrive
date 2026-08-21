@@ -1,3 +1,4 @@
+const logger = console;
 import { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -14,6 +15,7 @@ import { ExpandableSearchButton } from "../explorer/components/ExpandableSearchB
 import { SourceTypeIcon } from "../../components/Sources/SourceTypeIcon";
 
 export function AdaptersScreen() {
+	logger.debug('>>> Entering AdaptersScreen()');
 	const navigate = useNavigate();
 	const [searchValue, setSearchValue] = useState("");
 
@@ -25,6 +27,7 @@ export function AdaptersScreen() {
 
 	const [selectedAdapter, setSelectedAdapter] = useState<string | null>(null);
 	const selected = adapters?.find((a) => a.id === selectedAdapter);
+	logger.debug(`AdaptersScreen(): selected → ${selected}`);
 
 	const filteredAdapters = useMemo(() => {
 		if (!adapters || !searchValue.trim()) return adapters;
@@ -37,6 +40,8 @@ export function AdaptersScreen() {
 		);
 	}, [adapters, searchValue]);
 
+	logger.debug(`AdaptersScreen(): filteredAdapters → ${filteredAdapters}`);
+	logger.debug('<<< Exiting AdaptersScreen()');
 	return (
 		<>
 			<TopBarPortal
@@ -216,6 +221,7 @@ function ConfigureForm({
 	}, []);
 
 	const handleSubmit = async () => {
+		logger.debug('>>> Entering handleSubmit()');
 		if (!name.trim()) {
 			setError("Source name is required");
 			return;
@@ -225,6 +231,7 @@ function ConfigureForm({
 			const config: Record<string, unknown> = {};
 			for (const field of fields ?? []) {
 				const val = values[field.key]?.trim() ?? "";
+				logger.debug(`handleSubmit(): val → ${val}`);
 				if (field.required && !val) {
 					setError(`${field.name} is required`);
 					return;
@@ -257,6 +264,7 @@ function ConfigureForm({
 		} catch (e) {
 			setError(String(e));
 		}
+		logger.debug('<<< Exiting handleSubmit()');
 	};
 
 	if (isLoading) {

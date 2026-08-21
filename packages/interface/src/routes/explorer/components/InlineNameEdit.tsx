@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "@spacedrive/primitives";
 import type { File } from "@sd/ts-client";
 import clsx from "clsx";
+const logger = console;
 
 interface InlineNameEditProps {
 	file: File;

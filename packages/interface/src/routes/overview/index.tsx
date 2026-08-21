@@ -17,6 +17,7 @@ import type {
 import { Inspector } from "../../components/Inspector/Inspector";
 
 export function Overview() {
+	logger.debug('>>> Entering Overview()');
 	const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
 		null,
 	);
@@ -44,6 +45,7 @@ export function Overview() {
 
 	// Find the selected location from the list reactively
 	const selectedLocation = useMemo(() => {
+		logger.debug(`Overview(): selectedLocation → ${selectedLocation}`);
 		if (!selectedLocationId || !locationsData?.locations) return null;
 		return (
 			locationsData.locations.find(
@@ -69,6 +71,7 @@ export function Overview() {
 
 	const stats = libraryInfo.statistics;
 
+	logger.debug('<<< Exiting Overview()');
 	return (
 		<>
 			<OverviewTopBar libraryName={libraryInfo.name} />

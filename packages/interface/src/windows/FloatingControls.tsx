@@ -1,3 +1,4 @@
+const logger = console;
 import { usePlatform } from "../contexts/PlatformContext";
 
 /**
@@ -5,14 +6,19 @@ import { usePlatform } from "../contexts/PlatformContext";
  * Transparent background, rounded, always on top
  */
 export function FloatingControls() {
+logger.debug('>>> Entering FloatingControls()');
   const platform = usePlatform();
 
+logger.debug(`FloatingControls(): platform → ${platform}`);
   const handleClose = () => {
+	logger.debug('>>> Entering handleClose()');
     if (platform.closeWindow) {
       platform.closeWindow("floating-controls");
+	logger.debug('<<< Exiting handleClose()');
     }
   };
 
+logger.debug('<<< Exiting FloatingControls()');
   return (
     <div className="h-full w-full flex items-center justify-center p-2">
       <div

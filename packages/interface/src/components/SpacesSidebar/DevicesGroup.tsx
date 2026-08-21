@@ -4,6 +4,7 @@ import { useExplorer } from "../../routes/explorer/context";
 import { SpaceItem } from "./SpaceItem";
 import { GroupHeader } from "./GroupHeader";
 import type { ListLibraryDevicesInput, Device } from "@sd/ts-client";
+const logger = console;
 
 interface DevicesGroupProps {
 	isCollapsed: boolean;
@@ -39,6 +40,7 @@ export function DevicesGroup({
 
 	// Handler for device context menu
 	const handleDeviceContextMenu = (device: Device) => async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleDeviceContextMenu(device=${device})`);
 		e.preventDefault();
 		e.stopPropagation();
 

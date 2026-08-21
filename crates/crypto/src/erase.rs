@@ -54,10 +54,12 @@ where
 				context: "Writing last block to stream",
 				source: e,
 			})?;
+			let __log_start = std::time::Instant::now();
 		stream.flush().await.map_err(|e| Error::EraseIo {
 			context: "Flushing stream",
 			source: e,
 		})?;
+		log::info!("erase(size,passes)={},{}: database query executed in {} ms", size, passes, __log_start.elapsed().as_millis());
 		count += size % BLOCK_LEN;
 	}
 
@@ -116,6 +118,7 @@ where
 			context: "Flushing stream",
 			source: e,
 		})?;
+		log::info!("erase_sync(size,passes)={},{}: database query executed in {} ms", size, passes, __log_start.elapsed().as_millis());
 		count += size % BLOCK_LEN;
 	}
 
@@ -138,180 +141,225 @@ mod tests {
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_block_one_pass() {
+		log::debug!(">>> Entering erase_block_one_pass()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN, 1).unwrap();
+		log::debug!("erase_block_one_pass(): count → {}", count);
 		assert_eq!(count, BLOCK_LEN);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_one_pass()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_block_two_passes() {
+		log::debug!(">>> Entering erase_block_two_passes()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN, 2).unwrap();
+		log::debug!("erase_block_two_passes(): count → {}", count);
 		assert_eq!(count, BLOCK_LEN * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_two_passes()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_5_blocks_one_pass() {
+		log::debug!(">>> Entering erase_5_blocks_one_pass()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN * 5]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN * 5, 1).unwrap();
+		log::debug!("erase_5_blocks_one_pass(): count → {}", count);
 		assert_eq!(count, BLOCK_LEN * 5);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_5_blocks_one_pass()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_5_blocks_two_passes() {
+		log::debug!(">>> Entering erase_5_blocks_two_passes()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN * 5]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN * 5, 2).unwrap();
+		log::debug!("erase_5_blocks_two_passes(): count → {}", count);
 		assert_eq!(count, (BLOCK_LEN * 5) * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_5_blocks_two_passes()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_small() {
+		log::debug!(">>> Entering erase_small()");
 		let mut buffer = Cursor::new(vec![0u8; 1024]);
 		let count = erase_sync(&mut buffer, 1024, 1).unwrap();
+		log::debug!("erase_small(): count → {}", count);
 		assert_eq!(count, 1024);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_small()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_small_two_passes() {
+		log::debug!(">>> Entering erase_small_two_passes()");
 		let mut buffer = Cursor::new(vec![0u8; 1024]);
 		let count = erase_sync(&mut buffer, 1024, 2).unwrap();
+		log::debug!("erase_small_two_passes(): count → {}", count);
 		assert_eq!(count, 1024 * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_small_two_passes()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_block_plus_512() {
+		log::debug!(">>> Entering erase_block_plus_512()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN + 512]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN + 512, 1).unwrap();
+		log::debug!("erase_block_plus_512(): count → {}", count);
 		assert_eq!(count, BLOCK_LEN + 512);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_plus_512()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_block_plus_512_two_passes() {
+		log::debug!(">>> Entering erase_block_plus_512_two_passes()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN + 512]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN + 512, 2).unwrap();
+		log::debug!("erase_block_plus_512_two_passes(): count → {}", count);
 		assert_eq!(count, (BLOCK_LEN + 512) * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_plus_512_two_passes()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[test]
 	#[cfg_attr(miri, ignore)]
 	fn erase_block_eight_passes() {
+		log::debug!(">>> Entering erase_block_eight_passes()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN]);
 		let count = erase_sync(&mut buffer, BLOCK_LEN, 8).unwrap();
+		log::debug!("erase_block_eight_passes(): count → {}", count);
 		assert_eq!(count, BLOCK_LEN * 8);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_eight_passes()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_block_one_pass_async() {
+		log::debug!(">>> Entering erase_block_one_pass_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN]);
 		let count = erase(&mut buffer, BLOCK_LEN, 1).await.unwrap();
 		assert_eq!(count, BLOCK_LEN);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_one_pass_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_block_two_passes_async() {
+		log::debug!(">>> Entering erase_block_two_passes_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN]);
 		let count = erase(&mut buffer, BLOCK_LEN, 2).await.unwrap();
 		assert_eq!(count, BLOCK_LEN * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_two_passes_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_5_blocks_one_pass_async() {
+		log::debug!(">>> Entering erase_5_blocks_one_pass_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN * 5]);
 		let count = erase(&mut buffer, BLOCK_LEN * 5, 1).await.unwrap();
 		assert_eq!(count, BLOCK_LEN * 5);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_5_blocks_one_pass_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_5_blocks_two_passes_async() {
+		log::debug!(">>> Entering erase_5_blocks_two_passes_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN * 5]);
 		let count = erase(&mut buffer, BLOCK_LEN * 5, 2).await.unwrap();
 		assert_eq!(count, (BLOCK_LEN * 5) * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_5_blocks_two_passes_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_small_async() {
+		log::debug!(">>> Entering erase_small_async()");
 		let mut buffer = Cursor::new(vec![0u8; 1024]);
 		let count = erase(&mut buffer, 1024, 1).await.unwrap();
 		assert_eq!(count, 1024);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_small_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_small_two_passes_async() {
+		log::debug!(">>> Entering erase_small_two_passes_async()");
 		let mut buffer = Cursor::new(vec![0u8; 1024]);
 		let count = erase(&mut buffer, 1024, 2).await.unwrap();
 		assert_eq!(count, 1024 * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_small_two_passes_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_block_plus_512_async() {
+		log::debug!(">>> Entering erase_block_plus_512_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN + 512]);
 		let count = erase(&mut buffer, BLOCK_LEN + 512, 1).await.unwrap();
 		assert_eq!(count, BLOCK_LEN + 512);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_plus_512_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_block_plus_512_two_passes_async() {
+		log::debug!(">>> Entering erase_block_plus_512_two_passes_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN + 512]);
 		let count = erase(&mut buffer, BLOCK_LEN + 512, 2).await.unwrap();
 		assert_eq!(count, (BLOCK_LEN + 512) * 2);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_plus_512_two_passes_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 
 	#[tokio::test]
 	#[cfg_attr(miri, ignore)]
 	async fn erase_block_eight_passes_async() {
+		log::debug!(">>> Entering erase_block_eight_passes_async()");
 		let mut buffer = Cursor::new(vec![0u8; BLOCK_LEN]);
 		let count = erase(&mut buffer, BLOCK_LEN, 8).await.unwrap();
 		assert_eq!(count, BLOCK_LEN * 8);
 		assert_eq!(buffer.position(), 0);
+		log::debug!("<<< Exiting erase_block_eight_passes_async()");
 		assert!(bool::from(buffer.into_inner().ct_ne_null()));
 	}
 }

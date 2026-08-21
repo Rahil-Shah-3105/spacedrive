@@ -1,3 +1,4 @@
+const logger = console;
 import { memo } from "react";
 import { useExplorer } from "../../routes/explorer";
 import { useSelection } from "../../routes/explorer/SelectionContext";
@@ -31,6 +32,7 @@ export const QuickPreviewController = memo(function QuickPreviewController({
 	const hasNext = currentIndex < currentFiles.length - 1;
 
 	const handleNext = () => {
+		logger.debug('>>> Entering handleNext()');
 		if (hasNext && currentFiles[currentIndex + 1]) {
 			selectFile(
 				currentFiles[currentIndex + 1],
@@ -39,9 +41,11 @@ export const QuickPreviewController = memo(function QuickPreviewController({
 				false,
 			);
 		}
+		logger.debug('<<< Exiting handleNext()');
 	};
 
 	const handlePrevious = () => {
+		logger.debug('>>> Entering handlePrevious()');
 		if (hasPrevious && currentFiles[currentIndex - 1]) {
 			selectFile(
 				currentFiles[currentIndex - 1],
@@ -50,6 +54,7 @@ export const QuickPreviewController = memo(function QuickPreviewController({
 				false,
 			);
 		}
+		logger.debug('<<< Exiting handlePrevious()');
 	};
 
 	return (

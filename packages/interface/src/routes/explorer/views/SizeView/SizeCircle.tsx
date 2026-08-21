@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useRef } from "react";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { formatBytes } from "../../utils";
 import {
 	setDragData,
@@ -81,18 +82,23 @@ export function SizeCircle({
 	const isDraggingRef = useRef(false);
 
 	const handleClick = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleClick(e=${e})`);
 		const multi = e.metaKey || e.ctrlKey;
 		const range = e.shiftKey;
 		onSelect(file, multi, range);
+		logger.debug(`<<< Exiting handleClick(e=${e})`);
 	};
 
 	const handleMouseDown = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleMouseDown(e=${e})`);
 		if (e.button === 0) {
 			dragStartPos.current = { x: e.clientX, y: e.clientY };
+			logger.debug(`<<< Exiting handleMouseDown(e=${e})`);
 		}
 	};
 
 	const handleMouseMove = async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleMouseMove(e=${e})`);
 		if (!dragStartPos.current || isDraggingRef.current) return;
 		if (!platform.startDrag) return;
 
@@ -134,17 +140,21 @@ export function SizeCircle({
 			dragStartPos.current = null;
 			isDraggingRef.current = false;
 			clearDragData();
+			logger.debug(`<<< Exiting handleMouseMove(e=${e})`);
 		}
 	};
 
 	const handleMouseUp = () => {
+		logger.debug('>>> Entering handleMouseUp()');
 		dragStartPos.current = null;
 		isDraggingRef.current = false;
 	};
 
 	const handleMouseLeave = () => {
+		logger.debug('>>> Entering handleMouseLeave()');
 		if (!isDraggingRef.current) {
 			dragStartPos.current = null;
+			logger.debug('<<< Exiting handleMouseLeave()');
 		}
 	};
 

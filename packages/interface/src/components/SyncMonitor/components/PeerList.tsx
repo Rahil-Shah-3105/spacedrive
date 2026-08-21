@@ -1,6 +1,7 @@
 import { Circle, Lightning } from "@phosphor-icons/react";
 import clsx from "clsx";
 import type { SyncPeerActivity, SyncState } from "../types";
+const logger = console;
 import { timeAgo } from "../utils";
 
 interface PeerListProps {
@@ -9,7 +10,9 @@ interface PeerListProps {
 }
 
 export function PeerList({ peers }: PeerListProps) {
+logger.debug(`>>> Entering PeerList(peers=${peers})`);
   if (peers.length === 0) {
+logger.debug(`<<< Exiting PeerList(peers=${peers})`);
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
         <Circle className="size-8 text-ink-faint mb-2" weight="duotone" />
@@ -31,9 +34,13 @@ export function PeerList({ peers }: PeerListProps) {
 }
 
 function PeerCard({ peer }: { peer: SyncPeerActivity }) {
+logger.debug(`>>> Entering PeerCard(peer=${peer})`);
   const formatBytes = (bytes: number) => {
+	logger.debug(`>>> Entering formatBytes(bytes=${bytes})`);
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+	logger.debug(`<<< Exiting formatBytes(bytes=${bytes})`);
+logger.debug(`<<< Exiting PeerCard(peer=${peer})`);
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 

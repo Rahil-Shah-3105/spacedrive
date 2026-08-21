@@ -5,6 +5,7 @@ import { useLibraryQuery } from "../../../contexts/SpacedriveContext";
 import type { JobListItem } from "../types";
 import type { SpeedSample } from "../hooks/useJobs";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { SpeedGraph } from "./SpeedGraph";
 import { Thumb } from "../../../routes/explorer/File/Thumb";
 import { formatBytes } from "../../../routes/explorer/utils";
@@ -15,11 +16,16 @@ interface CopyJobDetailsProps {
 }
 
 export function CopyJobDetails({ job, speedHistory }: CopyJobDetailsProps) {
+logger.debug('>>> Entering CopyJobDetails()');
   const generic = job.generic_progress;
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+logger.debug(`CopyJobDetails(): scrollContainerRef → ${scrollContainerRef}`);
   const prevScrollIndexRef = useRef<number>(-1);
+logger.debug(`CopyJobDetails(): prevScrollIndexRef → ${prevScrollIndexRef}`);
   const prevCompletedRef = useRef<number>(0);
+logger.debug(`CopyJobDetails(): prevCompletedRef → ${prevCompletedRef}`);
   const prevCurrentPathRef = useRef<string>("");
+logger.debug(`CopyJobDetails(): prevCurrentPathRef → ${prevCurrentPathRef}`);
 
   // Fetch copy metadata (file queue with File objects)
   const { data: metadata, refetch } = useLibraryQuery({
@@ -47,8 +53,10 @@ export function CopyJobDetails({ job, speedHistory }: CopyJobDetailsProps) {
     }
   }, [generic?.completion?.completed, generic?.current_path, generic?.message, refetch]);
 
+logger.debug(`CopyJobDetails(): prevCompletedRef.current → ${prevCompletedRef.current}`);
   // Auto-scroll to center the currently copying file
   useEffect(() => {
+	logger.debug(`CopyJobDetails(): prevCurrentPathRef.current → ${prevCurrentPathRef.current}`);
     const container = scrollContainerRef.current;
     if (!container || !generic?.current_path) return;
 
@@ -82,6 +90,7 @@ export function CopyJobDetails({ job, speedHistory }: CopyJobDetailsProps) {
     });
   }, [files, generic?.current_path]);
 
+logger.debug(`CopyJobDetails(): prevScrollIndexRef.current → ${prevScrollIndexRef.current}`);
   if (!generic) {
     return (
       <div className="p-4 text-xs text-ink-faint">
@@ -96,6 +105,7 @@ export function CopyJobDetails({ job, speedHistory }: CopyJobDetailsProps) {
     fileMap.set(file.id, file);
   });
 
+logger.debug('<<< Exiting CopyJobDetails()');
   return (
     <div className="p-4 space-y-4">
       {/* Speed graph */}

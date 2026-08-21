@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import type { SpaceItem as SpaceItemType } from "@sd/ts-client";
+const logger = console;
 import { Thumb } from "../../routes/explorer/File/Thumb";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -45,10 +46,12 @@ export interface SpaceItemProps {
 
 // Icon component that handles both component icons and image icons
 function ItemIcon({ icon }: { icon: IconData }) {
+	logger.debug(`>>> Entering ItemIcon(icon=${icon})`);
 	if (icon.type === "image") {
 		return <img src={icon.icon} alt="" className="size-4 shrink-0" />;
 	}
 	const IconComponent = icon.icon;
+	logger.debug(`<<< Exiting ItemIcon(icon=${icon})`);
 	return (
 		<span className="shrink-0">
 			<IconComponent size={16} weight="bold" />
@@ -58,7 +61,9 @@ function ItemIcon({ icon }: { icon: IconData }) {
 
 // Insertion line indicator
 function InsertionLine({ visible }: { visible: boolean }) {
+	logger.debug(`>>> Entering InsertionLine(visible=${visible})`);
 	if (!visible) return null;
+	logger.debug(`<<< Exiting InsertionLine(visible=${visible})`);
 	return (
 		<div className="absolute -top-[1px] left-2 right-2 h-[2px] bg-accent z-20 rounded-full" />
 	);
@@ -66,7 +71,9 @@ function InsertionLine({ visible }: { visible: boolean }) {
 
 // Bottom insertion line (for last items)
 function BottomInsertionLine({ visible }: { visible: boolean }) {
+	logger.debug(`>>> Entering BottomInsertionLine(visible=${visible})`);
 	if (!visible) return null;
+	logger.debug(`<<< Exiting BottomInsertionLine(visible=${visible})`);
 	return (
 		<div className="absolute -bottom-[1px] left-2 right-2 h-[2px] bg-accent z-20 rounded-full" />
 	);
@@ -74,7 +81,9 @@ function BottomInsertionLine({ visible }: { visible: boolean }) {
 
 // Drop highlight ring for drop-into targets
 function DropHighlight({ visible }: { visible: boolean }) {
+	logger.debug(`>>> Entering DropHighlight(visible=${visible})`);
 	if (!visible) return null;
+	logger.debug(`<<< Exiting DropHighlight(visible=${visible})`);
 	return (
 		<div className="absolute inset-0 rounded-md ring-2 ring-accent/50 ring-inset pointer-events-none z-10" />
 	);
@@ -236,6 +245,7 @@ export function SpaceItem({
 
 	// Event handlers
 	const handleClick = (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleClick(e=${e})`);
 		if (effectiveOverrides.onClick) {
 			effectiveOverrides.onClick(e);
 		} else if (path) {
@@ -244,12 +254,15 @@ export function SpaceItem({
 				? [path.split("?")[0], "?" + path.split("?")[1]]
 				: [path, ""];
 			const spaceItemKey = getSpaceItemKeyFromRoute(pathname, search);
+			logger.debug(`handleClick(e=${e}): spaceItemKey → ${spaceItemKey}`);
 			loadPreferencesForSpaceItem(spaceItemKey);
 			navigate(path);
+			logger.debug(`<<< Exiting handleClick(e=${e})`);
 		}
 	};
 
 	const handleContextMenu = async (e: React.MouseEvent) => {
+		logger.debug(`>>> Entering handleContextMenu(e=${e})`);
 		if (effectiveOverrides.onContextMenu) {
 			effectiveOverrides.onContextMenu(e);
 			return;
@@ -258,6 +271,7 @@ export function SpaceItem({
 		e.preventDefault();
 		e.stopPropagation();
 		await contextMenu.show(e);
+		logger.debug(`<<< Exiting handleContextMenu(e=${e})`);
 	};
 
 	// Computed visibility for indicators

@@ -56,6 +56,7 @@ interface DevicePanelProps {
 }
 
 export function DevicePanel({ onLocationSelect }: DevicePanelProps = {}) {
+	logger.debug(`>>> Entering DevicePanel(onLocationSelect=${onLocationSelect})`);
 	const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
 		null
 	);
@@ -147,6 +148,7 @@ export function DevicePanel({ onLocationSelect }: DevicePanelProps = {}) {
 			acc[deviceId] = [];
 		}
 		acc[deviceId].push(job);
+	logger.debug(`<<< Exiting DevicePanel(onLocationSelect=${onLocationSelect})`);
 		return acc;
 	}, {} as Record<string, JobListItem[]>);
 
@@ -198,12 +200,14 @@ interface ConnectionBadgeProps {
 }
 
 function ConnectionBadge({ method }: ConnectionBadgeProps) {
+	logger.debug(`>>> Entering ConnectionBadge(method=${method})`);
 	const labels = {
 		LocalNetwork: "Local",
 		DirectInternet: "Direct",
 		RelayProxy: "Relay",
 	};
 
+	logger.debug(`<<< Exiting ConnectionBadge(method=${method})`);
 	return (
 		<View className="flex-row items-center gap-1.5">
 			<View className="w-2 h-2 rounded-full bg-ink-dull" />
@@ -410,6 +414,7 @@ interface VolumeMenuProps {
 }
 
 function VolumeMenu({ volume, visible, onClose }: VolumeMenuProps) {
+	logger.debug(`>>> Entering VolumeMenu(volume=${volume},visible=${visible},onClose=${onClose})`);
 	const trackVolume = useLibraryAction("volumes.track");
 	const untrackVolume = useLibraryAction("volumes.untrack");
 	const indexVolume = useLibraryAction("volumes.index");
@@ -419,6 +424,7 @@ function VolumeMenu({ volume, visible, onClose }: VolumeMenuProps) {
 	const isRemovable = volume.mount_type === "External";
 
 	const handleTrack = async () => {
+		logger.debug('>>> Entering handleTrack()');
 		try {
 			await trackVolume.mutateAsync({
 				fingerprint: volume.fingerprint,
@@ -427,10 +433,12 @@ function VolumeMenu({ volume, visible, onClose }: VolumeMenuProps) {
 			onClose();
 		} catch (error) {
 			console.error("Failed to track volume:", error);
+			logger.debug('<<< Exiting handleTrack()');
 		}
 	};
 
 	const handleUntrack = async () => {
+		logger.debug('>>> Entering handleUntrack()');
 		try {
 			await untrackVolume.mutateAsync({
 				volume_id: volume.id,
@@ -438,23 +446,28 @@ function VolumeMenu({ volume, visible, onClose }: VolumeMenuProps) {
 			onClose();
 		} catch (error) {
 			console.error("Failed to untrack volume:", error);
+			logger.debug('<<< Exiting handleUntrack()');
 		}
 	};
 
 	const handleIndex = async () => {
+		logger.debug('>>> Entering handleIndex()');
 		try {
 			const result = await indexVolume.mutateAsync({
 				fingerprint: volume.fingerprint,
 				scope: "Recursive",
 			});
 			console.log("Volume indexed:", result.message);
+			logger.debug(`handleIndex(): result → ${result}`);
 			onClose();
 		} catch (error) {
 			console.error("Failed to index volume:", error);
+			logger.debug('<<< Exiting handleIndex()');
 		}
 	};
 
 	const handleSpeedTest = async () => {
+		logger.debug('>>> Entering handleSpeedTest()');
 		try {
 			const result = await speedTestVolume.mutateAsync({
 				fingerprint: volume.fingerprint,
@@ -467,17 +480,21 @@ function VolumeMenu({ volume, visible, onClose }: VolumeMenuProps) {
 				"MB/s write"
 			);
 			onClose();
+			logger.debug(`handleSpeedTest(): result → ${result}`);
 		} catch (error) {
 			console.error("Failed to run speed test:", error);
+			logger.debug('<<< Exiting handleSpeedTest()');
 		}
 	};
 
 	const handleEject = async () => {
+		logger.debug('>>> Entering handleEject()');
 		try {
 			const result = await ejectVolume.mutateAsync({
 				fingerprint: volume.fingerprint,
 			});
 			if (result.success) {
+				logger.debug(`handleEject(): result → ${result}`);
 				console.log("Volume ejected successfully");
 			} else {
 				console.error("Eject failed:", result.message);
@@ -485,9 +502,11 @@ function VolumeMenu({ volume, visible, onClose }: VolumeMenuProps) {
 			onClose();
 		} catch (error) {
 			console.error("Failed to eject volume:", error);
+			logger.debug('<<< Exiting handleEject()');
 		}
 	};
 
+	logger.debug(`<<< Exiting VolumeMenu(volume=${volume},visible=${visible},onClose=${onClose})`);
 	return (
 		<Modal
 			visible={visible}
@@ -618,6 +637,7 @@ interface IndexingProgress {
 }
 
 function VolumeBar({ volume, index }: VolumeBarProps) {
+	logger.debug(`>>> Entering VolumeBar(volume=${volume},index=${index})`);
 	const [indexingProgress, setIndexingProgress] = useState<IndexingProgress | null>(null);
 	const [menuVisible, setMenuVisible] = useState(false);
 	const client = useSpacedriveClient();
@@ -625,6 +645,8 @@ function VolumeBar({ volume, index }: VolumeBarProps) {
 	const jobId = useVolumeIndexingStore((state) =>
 		state.getJobId(volume.fingerprint)
 	);
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): client → ${client}`);
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): jobId → ${jobId}`);
 
 	// Subscribe to job events for this volume
 	useEffect(() => {
@@ -634,8 +656,10 @@ function VolumeBar({ volume, index }: VolumeBarProps) {
 		let isCancelled = false;
 
 		const handleEvent = (event: any) => {
+			logger.debug(`>>> Entering handleEvent(event=${event})`);
 			const eventType = Object.keys(event)[0];
 
+			logger.debug(`handleEvent(event=${event}): eventType → ${eventType}`);
 			// Client-side filter: only handle job events
 			if (
 				![
@@ -687,6 +711,7 @@ function VolumeBar({ volume, index }: VolumeBarProps) {
 					setIndexingProgress(null);
 				}
 			}
+			logger.debug(`<<< Exiting handleEvent(event=${event})`);
 		};
 
 		const filter = {
@@ -724,13 +749,17 @@ function VolumeBar({ volume, index }: VolumeBarProps) {
 	const usedBytes = totalCapacity - availableBytes;
 
 	const uniqueBytes = volume.unique_bytes ?? Math.floor(usedBytes * 0.7);
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): uniqueBytes → ${uniqueBytes}`);
 	const duplicateBytes = usedBytes - uniqueBytes;
 
 	const uniquePercent = (uniqueBytes / totalCapacity) * 100;
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): uniquePercent → ${uniquePercent}`);
 	const duplicatePercent = (duplicateBytes / totalCapacity) * 100;
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): duplicatePercent → ${duplicatePercent}`);
 
 	// Helper to filter out unknown values
 	const filterUnknown = (value: string | null): string | null => {
+		logger.debug(`>>> Entering filterUnknown(value=${value})`);
 		if (!value || value.toLowerCase() === 'unknown') return null;
 		return value;
 	};
@@ -761,6 +790,8 @@ function VolumeBar({ volume, index }: VolumeBarProps) {
 					JSON.stringify(volume.volume_type)
 	);
 
+	logger.debug(`VolumeBar(volume=${volume},index=${index}): iconSrc → ${iconSrc}`);
+	logger.debug(`<<< Exiting VolumeBar(volume=${volume},index=${index})`);
 	return (
 		<>
 			<VolumeMenu

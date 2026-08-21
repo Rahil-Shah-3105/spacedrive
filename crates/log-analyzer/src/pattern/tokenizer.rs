@@ -36,28 +36,34 @@ mod tests {
 
 	#[test]
 	fn test_tokenize_simple() {
+		log::debug!(">>> Entering test_tokenize_simple()");
 		let tokens = tokenize("Recorded ACK from peer");
 		assert_eq!(tokens.len(), 4);
 		assert_eq!(tokens[0], Token::Word("Recorded".to_string()));
 		assert_eq!(tokens[1], Token::Word("ACK".to_string()));
 		assert_eq!(tokens[2], Token::Word("from".to_string()));
+		log::debug!("<<< Exiting test_tokenize_simple()");
 		assert_eq!(tokens[3], Token::Word("peer".to_string()));
 	}
 
 	#[test]
 	fn test_tokenize_with_punctuation() {
+		log::debug!(">>> Entering test_tokenize_with_punctuation()");
 		let tokens = tokenize("peer=1817e146 hlc=HLC(123,1,:device)");
 
 		// peer = 1817e146 hlc = HLC ( 123 , 1 , : device )
 		assert!(tokens.contains(&Token::Word("peer".to_string())));
 		assert!(tokens.contains(&Token::Punctuation('=')));
 		assert!(tokens.contains(&Token::Punctuation('(')));
+		log::debug!("<<< Exiting test_tokenize_with_punctuation()");
 		assert!(tokens.contains(&Token::Punctuation(',')));
 	}
 
 	#[test]
 	fn test_tokenize_empty() {
+		log::debug!(">>> Entering test_tokenize_empty()");
 		let tokens = tokenize("");
+		log::debug!("<<< Exiting test_tokenize_empty()");
 		assert_eq!(tokens.len(), 0);
 	}
 }

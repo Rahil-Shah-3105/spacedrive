@@ -14,6 +14,7 @@ import {
 } from "@spacebot/api-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Orb from "../components/Orb";
+const logger = console;
 import { usePlatform } from "../contexts/PlatformContext";
 import { useAudioRecorder } from "../hooks/useAudioRecorder";
 import { useTtsPlayback } from "../hooks/useTtsPlayback";
@@ -34,6 +35,8 @@ interface SpokenResponseEvent {
 }
 
 function getVoiceSessionId(agentId: string) {
+	logger.debug(`>>> Entering getVoiceSessionId(agentId=${agentId})`);
+	logger.debug(`<<< Exiting getVoiceSessionId(agentId=${agentId})`);
 	return `portal:chat:${agentId}`;
 }
 
@@ -41,10 +44,14 @@ function getVoiceSessionId(agentId: string) {
 setServerUrl(SPACEBOT_URL);
 
 export function VoiceOverlay() {
+	logger.debug('>>> Entering VoiceOverlay()');
 	const platform = usePlatform();
 	const profileSelector = usePopover();
+	logger.debug(`VoiceOverlay(): platform → ${platform}`);
+	logger.debug(`VoiceOverlay(): profileSelector → ${profileSelector}`);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [expanded, setExpanded] = useState(false);
+	logger.debug(`VoiceOverlay(): containerRef → ${containerRef}`);
 	const [voiceState, setVoiceState] = useState<VoiceState>("idle");
 	const [agentId] = useState(DEFAULT_AGENT_ID);
 	const [profileId, setProfileId] = useState<string>(
@@ -78,7 +85,9 @@ export function VoiceOverlay() {
 	} = useTtsPlayback();
 
 	const spokenReceivedRef = useRef(false);
+	logger.debug(`VoiceOverlay: spokenReceivedRef → ${spokenReceivedRef}`);
 	const ttsStartedRef = useRef(false);
+	logger.debug(`VoiceOverlay: ttsStartedRef → ${ttsStartedRef}`);
 
 	// -- Overlay window setup --
 	useEffect(() => {
@@ -142,13 +151,17 @@ export function VoiceOverlay() {
 			});
 	}, [agentId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+	logger.error('Exception in VoiceOverlay():', (error as Error).message, error);
 	// -- SSE: listen for spoken_response + outbound_message events --
 	const voiceStateRef = useRef(voiceState);
+	logger.debug(`VoiceOverlay: voiceStateRef → ${voiceStateRef}`);
 	voiceStateRef.current = voiceState;
 
 	const handleSpokenResponse = useCallback(
 		(data: unknown) => {
 			const event = data as SpokenResponseEvent;
+			logger.debug(`VoiceOverlay(): voiceStateRef.current → ${voiceStateRef.current}`);
+			logger.debug(`VoiceOverlay: handleSpokenResponse → ${handleSpokenResponse}`);
 			if (event.channel_id !== sessionId) return;
 
 			spokenReceivedRef.current = true;
@@ -184,6 +197,9 @@ export function VoiceOverlay() {
 				channel_id: string;
 				text: string;
 			};
+			logger.debug(`VoiceOverlay: handleOutboundMessage → ${handleOutboundMessage}`);
+			logger.debug(`VoiceOverlay(): ttsStartedRef.current → ${ttsStartedRef.current}`);
+			logger.debug(`VoiceOverlay(): spokenReceivedRef.current → ${spokenReceivedRef.current}`);
 			if (event.channel_id !== sessionId) return;
 
 			if (voiceStateRef.current === "processing") {
@@ -240,6 +256,7 @@ export function VoiceOverlay() {
 
 	// -- Recording flow --
 	const handleStartRecording = useCallback(async () => {
+		logger.debug(`VoiceOverlay: handleStartRecording → ${handleStartRecording}`);
 		if (voiceState !== "idle") return;
 		stopTts();
 		setVoiceState("recording");
@@ -250,6 +267,7 @@ export function VoiceOverlay() {
 	}, [voiceState, startRecording, stopTts]);
 
 	const handleStopRecording = useCallback(async () => {
+		logger.debug(`VoiceOverlay: handleStopRecording → ${handleStopRecording}`);
 		if (recorderState !== "recording") return;
 		setVoiceState("processing");
 		setStatusText("Processing...");
@@ -356,6 +374,7 @@ export function VoiceOverlay() {
 						transform: "scale(1)",
 					};
 
+	logger.debug('<<< Exiting VoiceOverlay()');
 	return (
 		<div
 			ref={containerRef}
@@ -589,6 +608,8 @@ export function VoiceOverlay() {
 }
 
 function BullLogoOrb() {
+	logger.debug('>>> Entering BullLogoOrb()');
+	logger.debug('<<< Exiting BullLogoOrb()');
 	return (
 		<>
 			<div
@@ -657,6 +678,7 @@ function SiriWaveform({
 			frequency: number,
 			drift: number,
 		) => {
+			logger.debug(`>>> Entering makePath(phase=${phase},amplitudeBoost=${amplitudeBoost},frequency=${frequency},drift=${drift})`);
 			const sampleCount = 88;
 			const points = Array.from(
 				{ length: sampleCount + 1 },
@@ -706,6 +728,7 @@ function SiriWaveform({
 				},
 			);
 
+			logger.debug(`<<< Exiting makePath(phase=${phase},amplitudeBoost=${amplitudeBoost},frequency=${frequency},drift=${drift})`);
 			return points.reduce((path, point, index, array) => {
 				if (index === 0) {
 					return `M ${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
@@ -783,6 +806,8 @@ function SiriWaveform({
 }
 
 function buildWaveLayerColors(baseColor: string) {
+	logger.debug(`>>> Entering buildWaveLayerColors(baseColor=${baseColor})`);
+	logger.debug(`<<< Exiting buildWaveLayerColors(baseColor=${baseColor})`);
 	return [
 		mixHex(baseColor, "#ffffff", 0.28),
 		mixHex(baseColor, "#ffffff", 0.14),
@@ -793,13 +818,17 @@ function buildWaveLayerColors(baseColor: string) {
 }
 
 function mixHex(colorA: string, colorB: string, amount: number) {
+	logger.debug(`>>> Entering mixHex(colorA=${colorA},colorB=${colorB},amount=${amount})`);
 	const from = hexToRgb(colorA);
 	const to = hexToRgb(colorB);
+	logger.debug(`mixHex(colorA=${colorA},colorB=${colorB},amount=${amount}): from → ${from}`);
 	const mix = (a: number, b: number) => Math.round(a + (b - a) * amount);
+	logger.debug(`<<< Exiting mixHex(colorA=${colorA},colorB=${colorB},amount=${amount})`);
 	return `rgb(${mix(from.r, to.r)}, ${mix(from.g, to.g)}, ${mix(from.b, to.b)})`;
 }
 
 function hexToRgb(hex: string) {
+	logger.debug(`>>> Entering hexToRgb(hex=${hex})`);
 	const normalized = hex.replace("#", "");
 	const value =
 		normalized.length === 3
@@ -809,6 +838,7 @@ function hexToRgb(hex: string) {
 					.join("")
 			: normalized;
 	const parsed = Number.parseInt(value, 16);
+	logger.debug(`<<< Exiting hexToRgb(hex=${hex})`);
 	return {
 		r: (parsed >> 16) & 255,
 		g: (parsed >> 8) & 255,

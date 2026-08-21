@@ -16,6 +16,7 @@ import ComputeIcon from "@sd/assets/icons/Compute.png";
 import TagsIcon from "@sd/assets/icons/Tags.png";
 import DatabaseIcon from "@sd/assets/icons/Database.png";
 import StorageIcon from "@sd/assets/icons/Storage.png";
+const logger = console;
 import { PageIndicator } from "../../../components/PageIndicator";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -245,6 +246,8 @@ interface StatCardProps {
 }
 
 function StatCard({ icon, label, value, subtitle, progress }: StatCardProps) {
+	logger.debug(`>>> Entering StatCard(icon=${icon},label=${label},value=${value},subtitle=${subtitle},progress=${progress})`);
+	logger.debug(`<<< Exiting StatCard(icon=${icon},label=${label},value=${value},subtitle=${subtitle},progress=${progress})`);
 	return (
 		<View className="flex-1 min-w-[140px]">
 			<View className="mb-1 flex-row items-center gap-3">

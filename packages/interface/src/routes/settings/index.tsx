@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import clsx from "clsx";
+const logger = console;
 import {
   GeneralSettings,
   AppearanceSettings,
@@ -30,8 +31,11 @@ const sections = [
 ];
 
 function SettingsSidebar({ currentPage, onPageChange }: SettingsSidebarProps) {
+logger.debug(`>>> Entering SettingsSidebar(currentPage=${currentPage},onPageChange=${onPageChange})`);
   const isAboutPage = currentPage === "about";
 
+logger.debug(`SettingsSidebar(currentPage=${currentPage},onPageChange=${onPageChange}): isAboutPage → ${isAboutPage}`);
+logger.debug(`<<< Exiting SettingsSidebar(currentPage=${currentPage},onPageChange=${onPageChange})`);
   return (
     <div className="space-y-1">
       {sections.map((section) => (
@@ -61,6 +65,7 @@ interface SettingsContentProps {
 }
 
 function SettingsContent({ page }: SettingsContentProps) {
+logger.debug(`>>> Entering SettingsContent(page=${page})`);
   switch (page) {
     case "general":
       return <GeneralSettings />;
@@ -79,15 +84,20 @@ function SettingsContent({ page }: SettingsContentProps) {
     case "about":
       return <AboutSettings />;
     default:
+	logger.debug(`<<< Exiting SettingsContent(page=${page})`);
       return <GeneralSettings />;
   }
 }
 
 function SettingsContentWrapper() {
+logger.debug('>>> Entering SettingsContentWrapper()');
   const pathname = window.location.pathname;
   const initialPage = pathname.split("/").filter(Boolean)[1] || "general";
+logger.debug(`SettingsContentWrapper(): initialPage → ${initialPage}`);
+logger.debug(`SettingsContentWrapper(): currentPage → ${currentPage}`);
   const [currentPage, setCurrentPage] = useState(initialPage);
 
+logger.debug('<<< Exiting SettingsContentWrapper()');
   return (
     <div className={clsx(
       "h-screen flex transition-colors duration-500 relative",
@@ -131,8 +141,10 @@ function SettingsContentWrapper() {
  * Renders immediately since daemon is already connected in main window.
  */
 export function Settings() {
+logger.debug('>>> Entering Settings()');
   const platform = usePlatform();
 
+logger.debug(`Settings(): platform → ${platform}`);
   useEffect(() => {
     // Apply macOS titlebar styling after window is ready
     if (platform.applyMacOSStyling) {
@@ -142,6 +154,7 @@ export function Settings() {
     }
   }, [platform]);
 
+logger.debug('<<< Exiting Settings()');
   return (
     <>
       <SettingsContentWrapper />

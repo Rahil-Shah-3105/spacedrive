@@ -123,6 +123,8 @@ impl FrameDecoder {
 			"Seeking video failed",
 		)?;
 
+		let __log_start = std::time::Instant::now();
+		log::info!("seek(seconds)={}: database query executed in {} ms", seconds, __log_start.elapsed().as_millis());
 		self.codec_ctx.flush();
 
 		let mut got_frame = false;

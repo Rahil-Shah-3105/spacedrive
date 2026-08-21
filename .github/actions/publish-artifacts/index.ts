@@ -2,6 +2,7 @@ import client from '@actions/artifact';
 import * as core from '@actions/core';
 import * as glob from '@actions/glob';
 import * as io from '@actions/io';
+const logger = console;
 import { exists } from '@actions/io/lib/io-util';
 
 type OS = 'darwin' | 'windows' | 'linux';
@@ -54,11 +55,14 @@ const FRONT_END_BUNDLE = 'apps/tauri/dist.tar.xz';
 const FRONTEND_ARCHIVE_NAME = `Spacedrive-frontend-${OS}-${ARCH}`;
 
 async function globFiles(pattern: string) {
+	logger.debug(`>>> Entering globFiles(pattern=${pattern})`);
 	const globber = await glob.create(pattern);
+	logger.debug(`globFiles(pattern=${pattern}): globber → ${globber}`);
 	return await globber.glob();
 }
 
 async function uploadFrontend() {
+	logger.debug('>>> Entering uploadFrontend()');
 	if (!(await exists(FRONT_END_BUNDLE))) {
 		console.error(`Frontend archive not found`);
 		return;
@@ -69,10 +73,12 @@ async function uploadFrontend() {
 
 	await io.cp(FRONT_END_BUNDLE, artifactPath);
 	await client.uploadArtifact(artifactName, [artifactPath], ARTIFACTS_DIR);
+	logger.debug('<<< Exiting uploadFrontend()');
 }
 
 // TODO: Re-enable when updater is configured for v2
 // async function uploadUpdater(updater: BuildTarget['updater']) {
+logger.debug(`>>> Entering uploadUpdater(updater=${updater})`);
 // 	if (!updater) return;
 // 	const { bundle, bundleExt, archiveExt } = updater;
 // 	const fullExt = `${bundleExt}.${archiveExt}`;
@@ -83,6 +89,7 @@ async function uploadFrontend() {
 
 // 	const artifactPath = `${ARTIFACTS_DIR}/${UPDATER_ARTIFACT_NAME}.${archiveExt}`;
 
+logger.debug(`<<< Exiting uploadUpdater(updater=${updater})`);
 // 	// https://tauri.app/v1/guides/distribution/updater#update-artifacts
 // 	await io.cp(updaterPath, artifactPath);
 // 	await io.cp(`${updaterPath}.sig`, `${artifactPath}.sig`);
@@ -95,9 +102,12 @@ async function uploadFrontend() {
 // }
 
 async function uploadStandalone({ bundle, ext }: TargetConfig) {
+	logger.debug(`>>> Entering uploadStandalone(bundle=${bundle},ext=${ext})`);
 	const files = await globFiles(`${BUNDLE_DIR}/${bundle}/*.${ext}*`);
 
+	logger.debug(`uploadStandalone(bundle=${bundle},ext=${ext}): files → ${files}`);
 	const standalonePath = files.find((file) => file.endsWith(ext));
+	logger.debug(`uploadStandalone(bundle=${bundle},ext=${ext}): standalonePath → ${standalonePath}`);
 	if (!standalonePath) throw new Error(`Standalone path not found. Files: ${files.join(',')}`);
 
 	const artifactName = `${ARTIFACT_BASE}.${ext}`;
@@ -105,13 +115,16 @@ async function uploadStandalone({ bundle, ext }: TargetConfig) {
 
 	await io.cp(standalonePath, artifactPath, { recursive: true });
 	await client.uploadArtifact(artifactName, [artifactPath], ARTIFACTS_DIR);
+	logger.debug(`<<< Exiting uploadStandalone(bundle=${bundle},ext=${ext})`);
 }
 
 async function run() {
+	logger.debug('>>> Entering run()');
 	await io.mkdirP(ARTIFACTS_DIR);
 
 	const { standalone } = OS_TARGETS[OS];
 
+	logger.debug('<<< Exiting run()');
 	await Promise.all([
 		uploadFrontend(),
 		...standalone.map((config) => uploadStandalone(config))

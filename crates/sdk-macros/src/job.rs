@@ -106,6 +106,7 @@ pub fn job_impl(args: TokenStream, input: TokenStream) -> TokenStream {
 			let job_ctx = match ::spacedrive_sdk::job_context::JobContext::from_params(ctx_json) {
 				Ok(ctx) => ctx,
 				Err(e) => {
+					log::error!("Exception in job_impl(): (unprintable)");
 					::spacedrive_sdk::ffi::log_error(&format!("Failed to parse job context: {}", e));
 					return ::spacedrive_sdk::job_context::JobResult::Failed("Invalid context".into()).to_exit_code();
 				}

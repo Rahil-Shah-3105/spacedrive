@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { InfoRow, Section, Divider, Tag } from "../Inspector";
 import clsx from "clsx";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { getContentKind } from "@sd/ts-client";
 import { formatBytes } from "../../../routes/explorer/utils";
 import { File as FileComponent } from "../../../routes/explorer/File";
@@ -17,8 +18,10 @@ interface MultiFileInspectorProps {
 }
 
 export function MultiFileInspector({ files }: MultiFileInspectorProps) {
+	logger.debug(`>>> Entering MultiFileInspector(files=${files})`);
 	// Get last 3 files for thumbnail stacking (v1 style)
 	const thumbnailFiles = useMemo(() => {
+	logger.debug(`MultiFileInspector(files=${files}): thumbnailFiles → ${thumbnailFiles}`);
 		return files.slice(-3).reverse();
 	}, [files]);
 
@@ -90,6 +93,7 @@ export function MultiFileInspector({ files }: MultiFileInspectorProps) {
 		};
 	}, [files]);
 
+	logger.debug(`<<< Exiting MultiFileInspector(files=${files})`);
 	return (
 		<div className="no-scrollbar mask-fade-out flex flex-col space-y-5 overflow-x-hidden overflow-y-scroll pb-10">
 			{/* Stacked thumbnails (v1 style) */}

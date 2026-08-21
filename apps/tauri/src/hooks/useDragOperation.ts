@@ -1,3 +1,4 @@
+const logger = console;
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import {
@@ -19,6 +20,7 @@ export interface UseDragOperationOptions {
 }
 
 export function useDragOperation(options: UseDragOperationOptions = {}) {
+logger.debug(`>>> Entering useDragOperation(options=${options})`);
   const [isDragging, setIsDragging] = useState(false);
   const [currentSession, setCurrentSession] = useState<DragSession | null>(
     null
@@ -29,8 +31,11 @@ export function useDragOperation(options: UseDragOperationOptions = {}) {
   } | null>(null);
 
   const onDragStartRef = useRef(options.onDragStart);
+logger.debug(`useDragOperation: onDragStartRef → ${onDragStartRef}`);
   const onDragMoveRef = useRef(options.onDragMove);
+logger.debug(`useDragOperation: onDragMoveRef → ${onDragMoveRef}`);
   const onDragEndRef = useRef(options.onDragEnd);
+logger.debug(`useDragOperation: onDragEndRef → ${onDragEndRef}`);
 
   useEffect(() => {
     onDragStartRef.current = options.onDragStart;
@@ -38,6 +43,9 @@ export function useDragOperation(options: UseDragOperationOptions = {}) {
     onDragEndRef.current = options.onDragEnd;
   }, [options.onDragStart, options.onDragMove, options.onDragEnd]);
 
+logger.debug(`useDragOperation(options=${options}): onDragStartRef.current → ${onDragStartRef.current}`);
+logger.debug(`useDragOperation(options=${options}): onDragMoveRef.current → ${onDragMoveRef.current}`);
+logger.debug(`useDragOperation(options=${options}): onDragEndRef.current → ${onDragEndRef.current}`);
   useEffect(() => {
     const unlistenBegan = onDragBegan((event) => {
       setIsDragging(true);
@@ -74,15 +82,18 @@ export function useDragOperation(options: UseDragOperationOptions = {}) {
         },
         currentWindow.label
       );
+	logger.debug(`useDragOperation: startDrag → ${startDrag}`);
       return sessionId;
     },
     []
   );
 
   const cancelDrag = useCallback(async (sessionId: string) => {
+	logger.debug(`useDragOperation: cancelDrag → ${cancelDrag}`);
     await endDrag(sessionId, { type: 'Cancelled' });
   }, []);
 
+logger.debug(`<<< Exiting useDragOperation(options=${options})`);
   return {
     isDragging,
     currentSession,

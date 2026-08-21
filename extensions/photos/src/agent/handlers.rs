@@ -10,6 +10,7 @@ use crate::jobs::*;
 impl crate::Photos {
 	#[on_startup]
 	pub async fn initialize(ctx: &AgentContext<PhotosMind>) -> AgentResult<()> {
+		tracing::debug!(">>> Entering initialize()");
 		tracing::info!("Photos extension initialized");
 
 		if !ctx.models().is_registered("face_detection:photos_v1") {
@@ -38,6 +39,7 @@ impl crate::Photos {
 			})
 			.await?;
 
+		let __log_start = std::time::Instant::now();
 		if memory.plan.read().await.photos_needing_faces.len() >= 50 {
 			ctx.jobs()
 				.dispatch(
@@ -58,6 +60,7 @@ impl crate::Photos {
 				.await?;
 		}
 
+		tracing::info!("on_new_photo(): database query executed in {} ms", __log_start.elapsed().as_millis());
 		Ok(())
 	}
 
@@ -80,6 +83,7 @@ impl crate::Photos {
 				.execute()
 				.await?;
 		}
+		tracing::info!("generate_weekly_memories(): database query executed in {} ms", __log_start.elapsed().as_millis());
 
 		Ok(())
 	}

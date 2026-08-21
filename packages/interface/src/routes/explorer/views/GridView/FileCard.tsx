@@ -1,6 +1,7 @@
 import { memo } from "react";
 import clsx from "clsx";
 import type { File } from "@sd/ts-client";
+const logger = console;
 import { File as FileComponent } from "../../File";
 import { useExplorer } from "../../context";
 import { useSelection } from "../../SelectionContext";
@@ -59,12 +60,15 @@ export const FileCard = memo(
 		const { openWithDefault } = useOpenWith(physicalPath);
 
 		const handleClick = (e: React.MouseEvent) => {
+			logger.debug(`>>> Entering handleClick(e=${e})`);
 			const multi = e.metaKey || e.ctrlKey;
 			const range = e.shiftKey;
 			selectFile(file, allFiles, multi, range);
+			logger.debug(`<<< Exiting handleClick(e=${e})`);
 		};
 
 		const handleDoubleClick = async () => {
+			logger.debug('>>> Entering handleDoubleClick()');
 			// Virtual files (locations, volumes, devices) always navigate to their sd_path
 			if (isVirtualFile(file) && file.sd_path) {
 				navigateToPath(file.sd_path);
@@ -82,9 +86,11 @@ export const FileCard = memo(
 				const physicalPath = (file.sd_path as any).Physical.path;
 				await openWithDefault(physicalPath);
 			}
+			logger.debug('<<< Exiting handleDoubleClick()');
 		};
 
 		const handleContextMenu = async (e: React.MouseEvent) => {
+			logger.debug(`>>> Entering handleContextMenu(e=${e})`);
 			e.preventDefault();
 			e.stopPropagation();
 
@@ -93,6 +99,7 @@ export const FileCard = memo(
 			}
 
 			await contextMenu.show(e);
+			logger.debug(`<<< Exiting handleContextMenu(e=${e})`);
 		};
 
 		const {
@@ -121,8 +128,10 @@ export const FileCard = memo(
 
 		// Combine refs for folders that are both draggable and droppable
 		const setNodeRef = (node: HTMLElement | null) => {
+			logger.debug(`>>> Entering setNodeRef(node=${node})`);
 			setDragNodeRef(node);
 			if (isFolder) setDropNodeRef(node);
+			logger.debug(`<<< Exiting setNodeRef(node=${node})`);
 		};
 
 		const thumbSize = Math.max(gridSize * 0.6, 60);

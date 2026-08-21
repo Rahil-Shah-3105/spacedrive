@@ -1,3 +1,4 @@
+const logger = console;
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface ErrorBoundaryProps {
@@ -57,11 +58,15 @@ export class ErrorBoundary extends Component<
 	state: ErrorBoundaryState = { error: null };
 
 	static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+		logger.debug(`>>> Entering getDerivedStateFromError(error=${error})`);
+		logger.debug(`<<< Exiting getDerivedStateFromError(error=${error})`);
 		return { error };
 	}
 
 	componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+		logger.debug(`>>> Entering componentDidCatch(error=${error},errorInfo=${errorInfo})`);
 		console.error("ErrorBoundary caught an error:", error, errorInfo);
+		logger.debug(`<<< Exiting componentDidCatch(error=${error},errorInfo=${errorInfo})`);
 	}
 
 	handleReset = () => {
@@ -69,7 +74,9 @@ export class ErrorBoundary extends Component<
 	};
 
 	render() {
+		logger.debug('>>> Entering render()');
 		if (this.state.error) {
+		logger.debug('<<< Exiting render()');
 			return (
 				<ErrorFallback
 					error={this.state.error}
